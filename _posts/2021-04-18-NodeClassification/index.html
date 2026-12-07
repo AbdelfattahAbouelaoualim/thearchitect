@@ -20,6 +20,16 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon-16x16.png">
     <link rel="manifest" href="/site.webmanifest">
+    <link rel="canonical" href="https://www.thearchitect.page/_posts/2021-04-18-NodeClassification/">
+    <link rel="alternate" type="application/atom+xml" href="/feed.xml" title="The Architect">
+    <meta property="og:site_name" content="The Architect">
+    <meta property="og:title" content="How to do node classification and choose important features">
+    <meta property="og:description" content="A complete post.">
+    <meta property="og:url" content="https://www.thearchitect.page/_posts/2021-04-18-NodeClassification/">
+    <meta property="og:type" content="article">
+    <meta property="og:image" content="https://www.thearchitect.page/img/NodeClassification.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    
     <link rel="mask-icon" href="/img/safari-pinned-tab.svg" color="#5bbad5">
     <link rel="shortcut icon" href="/favicon.ico?v=2" type="image/x-icon">
     <meta name="msapplication-TileColor" content="#da532c">
@@ -127,12 +137,12 @@ from stellargraph.layer import GraphSAGE
 from tensorflow.keras import layers, optimizers, losses, metrics, Model
 from sklearn import model_selection
 from sklearn.utils import class_weight
-</code></pre><pre class="code-block language-python"><code class=" language-python">big_df = pd.read_csv("/data/big_df_2.csv")
+</code></pre><pre class="code-block language-python"><code class=" language-python">big_df = pd.read_csv(&quot;/data/big_df_2.csv&quot;)
 big_df.drop(['Unnamed: 0'], axis=1, inplace=True)
 big_df['Count'] = np.abs(big_df['count']-big_df['count'].mean())/big_df['count'].std()
 </code></pre><pre class="code-block language-python"><code class=" language-python">big_df.head()
 </code></pre><pre class="code-block language-python"><code class=" language-python">big_df_ = big_df[big_df['depart'] == 1]
-</code></pre><pre class="code-block language-python"><code class=" language-python">ddf = pd.read_csv("data/ddf_2.csv")
+</code></pre><pre class="code-block language-python"><code class=" language-python">ddf = pd.read_csv(&quot;data/ddf_2.csv&quot;)
 ddf.drop(['Unnamed: 0'], axis=1, inplace=True)
 ddf.head()
 </code></pre><pre class="code-block language-python"><code class=" language-python">big_G = nx.Graph()
@@ -192,7 +202,7 @@ Number of edges: 164<br>
 Average degree:   0.4426</p>
 <pre class="code-block language-python"><code class=" language-python">batch_size = 80; num_samples = [20, 15]
 </code></pre><pre class="code-block language-python"><code class=" language-python">generator = GraphSAGENodeGenerator(G, batch_size, num_samples)
-</code></pre><pre class="code-block language-python"><code class=" language-python">train_gen = generator.flow(train_data.index, np.array(train_data[["conflict"]]))
+</code></pre><pre class="code-block language-python"><code class=" language-python">train_gen = generator.flow(train_data.index, np.array(train_data[[&quot;conflict&quot;]]))
 </code></pre><pre class="code-block language-python"><code class=" language-python">graphsage_model = GraphSAGE(
     layer_sizes=[32, 32],
     generator=train_gen,
@@ -204,15 +214,15 @@ Average degree:   0.4426</p>
 </code></pre><pre class="code-block language-python"><code class=" language-python">#from keras import layers, optimizers, losses, metrics, Model
 </code></pre><pre class="code-block language-python"><code class=" language-python">x_inp, x_out = graphsage_model.build()
 
-prediction = keras.layers.Dense(units=np.array(train_data[["conflict"]]).shape[1], activation="sigmoid")(x_out)
+prediction = keras.layers.Dense(units=np.array(train_data[[&quot;conflict&quot;]]).shape[1], activation=&quot;sigmoid&quot;)(x_out)
 </code></pre><pre class="code-block language-python"><code class=" language-python">model = keras.Model(inputs=x_inp, outputs=prediction)
 
 model.compile(
     optimizer=keras.optimizers.Adam(lr=0.1),
     loss=keras.losses.binary_crossentropy,
-    metrics=["acc"]
+    metrics=[&quot;acc&quot;]
 )
-</code></pre><pre class="code-block language-python"><code class=" language-python">test_gen = generator.flow(test_data.index, np.array(test_data[["conflict"]]))
+</code></pre><pre class="code-block language-python"><code class=" language-python">test_gen = generator.flow(test_data.index, np.array(test_data[[&quot;conflict&quot;]]))
 </code></pre><pre class="code-block language-python"><code class=" language-python">history = model.fit_generator(
     train_gen,
     steps_per_epoch=len(big_df) // batch_size,
@@ -294,13 +304,13 @@ num_workers = multiprocessing.cpu_count()//2
 </code></pre><pre class="code-block language-python"><code class=" language-python">train_metrics = model.evaluate_generator(train_gen, use_multiprocessing=True, workers=num_workers, verbose=1)
 test_metrics = model.evaluate_generator(test_gen, use_multiprocessing=True, workers=num_workers, verbose=1)
 
-print("\nTrain Set Metrics of the trained model:")
+print(&quot;\nTrain Set Metrics of the trained model:&quot;)
 for name, val in zip(model.metrics_names, train_metrics):
-    print("\t{}: {:0.4f}".format(name, val))
+    print(&quot;\t{}: {:0.4f}&quot;.format(name, val))
 
-print("\nTest Set Metrics of the trained model:")
+print(&quot;\nTest Set Metrics of the trained model:&quot;)
 for name, val in zip(model.metrics_names, test_metrics):
-    print("\t{}: {:0.4f}".format(name, val))
+    print(&quot;\t{}: {:0.4f}&quot;.format(name, val))
 </code></pre><p>68/68 [==============================] - 1s 17ms/step - loss: 0.5598 - acc: 0.7303<br>
 17/17 [==============================] - 0s 22ms/step - loss: 0.5717 - acc: 0.7308</p>
 <p>Train Set Metrics of the trained model:<br>
@@ -309,7 +319,7 @@ acc: 0.7303</p>
 <p>Test Set Metrics of the trained model:<br>
 loss: 0.5717<br>
 acc: 0.7308</p>
-<pre class="code-block language-python"><code class=" language-python">y_true = np.array(test_data[["conflict"]])
+<pre class="code-block language-python"><code class=" language-python">y_true = np.array(test_data[[&quot;conflict&quot;]])
 y_pred = model.predict_generator(test_gen)
 </code></pre><pre class="code-block language-python"><code class=" language-python">from sklearn.metrics import classification_report
 </code></pre><pre class="code-block language-python"><code class=" language-python">print(classification_report(np.around(y_pred), y_true))
@@ -321,9 +331,9 @@ macro avg       0.70      0.73      0.71      1356<br>
 weighted avg       0.75      0.73      0.74      1356</p>
 <pre class="code-block language-python"><code class=" language-python">
 </code></pre><pre class="code-block language-python"><code class=" language-python">test_metrics = model.evaluate_generator(test_gen)
-print("\nTest Set Metrics:")
+print(&quot;\nTest Set Metrics:&quot;)
 for name, val in zip(model.metrics_names, test_metrics):
-    print("\t{}: {:0.4f}".format(name, val))
+    print(&quot;\t{}: {:0.4f}&quot;.format(name, val))
 </code></pre><p>Test Set Metrics:<br>
 loss: 0.6371<br>
 acc: 0.5906</p>
@@ -396,16 +406,16 @@ else:
 if use_platt:
     # the true predictions are the probabilistic outputs
     test_predictions = np.mean(np.array(all_test_probabilistic_predictions), axis=0)
-y_pred[test_predictions.reshape(-1)>0.5] = 1
+y_pred[test_predictions.reshape(-1)&gt;0.5] = 1
 print('Accuracy of model before calibration: {:.2f}'.format(accuracy_score(y_pred=y_pred, 
                                                                            y_true=np.array(test_data['depart']))))
 </code></pre><p>Accuracy of model before calibration: 0.92</p>
 <pre class="code-block language-python"><code class=" language-python">y_pred = np.zeros(len(lr_test_predictions))
-y_pred[lr_test_predictions[:,0]>0.5] = 1
+y_pred[lr_test_predictions[:,0]&gt;0.5] = 1
 print('Accuracy for model after calibration: {:.2f}'.format(accuracy_score(y_pred=y_pred, y_true=np.array(test_data['depart']))))
 </code></pre><p>Accuracy for model after calibration: 0.92</p>
 <p>Find impotant features</p>
-<pre class="code-block language-python"><code class=" language-python">big_df = pd.read_csv("data/big_df_orig.csv")
+<pre class="code-block language-python"><code class=" language-python">big_df = pd.read_csv(&quot;data/big_df_orig.csv&quot;)
 big_df.drop(['Unnamed: 0'], axis=1, inplace=True)
 big_df['Count'] = (big_df['Count']-big_df['Count'].mean())/big_df['Count'].std()
 </code></pre><pre class="code-block language-python"><code class=" language-python">big_df.columns
@@ -445,7 +455,7 @@ fig, ax = plt.subplots(figsize=(10, 10))
 #Generate Color Map
 colormap = sns.diverging_palette(220, 10, as_cmap=True)
 #Generate Heat Map, allow annotations and place floats in map
-sns.heatmap(corr, cmap=colormap, annot=True, fmt=".2f")
+sns.heatmap(corr, cmap=colormap, annot=True, fmt=&quot;.2f&quot;)
 #Apply xticks
 plt.xticks(range(len(corr.columns)), corr.columns);
 #Apply yticks
@@ -465,10 +475,10 @@ plt.show()
 </code></pre><pre class="code-block language-python"><code class=" language-python">fig = plt.figure()
 plt.plot(s, 'r-o')
 #plt.axvline(60, c='r')
-plt.title("Valeurs singulières de la matrice de corrélation")
+plt.title(&quot;Valeurs singulières de la matrice de corrélation&quot;)
 plt.show()
 </code></pre><p><img src="/img/Node_Prediction/output_90_0.png" alt="png"></p>
-<pre class="code-block language-python"><code class=" language-python">s < 0.01
+<pre class="code-block language-python"><code class=" language-python">s &lt; 0.01
 </code></pre><p>array([False,  True,  True,  True,  True])</p>
 <pre class="code-block language-python"><code class=" language-python">len(s)
 </code></pre><p>5</p>
@@ -481,7 +491,7 @@ regr0.fit(X_train, y_train)
 
 fig = plt.figure()
 plt.plot(regr0.coef_, 'r-o')
-plt.title("Valeurs des coefficients OLS")
+plt.title(&quot;Valeurs des coefficients OLS&quot;)
 plt.show()
 </code></pre><p><img src="/img/Node_Prediction/output_95_0.png" alt="png"></p>
 <pre class="code-block language-python"><code class=" language-python">regr0.coef_
@@ -495,13 +505,13 @@ regr1.fit(X_train_reduce, y_train)
 
 fig = plt.figure()
 plt.plot(regr1.coef_, 'r-o')
-plt.title("Valeurs des coefficients de PCA_before_OLS (sans intercept)")
+plt.title(&quot;Valeurs des coefficients de PCA_before_OLS (sans intercept)&quot;)
 plt.show()
 </code></pre><p><img src="/img/Node_Prediction/output_97_0.png" alt="png"></p>
 <pre class="code-block language-python"><code class=" language-python">for y in (regr0.intercept_, regr1.intercept_, y_train.mean(axis=0)):
-    print("%.3f" % y)
+    print(&quot;%.3f&quot; % y)
 
-print("\nLes deux intercepts sont-ils égaux: %s"
+print(&quot;\nLes deux intercepts sont-ils égaux: %s&quot;
       % np.isclose(regr0.intercept_, regr1.intercept_))
 </code></pre><p>0.822<br>
 0.808<br>
@@ -513,7 +523,7 @@ print("\nLes deux intercepts sont-ils égaux: %s"
 regrtest = LinearRegression()
 regrtest.fit(X_train_reduce2, y_train)
 
-print("On vérifie l'égalité. Cette égalité est: %s."
+print(&quot;On vérifie l'égalité. Cette égalité est: %s.&quot;
       % np.isclose(regrtest.intercept_, np.mean(y_train)))
 </code></pre><p>On vérifie l’égalité. Cette égalité est: True.</p>
 <pre class="code-block language-python"><code class=" language-python">R20 = regr0.score(X_test, y_test) 
@@ -525,10 +535,10 @@ def MSE(y_pred, y_true):
 pred_error0 = MSE(regr0.predict(X_test), y_test)
 pred_error1 = MSE(regr1.predict(X_test_reduce), y_test)
 
-print("Le R2 de OLS:            %.3f" % R20)
-print("Le R2 de PCA before OLS: %.3f\n" % R21)
-print("Le rique de prédiction de OLS calculé sur l'échantillon test:            %.2f" % pred_error0)
-print("Le rique de prédiction de PCA before OLS calculé sur l'échantillon test: %.2f" % pred_error1)
+print(&quot;Le R2 de OLS:            %.3f&quot; % R20)
+print(&quot;Le R2 de PCA before OLS: %.3f\n&quot; % R21)
+print(&quot;Le rique de prédiction de OLS calculé sur l'échantillon test:            %.2f&quot; % pred_error0)
+print(&quot;Le rique de prédiction de PCA before OLS calculé sur l'échantillon test: %.2f&quot; % pred_error1)
 </code></pre><p>Le R2 de OLS:            0.018<br>
 Le R2 de PCA before OLS: 0.008</p>
 <p>Le rique de prédiction de OLS calculé sur l’échantillon test:            0.10<br>
@@ -537,10 +547,10 @@ Le rique de prédiction de PCA before OLS calculé sur l’échantillon test: 0.
 eps1 = regr1.predict(X_test_reduce) - y_test
 
 plt.figure()
-plt.plot(eps0.values, label="ols")
-plt.plot(eps1.values, label="pca_before_ols")
+plt.plot(eps0.values, label=&quot;ols&quot;)
+plt.plot(eps1.values, label=&quot;pca_before_ols&quot;)
 plt.legend(loc=1)
-plt.title("Visualisation des résidus")
+plt.title(&quot;Visualisation des résidus&quot;)
 plt.show()
 </code></pre><p><img src="/img/Node_Prediction/output_102_0.png" alt="png"></p>
 <pre class="code-block language-python"><code class=" language-python">eps = pd.DataFrame(np.c_[eps0, eps1], columns=['OLS', 'PCA_before_OLS'])
@@ -583,7 +593,7 @@ regr = LinearRegression()
     pval_mem[k] = pval[k, best_var]
     var_remain = np.setdiff1d(var_remain, var_sel)
 
-print("Voici l'ordre dans lequel les variables sont sélectionées par la méthode forward :\n\n%s" % var_sel)
+print(&quot;Voici l'ordre dans lequel les variables sont sélectionées par la méthode forward :\n\n%s&quot; % var_sel)
 </code></pre><p>Voici l’ordre dans lequel les variables sont sélectionées par la méthode forward :</p>
 <p>[3, 3, 2, 0, 3]</p>
 <pre class="code-block language-python"><code class=" language-python">fig = plt.figure()
@@ -593,14 +603,14 @@ for k in range(3):
     plt.subplot(311 + k)
     
     if k == 0:
-        plt.title("values of the t-stat at each step")
+        plt.title(&quot;values of the t-stat at each step&quot;)
 
-    plt.plot(np.arange(d), test[k, :], '-o', label="step %s" % k)
+    plt.plot(np.arange(d), test[k, :], '-o', label=&quot;step %s&quot; % k)
     plt.plot(var_sel[k], test[k, var_sel[k]], 'r-o')
     plt.legend(loc=1)
     
     if k == 2:
-        plt.xlabel("features")
+        plt.xlabel(&quot;features&quot;)
 
 plt.show()
 </code></pre><p><img src="/img/Node_Prediction/output_108_0.png" alt="png"></p>
@@ -608,18 +618,18 @@ plt.show()
 
 for k in range(3): 
     plt.plot(np.arange(d), pval_mem, 'o')
-    plt.plot([-0.5, 10], [.1, .1], color="b")
+    plt.plot([-0.5, 10], [.1, .1], color=&quot;b&quot;)
     plt.axis(xmin=-.5, xmax=10, ymin=-.03)
 
-plt.title("Graph des p-valeurs")
-plt.xlabel("steps")
+plt.title(&quot;Graph des p-valeurs&quot;)
+plt.xlabel(&quot;steps&quot;)
 plt.show()
 </code></pre><p><img src="/img/Node_Prediction/output_109_0.png" alt="png"></p>
 <pre class="code-block language-python"><code class=" language-python">var_sel_a = np.array(var_sel)
 #print(var_sel_a,var_sel)
-var_sel_def = var_sel_a[pval_mem < 0.001]
+var_sel_def = var_sel_a[pval_mem &lt; 0.001]
 
-print("Il y a donc %s variables selectionnées.\nLes voici: %s" % (len(var_sel_def), var_sel_def))
+print(&quot;Il y a donc %s variables selectionnées.\nLes voici: %s&quot; % (len(var_sel_def), var_sel_def))
 </code></pre><p>There are therefore 4 selected variables.<br>
 Here they are: [3 3 2 0]</p>
 <pre class="code-block language-python"><code class=" language-python">X_train.columns
@@ -635,11 +645,11 @@ print(regr2.intercept_)
 </code></pre><p>[0.89524856 0.0158369 ]<br>
 0.8918800888752971</p>
 <pre class="code-block language-python"><code class=" language-python">pred_error_forward = MSE(regr2.predict(X_test_sel), y_test)
-</code></pre><pre class="code-block language-python"><code class=" language-python">print("As a reminder, let us give the prediction scores obtained previouslyt.\n")
+</code></pre><pre class="code-block language-python"><code class=" language-python">print(&quot;As a reminder, let us give the prediction scores obtained previouslyt.\n&quot;)
 
-for method, error in zip(["ols           ", "pca_before_ols", "forward       "],
+for method, error in zip([&quot;ols           &quot;, &quot;pca_before_ols&quot;, &quot;forward       &quot;],
                          [pred_error0, pred_error1, pred_error_forward]):
-    print(method + " : %.2f" % error)
+    print(method + &quot; : %.2f&quot; % error)
 </code></pre><p>As a reminder, let us give the prediction scores obtained previouslyt.</p>
 <p>ols            : 0.10<br>
 pca_before_ols : 0.10<br>
@@ -651,7 +661,7 @@ split = np.array([0, 1, 2, 3, 4]) * q
 split = split.astype(int)
 
 for fold in range(4):
-    print("The fold %s contains:\n%s\n\n" % (fold, perm[split[fold]: split[fold + 1]]))
+    print(&quot;The fold %s contains:\n%s\n\n&quot; % (fold, perm[split[fold]: split[fold + 1]]))
 </code></pre><p>The fold 0 contains:<br>
 [2486  738 4875 … 3688 3723 1036]</p>
 <p>The fold 1 containst:<br>
@@ -667,13 +677,13 @@ lasso.fit(X_train, y_train)
 lasso.alpha_
 </code></pre><p>2.1532196265600495e-05</p>
 <pre class="code-block language-python"><code class=" language-python">pred_error_lasso = MSE(lasso.predict(X_test), y_test)
-</code></pre><pre class="code-block language-python"><code class=" language-python">print("As a reminder, let's give the scores obtained previously.\n")
+</code></pre><pre class="code-block language-python"><code class=" language-python">print(&quot;As a reminder, let's give the scores obtained previously.\n&quot;)
 
-for method, error in zip(["ols           ", "pca_before_ols", "forward       ",
-                          "lasso         "],
+for method, error in zip([&quot;ols           &quot;, &quot;pca_before_ols&quot;, &quot;forward       &quot;,
+                          &quot;lasso         &quot;],
                          [pred_error0, pred_error1, pred_error_forward,
                            pred_error_lasso]):
-    print(method + " : %.2f" % error)
+    print(method + &quot; : %.2f&quot; % error)
 </code></pre><p>As a reminder, let’s give the scores obtained previously.</p>
 <p>ols            : 0.10<br>
 pca_before_ols : 0.10<br>
@@ -738,7 +748,7 @@ dtype: float64</p>
 <pre class="code-block language-python"><code class=" language-python">#Backward Elimination
 cols = list(X.columns)
 pmax = 1
-while (len(cols)>0):
+while (len(cols)&gt;0):
     p= []
     X_1 = X[cols]
     X_1 = sm.add_constant(X_1)
@@ -746,7 +756,7 @@ while (len(cols)>0):
     p = pd.Series(model.pvalues.values[1:],index = cols)      
     pmax = max(p)
     feature_with_p_max = p.idxmax()
-    if(pmax>0.05):
+    if(pmax&gt;0.05):
         cols.remove(feature_with_p_max)
     else:
         break
@@ -779,11 +789,11 @@ for n in range(len(nof_list)):
     model.fit(X_train_rfe,y_train)
     score = model.score(X_test_rfe,y_test)
     score_list.append(score)
-    if(score>high_score):
+    if(score&gt;high_score):
         high_score = score
         nof = nof_list[n]
-print("Optimum number of features: %d" %nof)
-print("Score with %d features: %f" % (nof, high_score))
+print(&quot;Optimum number of features: %d&quot; %nof)
+print(&quot;Score with %d features: %f&quot; % (nof, high_score))
 </code></pre><p>Optimum number of features: 1<br>
 Score with 1 features: 0.005617</p>
 <pre class="code-block language-python"><code class=" language-python">cols = list(X.columns)
@@ -800,18 +810,18 @@ print(selected_features_rfe)
 </code></pre><p>Index([‘deg’], dtype=‘object’)</p>
 <pre class="code-block language-python"><code class=" language-python">reg = LassoCV()
 reg.fit(X, y)
-print("Best alpha using built-in LassoCV: %f" % reg.alpha_)
-print("Best score using built-in LassoCV: %f" %reg.score(X,y))
+print(&quot;Best alpha using built-in LassoCV: %f&quot; % reg.alpha_)
+print(&quot;Best score using built-in LassoCV: %f&quot; %reg.score(X,y))
 coef = pd.Series(reg.coef_, index = X.columns)
 </code></pre><p>Best alpha using built-in LassoCV: 0.000040<br>
 Best score using built-in LassoCV: 0.009326</p>
-<pre class="code-block language-python"><code class=" language-python">print("Lasso picked " + str(sum(coef != 0)) + " variables and eliminated the other " +  str(sum(coef == 0)) + " variables")
+<pre class="code-block language-python"><code class=" language-python">print(&quot;Lasso picked &quot; + str(sum(coef != 0)) + &quot; variables and eliminated the other &quot; +  str(sum(coef == 0)) + &quot; variables&quot;)
 </code></pre><p>Lasso picked 4 variables and eliminated the other 1 variables</p>
 <pre class="code-block language-python"><code class=" language-python">imp_coef = coef.sort_values()
 import matplotlib
 matplotlib.rcParams['figure.figsize'] = (8.0, 10.0)
-imp_coef.plot(kind = "barh")
-plt.title("Feature importance using Lasso Model")
+imp_coef.plot(kind = &quot;barh&quot;)
+plt.title(&quot;Feature importance using Lasso Model&quot;)
 </code></pre><p><img src="/img/Node_Prediction/output_136_1.png" alt="png"></p>
 <pre class="code-block language-python"><code class=" language-python">from feature_selector import FeatureSelector
 </code></pre><pre class="code-block language-python"><code class=" language-python">fs = FeatureSelector(data = X, labels = y)
@@ -1148,7 +1158,7 @@ train_removed_all = fs.remove(methods = 'all')
           </div>
         </div>
         <div class="footer-bottom">
-          <p>&copy; 2025
+          <p>&copy; 2026
             The Architect | Made with
             <i class="fas fa-heart text-danger"></i>
           </p>

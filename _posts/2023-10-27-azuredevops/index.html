@@ -20,6 +20,16 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon-16x16.png">
     <link rel="manifest" href="/site.webmanifest">
+    <link rel="canonical" href="https://www.thearchitect.page/_posts/2023-10-27-azuredevops/">
+    <link rel="alternate" type="application/atom+xml" href="/feed.xml" title="The Architect">
+    <meta property="og:site_name" content="The Architect">
+    <meta property="og:title" content="Navigating Continuous Data Pipelines: An Extensive Look into CI/CD with Azure DevOps, dbt, Airflow, GCS, and BigQuery">
+    <meta property="og:description" content="Modern cloud, data, and AI architecture">
+    <meta property="og:url" content="https://www.thearchitect.page/_posts/2023-10-27-azuredevops/">
+    <meta property="og:type" content="article">
+    <meta property="og:image" content="https://www.thearchitect.page/img/azuredevops.png">
+    <meta name="twitter:card" content="summary_large_image">
+    
     <link rel="mask-icon" href="/img/safari-pinned-tab.svg" color="#5bbad5">
     <link rel="shortcut icon" href="/favicon.ico?v=2" type="image/x-icon">
     <meta name="msapplication-TileColor" content="#da532c">
@@ -145,7 +155,7 @@ steps:
     example:
       materialized: table
       post-hook:
-        - "GRANT SELECT ON  TO GROUP analytics"
+        - &quot;GRANT SELECT ON  TO GROUP analytics&quot;
 </code></pre><p>Here, we define a dbt model to materialize a table and set permissions using a post-hook.</p>
 <h3 id="cloud-composer-and-airflow-orchestrating-data-workflows" tabindex="-1">Cloud Composer and Airflow: Orchestrating Data Workflows <a class="direct-link" href="#cloud-composer-and-airflow-orchestrating-data-workflows" aria-hidden="true"></a></h3>
 <p>Cloud Composer, leveraging Apache Airflow, orchestrates complex data workflows, scheduling, monitoring, and managing workflows in a cloud environment.</p>
@@ -317,7 +327,7 @@ SELECT * FROM `my_project.my_dataset.my_table`
           </div>
         </div>
         <div class="footer-bottom">
-          <p>&copy; 2025
+          <p>&copy; 2026
             The Architect | Made with
             <i class="fas fa-heart text-danger"></i>
           </p>

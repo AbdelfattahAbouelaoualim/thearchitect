@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>
+      
+        Graph Learning in 2026: Tuned Baselines, Better Benchmarks and the Foundation Model Question |
+      
+      The Architect</title>
+    <meta
+    name="description" content="Recent studies keep finding that well-tuned classic GNNs match newer models. What that says about benchmarks, and where graph foundation models stand at the end of 2026."> <!-- CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <link
+    rel="stylesheet" href="/css/styles.css"> <!-- Prism CSS for code syntax highlighting -->
+    <link
+    rel="stylesheet" href="/css/prism.css"> <!-- Favicons -->
+    <link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon-16x16.png">
+    <link rel="manifest" href="/site.webmanifest">
+    <link rel="canonical" href="https://www.thearchitect.page/_posts/2026-12-07-graph-learning-2026/">
+    <link rel="alternate" type="application/atom+xml" href="/feed.xml" title="The Architect">
+    <meta property="og:site_name" content="The Architect">
+    <meta property="og:title" content="Graph Learning in 2026: Tuned Baselines, Better Benchmarks and the Foundation Model Question">
+    <meta property="og:description" content="Recent studies keep finding that well-tuned classic GNNs match newer models. What that says about benchmarks, and where graph foundation models stand at the end of 2026.">
+    <meta property="og:url" content="https://www.thearchitect.page/_posts/2026-12-07-graph-learning-2026/">
+    <meta property="og:type" content="article">
+    <meta property="og:image" content="https://www.thearchitect.page/img/graph.png">
+    <meta name="twitter:card" content="summary_large_image">
+    
+    <link rel="mask-icon" href="/img/safari-pinned-tab.svg" color="#5bbad5">
+    <link rel="shortcut icon" href="/favicon.ico?v=2" type="image/x-icon">
+    <meta name="msapplication-TileColor" content="#da532c">
+    <meta name="msapplication-config" content="/img/browserconfig.xml">
+    <meta name="theme-color" content="#ffffff">
+  </head>
+  <body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light sticky-top">
+      <div class="container">
+        <a class="navbar-brand" href="/">The Architect</a>
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-toggle="collapse"
+          data-target="#navbarNav"
+          aria-controls="navbarNav"
+          aria-expanded="false"
+          aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ml-auto">
+              <li class="nav-item ">
+                <a class="nav-link" href="/">Home</a>
+              </li>
+              <li class="nav-item ">
+                <a class="nav-link" href="/about/">About</a>
+              </li>
+              <li class="nav-item ">
+                <a class="nav-link" href="/author/">Author</a>
+              </li>
+              <li class="nav-item ">
+                <a class="nav-link" href="/contact/">Contact</a>
+              </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+    <!-- Main Content -->
+    <main>
+      
+<div class="container">
+  <div class="row">
+    <div class="col-lg-8">
+      <article class="post">
+        <header class="article-header">
+          <h1 class="article-title">Graph Learning in 2026: Tuned Baselines, Better Benchmarks and the Foundation Model Question</h1>
+          <div class="article-meta">
+            <span><i class="far fa-calendar-alt mr-1"></i> 07 Dec 2026</span>
+            
+            <span class="ml-3">
+              <i class="far fa-folder-open mr-1"></i><a href="/categories/#machine-learning">Machine Learning</a>, <a href="/categories/#graph-learning">Graph Learning</a></span>
+            
+          </div>
+        </header>
+
+        
+        <div class="article-image mb-4">
+          <img src="/img/graph.png" alt="Graph Learning in 2026: Tuned Baselines, Better Benchmarks and the Foundation Model Question" class="img-fluid w-100">
+        </div>
+        
+
+        <div class="article-content">
+          <p>Graph neural networks (GNNs) learn from data shaped as a network: atoms in a molecule, papers citing each other, products bought together, points on a weather mesh. For several years, the field produced a steady stream of new architectures, each reported to beat the previous one. Since 2023, a different kind of paper has gained attention: careful re-evaluations showing that much of this progress shrinks, or disappears, when older models are tuned properly and the benchmarks are cleaned.</p>
+<p>This post summarizes that shift, the response it triggered on benchmarks, and the open question of 2026: do pretrained <strong>graph foundation models</strong> already beat a well-tuned GNN trained from scratch?</p>
+<p>All sources are public papers, linked at the end. The figures quoted come from the papers’ abstracts or tables; I did not re-run their experiments.</p>
+<h2 id="1-a-quick-refresher-what-a-gnn-does" tabindex="-1">1. A quick refresher: what a GNN does <a class="direct-link" href="#1-a-quick-refresher-what-a-gnn-does" aria-hidden="true"></a></h2>
+<p>A GNN computes a representation for each node by repeatedly combining the node’s own features with those of its neighbours. This step is called <strong>message passing</strong>. After two or three rounds, each node “knows” about its local neighbourhood, and a final layer predicts a label (node classification), the existence of a link (link prediction) or a property of the whole graph (graph classification).</p>
+<p>The classic models differ mainly in how they combine neighbours:</p>
+<ul>
+<li><strong>GCN</strong> averages neighbour features with a normalisation based on node degrees.</li>
+<li><strong>GraphSAGE</strong> keeps the node’s own representation separate from the aggregated neighbours, then combines both.</li>
+<li><strong>GAT</strong> learns attention weights, so some neighbours count more than others.</li>
+<li><strong>Graph transformers (GTs)</strong> let every node attend to many other nodes, not only its direct neighbours, usually with positional information derived from the graph structure.</li>
+</ul>
+<p>One concept explains much of what follows: <strong>homophily</strong>, the tendency of connected nodes to share the same label. In a citation network, papers mostly cite papers from the same field, so homophily is high. In other graphs, linked nodes tend to be different (heterophily), and naive neighbour averaging can blur the signal instead of reinforcing it.</p>
+<h2 id="2-classic-gnns-are-strong-baselines" tabindex="-1">2. Classic GNNs are strong baselines <a class="direct-link" href="#2-classic-gnns-are-strong-baselines" aria-hidden="true"></a></h2>
+<p>In 2024, Luo, Shi and Wu revisited GCN, GAT and GraphSAGE against recent graph transformers on node classification. Their paper, published at NeurIPS 2024, reports that classic GNNs with “slight hyperparameter tuning” match “or even [exceed] that of recent GTs across 17 out of the 18 diverse datasets examined”. They conclude that “the previously reported superiority of GTs may have been overstated due to suboptimal hyperparameter configurations in GNNs.”</p>
+<p>The tuning involved standard techniques rather than new ideas: normalisation layers, dropout, residual connections and network depth. The point is methodological. When a new model is tuned carefully and its baselines are taken from older papers with default settings, the comparison measures tuning effort as much as architecture.</p>
+<h2 id="3-the-heterophily-benchmark-problem" tabindex="-1">3. The heterophily benchmark problem <a class="direct-link" href="#3-the-heterophily-benchmark-problem" aria-hidden="true"></a></h2>
+<p>Heterophily was a natural place for specialised architectures, since plain neighbour averaging is expected to struggle there. A paper by Platonov, Kuznedelev, Diskin, Babenko and Prokhorenkova (arXiv 2302.11640) looked at the datasets most often used to show progress in this setting. It found “a large number of duplicate nodes in the datasets Squirrel and Chameleon”, which leaks information between training and test sets. On a new set of heterophilous graphs, it reports that “standard GNNs achieve strong results […], almost always outperforming specialized models.”</p>
+<p>The paper proposed replacement datasets of varying properties. Two of them illustrate the range:</p>
+<table>
+<thead>
+<tr>
+<th>Dataset</th>
+<th>Nodes</th>
+<th>Edges</th>
+<th>Classes</th>
+<th>Edge homophily</th>
+<th>Adjusted homophily</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>roman-empire</td>
+<td>22,662</td>
+<td>32,927</td>
+<td>18</td>
+<td>0.05</td>
+<td>-0.05</td>
+</tr>
+<tr>
+<td>amazon-ratings</td>
+<td>24,492</td>
+<td>93,050</td>
+<td>5</td>
+<td>0.38</td>
+<td>0.14</td>
+</tr>
+</tbody>
+</table>
+<p><em>Source: Table 3 of Platonov et al. Adjusted homophily corrects for class imbalance: values near zero or below mean that neighbours share labels no more often than chance would predict.</em></p>
+<p>These datasets are now common in papers on heterophily. They are not the last word either: the debate has since moved to how baselines are configured and compared, which is the subject of the next section.</p>
+<h2 id="4-from-better-models-to-better-benchmarks" tabindex="-1">4. From “better models” to “better benchmarks” <a class="direct-link" href="#4-from-better-models-to-better-benchmarks" aria-hidden="true"></a></h2>
+<p>In February 2025, a group of twelve researchers from academia and industry published a position paper with a deliberately sharp title: <em>Graph Learning Will Lose Relevance Due To Poor Benchmarks</em>. They argue that “current benchmarking practices often lack focus on transformative, real-world applications” and risk “incentivizing overfitting rather than fostering generalizable insights”. They call for “a paradigm shift toward more meaningful benchmarks”.</p>
+<p>The same community followed up with <strong>GraphBench</strong> (first version December 2025, revised through May 2026). Its authors state that “existing benchmarks are insufficient for thorough evaluation” and propose “standardized evaluation protocols, including consistent dataset splits and metrics”, with the aim of “establishing principled baselines for future research”.</p>
+<p>The practical message for anyone reading a graph learning paper in 2026:</p>
+<ul>
+<li><strong>Check the baselines.</strong> Were they tuned with the same budget as the new model?</li>
+<li><strong>Check the splits.</strong> Are they fixed and public, and are there several of them, with standard deviations reported?</li>
+<li><strong>Check the datasets.</strong> Are they known to contain duplicates or leakage? Are they representative of the application you care about?</li>
+</ul>
+<h2 id="5-graph-foundation-models-promising-not-yet-decisive" tabindex="-1">5. Graph foundation models: promising, not yet decisive <a class="direct-link" href="#5-graph-foundation-models-promising-not-yet-decisive" aria-hidden="true"></a></h2>
+<p>Following the success of large pretrained models in text and images, researchers are building <strong>graph foundation models (GFMs)</strong>: models pretrained on many graphs, then reused on a new graph with little or no task-specific training. The appeal is clear. A single model could serve many graphs, and teams could skip much of the per-dataset tuning.</p>
+<p>The most recent large comparison I found is <strong>NodeGround</strong> (Lee, Lee, Jeong and Yoo, September 2026). The benchmark “spans 51 datasets and evaluates six GFMs alongside 15 supervised methods under two label-availability regimes.” Its conclusion is cautious: “The results favor carefully tuned graph neural networks overall”, and “reusing pretrained parameters does not yet provide a broadly reliable route to either stronger predictions or cheaper workflows.”</p>
+<p>This does not mean GFMs are a dead end. It means that, for node classification at least, a GFM should be compared with a properly tuned GNN before any claim of superiority. In other words, the lesson of sections 2 to 4 applies to GFMs too.</p>
+<h2 id="6-where-gnns-are-already-in-production" tabindex="-1">6. Where GNNs are already in production <a class="direct-link" href="#6-where-gnns-are-already-in-production" aria-hidden="true"></a></h2>
+<p>The benchmark debate should not hide a fact: graph-based models already run at scale in some domains. Weather forecasting is the most visible example. Google DeepMind’s GraphCast is described by its authors as “a neural network architecture, based on GNNs in an ‘encode-process-decode’ configuration”, operating on a multi-scale mesh over the globe. More broadly, machine learning forecasts have entered operational meteorology: ECMWF states that its AIFS deterministic model “has been running operationally since 25 February 2025”, with the ensemble version following on 1 July 2025.</p>
+<p>In these settings, the graph is not an abstraction chosen for a benchmark. It is the natural shape of the problem.</p>
+<h2 id="7-what-to-take-away" tabindex="-1">7. What to take away <a class="direct-link" href="#7-what-to-take-away" aria-hidden="true"></a></h2>
+<ul>
+<li><strong>Tuning matters as much as architecture.</strong> Several independent studies, from 2023 to 2026, reach the same conclusion: a carefully tuned classic GNN is a hard baseline to beat.</li>
+<li><strong>Know your graph.</strong> Measure homophily before choosing a model. On graphs where neighbours rarely share labels, models that keep a node’s own features separate from its neighbours (as GraphSAGE does) are a sensible first try.</li>
+<li><strong>Benchmarks are becoming the research topic.</strong> Efforts such as GraphBench aim to make comparisons fairer and closer to real applications.</li>
+<li><strong>Foundation models are worth watching, not yet worth assuming.</strong> The current evidence favours tuned supervised GNNs for node classification; this may change as pretraining data and methods improve.</li>
+</ul>
+<p>For practitioners, the most useful habit is simple: before adopting a new graph model, run a tuned GCN or GraphSAGE and a plain MLP (which ignores the graph) on your own data. If the new model cannot clearly beat both, the extra complexity is probably not worth it.</p>
+<h2 id="references" tabindex="-1">References <a class="direct-link" href="#references" aria-hidden="true"></a></h2>
+<ul>
+<li>Y. Luo, L. Shi, X.-M. Wu. <a href="https://arxiv.org/abs/2406.08993">Classic GNNs are Strong Baselines: Reassessing GNNs for Node Classification</a>. NeurIPS 2024.</li>
+<li>O. Platonov, D. Kuznedelev, M. Diskin, A. Babenko, L. Prokhorenkova. <a href="https://arxiv.org/abs/2302.11640">A critical look at the evaluation of GNNs under heterophily: Are we really making progress?</a>. arXiv 2302.11640.</li>
+<li>M. Bechler-Speicher et al. <a href="https://arxiv.org/abs/2502.14546">Position: Graph Learning Will Lose Relevance Due To Poor Benchmarks</a>. arXiv 2502.14546, February 2025.</li>
+<li>T. Stoll et al. <a href="https://arxiv.org/abs/2512.04475">GraphBench: Next-generation graph learning benchmarking</a>. arXiv 2512.04475, December 2025 (revised May 2026).</li>
+<li>J. Lee, D. Lee, M. Jeong, J. Yoo. <a href="https://arxiv.org/abs/2609.39673">NodeGround: A Node Classification Benchmark in the Graph Foundation Model Era</a>. arXiv 2609.39673, September 2026.</li>
+<li>R. Lam et al. <a href="https://arxiv.org/abs/2212.12794">GraphCast: Learning skillful medium-range global weather forecasting</a>. arXiv 2212.12794.</li>
+<li>ECMWF. <a href="https://www.ecmwf.int/en/forecasts/dataset/aifs-machine-learning-data">AIFS Machine Learning data</a>.</li>
+</ul>
+
+        </div>
+
+        
+
+        <nav class="article-navigation">
+          
+            
+            
+
+            <div class="article-navigation-prev">
+              
+            </div>
+
+            <div class="article-navigation-next text-right">
+              
+                <span class="article-navigation-label">Next Article</span>
+                <a href="/_posts/2025-02-28-bigquery-gcp-advanced/">BigQuery: Advanced Data Management on GCP</a>
+              
+            </div>
+          
+        </nav>
+      </article>
+    </div>
+
+    <div class="col-lg-4">
+      <aside class="sidebar">
+        <div class="sidebar-sticky">
+          <div class="sidebar-box">
+            <h3 class="sidebar-title">About</h3>
+            <p>Modern cloud, data, and AI architecture</p>
+            <a href="/about/" class="btn btn-outline-primary btn-sm">Learn more</a>
+          </div>
+          
+          <div class="sidebar-box">
+            <h3 class="sidebar-title">Stay Connected</h3>
+            <div class="social-media">
+              <a href="https://github.com/AbdelfattahAbouelaoualim" target="_blank" title="GitHub">
+                <i class="fab fa-github"></i>
+              </a>
+              <a href="https://www.linkedin.com/in/ia-ds-bg/" target="_blank" title="LinkedIn">
+                <i class="fab fa-linkedin-in"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div> 
+    </main>
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="container">
+        <div class="row">
+          <div class="col-lg-4 mb-4">
+            <h5>About</h5>
+            <p>Modern cloud, data, and AI architecture</p>
+            <div class="social-media mt-3">
+              <a href="https://github.com/AbdelfattahAbouelaoualim" target="_blank" title="GitHub">
+                <i class="fab fa-github"></i>
+              </a>
+              <a href="https://www.linkedin.com/in/ia-ds-bg/" target="_blank" title="LinkedIn">
+                <i class="fab fa-linkedin-in"></i>
+              </a>
+            </div>
+          </div>
+          <div class="col-lg-4 mb-4">
+            <h5>Quick Links</h5>
+            <ul>
+                <li>
+                  <a href="/">Home</a>
+                </li>
+                <li>
+                  <a href="/about/">About</a>
+                </li>
+                <li>
+                  <a href="/author/">Author</a>
+                </li>
+                <li>
+                  <a href="/contact/">Contact</a>
+                </li>
+            </ul>
+          </div>
+          <div class="col-lg-4">
+            <h5>Categories</h5>
+            <ul>
+                
+                  <li>
+                    <a href="/categories/#computer-science">Computer Science</a>
+                  </li>
+                
+                
+                  <li>
+                    <a href="/categories/#data-engineering">Data Engineering</a>
+                  </li>
+                
+                
+                  <li>
+                    <a href="/categories/#mathematics">Mathematics</a>
+                  </li>
+                
+                
+                  <li>
+                    <a href="/categories/#graph-theory">Graph Theory</a>
+                  </li>
+                
+                
+                  <li>
+                    <a href="/categories/#machine-learning">Machine Learning</a>
+                  </li>
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <p>&copy; 2026
+            The Architect | Made with
+            <i class="fas fa-heart text-danger"></i>
+          </p>
+        </div>
+      </div>
+    </footer>
+    <!-- Back to Top Button -->
+    <div id="back-to-top" class="d-none">
+      <a href="#" class="btn btn-primary btn-sm rounded-circle">
+        <i class="fas fa-arrow-up"></i>
+      </a>
+    </div>
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      // Back to top button
+      $(window).scroll(function () {
+        if ($(this).scrollTop() > 300) {
+          $('#back-to-top').removeClass('d-none').addClass('d-block');
+        } else {
+          $('#back-to-top').removeClass('d-block').addClass('d-none');
+        }
+      });
+      $('#back-to-top a').click(function (e) {
+        e.preventDefault();
+        $('html, body').animate({
+          scrollTop: 0
+        }, 300);
+        return false;
+      });
+    </script>
+  </body>
+</html>

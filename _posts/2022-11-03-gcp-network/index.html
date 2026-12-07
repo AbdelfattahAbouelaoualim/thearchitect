@@ -20,6 +20,16 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon-16x16.png">
     <link rel="manifest" href="/site.webmanifest">
+    <link rel="canonical" href="https://www.thearchitect.page/_posts/2022-11-03-gcp-network/">
+    <link rel="alternate" type="application/atom+xml" href="/feed.xml" title="The Architect">
+    <meta property="og:site_name" content="The Architect">
+    <meta property="og:title" content="Navigating GCP Network: A Closer Look at Key Features">
+    <meta property="og:description" content="Modern cloud, data, and AI architecture">
+    <meta property="og:url" content="https://www.thearchitect.page/_posts/2022-11-03-gcp-network/">
+    <meta property="og:type" content="article">
+    <meta property="og:image" content="https://www.thearchitect.page/img/gcp-network.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    
     <link rel="mask-icon" href="/img/safari-pinned-tab.svg" color="#5bbad5">
     <link rel="shortcut icon" href="/favicon.ico?v=2" type="image/x-icon">
     <meta name="msapplication-TileColor" content="#da532c">
@@ -122,28 +132,28 @@
 <p>VPC in GCP provides a private network space where resources like VM instances can be deployed. It facilitates control over networking topology, IP address range, and routing rules.</p>
 <h4 id="vpc-firewall-rules" tabindex="-1">VPC Firewall Rules <a class="direct-link" href="#vpc-firewall-rules" aria-hidden="true"></a></h4>
 <p>GCP’s firewall rules enable you to control inbound and outbound traffic within your VPC, ensuring only authorized access to and from your resources.</p>
-<pre class="code-block language-hcl"><code class=" language-hcl">resource "google_compute_firewall" "default" {
-  name    = "default-firewall"
-  network = "default"
+<pre class="code-block language-hcl"><code class=" language-hcl">resource &quot;google_compute_firewall&quot; &quot;default&quot; {
+  name    = &quot;default-firewall&quot;
+  network = &quot;default&quot;
 
   allow {
-    protocol = "icmp"
+    protocol = &quot;icmp&quot;
   }
   allow {
-    protocol = "tcp"
-    ports    = ["80", "443"]
+    protocol = &quot;tcp&quot;
+    ports    = [&quot;80&quot;, &quot;443&quot;]
   }
 }
 </code></pre><h3 id="cloud-firewall" tabindex="-1">Cloud Firewall <a class="direct-link" href="#cloud-firewall" aria-hidden="true"></a></h3>
 <p>Cloud Firewall allows for the management of firewall rules across multiple projects and networks, streamlining the enforcement of security policies.</p>
 <h3 id="google-cloud-nat" tabindex="-1">Google Cloud NAT <a class="direct-link" href="#google-cloud-nat" aria-hidden="true"></a></h3>
 <p>Google Cloud NAT (Network Address Translation) enables private instances within a VPC to access the internet securely.</p>
-<pre class="code-block language-hcl"><code class=" language-hcl">resource "google_compute_router_nat" "default" {
-  name   = "cloud-nat"
+<pre class="code-block language-hcl"><code class=" language-hcl">resource &quot;google_compute_router_nat&quot; &quot;default&quot; {
+  name   = &quot;cloud-nat&quot;
   router = google_compute_router.default.name
 
-  nat_ip_allocate_option             = "AUTO_ONLY"
-  source_subnetwork_ip_ranges_to_nat = "ALL_SUBNETWORKS_ALL_IP_RANGES"
+  nat_ip_allocate_option             = &quot;AUTO_ONLY&quot;
+  source_subnetwork_ip_ranges_to_nat = &quot;ALL_SUBNETWORKS_ALL_IP_RANGES&quot;
 }
 </code></pre><h3 id="load-balancing-google-lb7-and-lb4" tabindex="-1">Load Balancing: Google LB7 and LB4 <a class="direct-link" href="#load-balancing-google-lb7-and-lb4" aria-hidden="true"></a></h3>
 <h4 id="google-lb7" tabindex="-1">Google LB7 <a class="direct-link" href="#google-lb7" aria-hidden="true"></a></h4>
@@ -154,9 +164,9 @@
 <p>Cloud Armor works alongside the HTTP(S) Load Balancing, providing defense against DDoS attacks, and enabling application-aware HTTP(S) firewall capabilities.</p>
 <h3 id="cloud-router" tabindex="-1">Cloud Router <a class="direct-link" href="#cloud-router" aria-hidden="true"></a></h3>
 <p>Cloud Router enables dynamic route updates between a VPC and on-premises network using BGP (Border Gateway Protocol).</p>
-<pre class="code-block language-hcl"><code class=" language-hcl">resource "google_compute_router" "default" {
-  name    = "cloud-router"
-  network = "default"
+<pre class="code-block language-hcl"><code class=" language-hcl">resource &quot;google_compute_router&quot; &quot;default&quot; {
+  name    = &quot;cloud-router&quot;
+  network = &quot;default&quot;
 
   bgp {
     asn = 64514
@@ -167,10 +177,10 @@
 <p>VPC Connector facilitates the connection between serverless GCP services and a VPC network, enabling access to resources within the VPC.</p>
 <h4 id="private-service-connect" tabindex="-1">Private Service Connect <a class="direct-link" href="#private-service-connect" aria-hidden="true"></a></h4>
 <p>Private Service Connect allows for secure and private connections to Google Cloud services, third-party services, or your own services.</p>
-<pre class="code-block language-hcl"><code class=" language-hcl">resource "google_service_networking_connection" "private_vpc_connection" {
-  network                 = "default"
-  service                 = "servicenetworking.googleapis.com"
-  reserved_peering_ranges = ["reserved-range"]
+<pre class="code-block language-hcl"><code class=" language-hcl">resource &quot;google_service_networking_connection&quot; &quot;private_vpc_connection&quot; {
+  network                 = &quot;default&quot;
+  service                 = &quot;servicenetworking.googleapis.com&quot;
+  reserved_peering_ranges = [&quot;reserved-range&quot;]
 }
 </code></pre><h3 id="conclusion" tabindex="-1">Conclusion <a class="direct-link" href="#conclusion" aria-hidden="true"></a></h3>
 <p>The array of networking services provided by GCP furnishes developers and data engineers with robust tools to architect, secure, and optimize their network infrastructure. Each service is tailored to address specific networking requirements, thereby enabling fine-grained control over network traffic and security policies. Through a thorough understanding and apt utilization of these services, one can significantly enhance the efficiency and security of applications hosted on GCP.</p>
@@ -307,7 +317,7 @@
           </div>
         </div>
         <div class="footer-bottom">
-          <p>&copy; 2025
+          <p>&copy; 2026
             The Architect | Made with
             <i class="fas fa-heart text-danger"></i>
           </p>

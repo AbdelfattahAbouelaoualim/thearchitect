@@ -20,6 +20,16 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon-16x16.png">
     <link rel="manifest" href="/site.webmanifest">
+    <link rel="canonical" href="https://www.thearchitect.page/_posts/2021-04-26-PN/">
+    <link rel="alternate" type="application/atom+xml" href="/feed.xml" title="The Architect">
+    <meta property="og:site_name" content="The Architect">
+    <meta property="og:title" content="How to transfer a Python graph to a Neo4j graph">
+    <meta property="og:description" content="A complete post.">
+    <meta property="og:url" content="https://www.thearchitect.page/_posts/2021-04-26-PN/">
+    <meta property="og:type" content="article">
+    <meta property="og:image" content="https://www.thearchitect.page/img/pton.png">
+    <meta name="twitter:card" content="summary_large_image">
+    
     <link rel="mask-icon" href="/img/safari-pinned-tab.svg" color="#5bbad5">
     <link rel="shortcut icon" href="/favicon.ico?v=2" type="image/x-icon">
     <meta name="msapplication-TileColor" content="#da532c">
@@ -128,7 +138,7 @@ pandarallel.initialize()
 Pandarallel will run on 8 workers</p>
 <p>Data about publications:<br>
 These data come from <em><strong>roswell park cancer institute</strong></em> that I found in the data.world website <a href="https://data.world/data-ny-gov/cafv-pqiz/workspace/file?filename=publications-from-roswell-park-cancer-institute-beginning-2006-1.csv">here</a></p>
-<pre class="code-block language-python"><code class=" language-python">articles = pd.read_csv("data/publications-from-roswell-park-cancer-institute-beginning-2006-1.csv")
+<pre class="code-block language-python"><code class=" language-python">articles = pd.read_csv(&quot;data/publications-from-roswell-park-cancer-institute-beginning-2006-1.csv&quot;)
 </code></pre><pre class="code-block language-python"><code class=" language-python">articles.head()
 </code></pre><pre class="code-block language-python"><code class=" language-python">articles.info()
 </code></pre><p>&lt;class ‘pandas.core.frame.DataFrame’&gt;<br>
@@ -148,7 +158,7 @@ Impact Factor           7753 non-null object<br>
 dtypes: float64(1), int64(1), object(9)<br>
 memory usage: 872.1+ KB</p>
 <p>Check if there are any problems in the data!</p>
-<pre class="code-block language-python"><code class=" language-python">articles["Peer Reviewed"].value_counts()
+<pre class="code-block language-python"><code class=" language-python">articles[&quot;Peer Reviewed&quot;].value_counts()
 </code></pre><p>TRUE     7118<br>
 1        2705<br>
 FALSE     278<br>
@@ -168,9 +178,9 @@ dtype=‘object’)</p>
 </code></pre><p>Put <em><strong>peer reviewed</strong></em> or <em><strong>not peer reviewed</strong></em> in the column <strong>Peer Reviewed</strong></p>
 <pre class="code-block language-python"><code class=" language-python">def peer(x):
     if x == '1' or x == 'TRUE' or x == 1:
-        return "peer reviewed"
+        return &quot;peer reviewed&quot;
     elif x == '0' or x == 'FALSE' or x == 0:
-        return "not peer reviewed"
+        return &quot;not peer reviewed&quot;
 </code></pre><pre class="code-block language-python"><code class=" language-python">articles['Peer Reviewed'] = articles['Peer Reviewed'].parallel_apply(peer)
 </code></pre><pre class="code-block language-python"><code class=" language-python">articles.head()
 </code></pre><p>Add a column <strong>Topic</strong><br>
@@ -186,7 +196,7 @@ The <strong>topic</strong> will be an attribute of the authors and also of the a
     stopw = stopwords.words('english')
     tokens = [token for token in tokens if token not in stopw]
     # remove words less than one letters
-    tokens = [word for word in tokens if len(word)>2]
+    tokens = [word for word in tokens if len(word)&gt;2]
     # remove remaining tokens that are not alphabetic
     tokens = [word for word in tokens if word.isalpha()]
     tokens = [slugify.slugify(word) for word in tokens]
@@ -197,10 +207,10 @@ The <strong>topic</strong> will be an attribute of the authors and also of the a
 articles.head()
 </code></pre><pre class="code-block language-python"><code class=" language-python">all_unique_words_in_titles = set()
 for i in articles.index:
-    all_unique_words_in_titles.add(articles.iloc[i]["title_topic"])
+    all_unique_words_in_titles.add(articles.iloc[i][&quot;title_topic&quot;])
    
 all_unique_words_in_titles = preprocessing(' '.join(list(all_unique_words_in_titles)), list)
-print("Number of unique words in titles:", len(all_unique_words_in_titles))
+print(&quot;Number of unique words in titles:&quot;, len(all_unique_words_in_titles))
 </code></pre><p>Number of unique words in titles: 94650</p>
 <p>To extract topics from a text, normally we use the techniques of <em><strong>Named Entity Recognition</strong></em> or <em><strong>Latent Dirichlet Allocation</strong></em> using libraries such as <strong>NLTK</strong> or <strong>spaCy</strong> or transfer learning based on pre-trained models like <strong>Bert</strong>… But due to lack of time, I will use the <strong>FastText</strong> library and using the similarity, I will create my <strong>Topic</strong> column</p>
 <pre class="code-block language-python"><code class=" language-python">from gensim.models.fasttext import FastText
@@ -219,20 +229,20 @@ sample = 1e-3   # Downsample setting for frequent words
                           sg=1, # sg decides whether to use the skip-gram model (1) or CBOW (0)
                           iter=100)
 </code></pre><pre class="code-block language-python"><code class=" language-python">def title_topic(title):
-    if len(title.split(" ")) > 1:
+    if len(title.split(&quot; &quot;)) &gt; 1:
         return fasttext_model_sg.wv.most_similar(title)[0][0]
-    if len(title.split(" ")) == 1:
+    if len(title.split(&quot; &quot;)) == 1:
         return title
 </code></pre><pre class="code-block language-python"><code class=" language-python">from collections import defaultdict
 </code></pre><pre class="code-block language-python"><code class=" language-python">title_dict = defaultdict(list)
 for i in articles.index:
     try:
-        title_dict["title_topic"].append(title_topic(articles.iloc[i]["title_topic"]))
+        title_dict[&quot;title_topic&quot;].append(title_topic(articles.iloc[i][&quot;title_topic&quot;]))
     except:
-        title_dict["title_topic"].append("")
-</code></pre><pre class="code-block language-python"><code class=" language-python">articles["Topic"] = pd.Series(title_dict)["title_topic"]
-</code></pre><pre class="code-block language-python"><code class=" language-python">articles = articles[articles["title_topic"] != '']
-articles = articles[articles["Topic"] != '']
+        title_dict[&quot;title_topic&quot;].append(&quot;&quot;)
+</code></pre><pre class="code-block language-python"><code class=" language-python">articles[&quot;Topic&quot;] = pd.Series(title_dict)[&quot;title_topic&quot;]
+</code></pre><pre class="code-block language-python"><code class=" language-python">articles = articles[articles[&quot;title_topic&quot;] != '']
+articles = articles[articles[&quot;Topic&quot;] != '']
 articles = articles.reset_index(drop=True)
 </code></pre><pre class="code-block language-python"><code class=" language-python">articles.drop(columns=['title_topic'], inplace=True)
 articles.head()
@@ -247,7 +257,7 @@ The attribues of an author are:</p>
 <li>article title</li>
 </ul>
 <pre class="code-block language-python"><code class=" language-python">author = articles[['Author List', 'Topic', 'Publication Title']].head(100)
-</code></pre><pre class="code-block language-python"><code class=" language-python">author.rename(columns={'Author List': "name", 'Topic': "topic", 'Publication Title': 'article title'}, inplace=True)
+</code></pre><pre class="code-block language-python"><code class=" language-python">author.rename(columns={'Author List': &quot;name&quot;, 'Topic': &quot;topic&quot;, 'Publication Title': 'article title'}, inplace=True)
 </code></pre><pre class="code-block language-python"><code class=" language-python">def string_to_list(x):
     return x.split(';')
 </code></pre><pre class="code-block language-python"><code class=" language-python">author['name'] = author['name'].parallel_apply(string_to_list)
@@ -300,7 +310,7 @@ The attribues of an article are:</p>
 <li>authors</li>
 </ul>
 <pre class="code-block language-python"><code class=" language-python">article = articles[['Publication Title', 'Topic', 'Journal Name', 'Author List']].head(100)
-</code></pre><pre class="code-block language-python"><code class=" language-python">article.rename(columns={'Publication Title': 'article title', 'Topic': "topic", 'Journal Name': 'published in', 'Author List': 'authors'}, inplace=True)
+</code></pre><pre class="code-block language-python"><code class=" language-python">article.rename(columns={'Publication Title': 'article title', 'Topic': &quot;topic&quot;, 'Journal Name': 'published in', 'Author List': 'authors'}, inplace=True)
 </code></pre><pre class="code-block language-python"><code class=" language-python">article.head()
 </code></pre><pre class="code-block language-python"><code class=" language-python">article.info()
 </code></pre><p>&lt;class ‘pandas.core.frame.DataFrame’&gt;<br>
@@ -339,12 +349,12 @@ name          77 non-null object<br>
 evaluation    77 non-null object<br>
 dtypes: object(2)<br>
 memory usage: 1.8+ KB</p>
-<pre class="code-block language-python"><code class=" language-python">journal.to_csv("journal.csv", encoding='utf-8', index=False)
-article.to_csv("article.csv", encoding='utf-8', index=False)
-author.to_csv("author.csv", encoding='utf-8', index=False)
+<pre class="code-block language-python"><code class=" language-python">journal.to_csv(&quot;journal.csv&quot;, encoding='utf-8', index=False)
+article.to_csv(&quot;article.csv&quot;, encoding='utf-8', index=False)
+author.to_csv(&quot;author.csv&quot;, encoding='utf-8', index=False)
 </code></pre><p>Data about music:<br>
 These data come from <em><strong>kaggle</strong></em> website <a href="https://www.kaggle.com/leonardopena/top50spotify2019">here</a></p>
-<pre class="code-block language-python"><code class=" language-python">music = pd.read_csv("data/top50.csv", engine='python')
+<pre class="code-block language-python"><code class=" language-python">music = pd.read_csv(&quot;data/top50.csv&quot;, engine='python')
 </code></pre><pre class="code-block language-python"><code class=" language-python">music.head()
 </code></pre><pre class="code-block language-python"><code class=" language-python">music.info()
 </code></pre><p>&lt;class ‘pandas.core.frame.DataFrame’&gt;<br>
@@ -367,9 +377,9 @@ Popularity          50 non-null int64<br>
 dtypes: int64(11), object(3)<br>
 memory usage: 5.6+ KB</p>
 <p><strong>Warning:</strong> <font color='red'>This data only contains <strong>50</strong> rows! Once in the corpus will make it <strong>unbalanced</strong>. This means that to <strong>clustering</strong> on the corpus for <strong>sharding</strong> purposes, you have to <em><strong>increase the data</strong></em> or at least <em><strong>add weights</strong></em> in the training set (but with 50 rows, adding weights in the training set will not be enough, it is necessary to add music data).</font></p>
-<pre class="code-block language-python"><code class=" language-python">music["Danceability"].value_counts()
-</code></pre><pre class="code-block language-python"><code class=" language-python">music["Liveness"].value_counts()
-</code></pre><pre class="code-block language-python"><code class=" language-python">music["Valence."].value_counts()
+<pre class="code-block language-python"><code class=" language-python">music[&quot;Danceability&quot;].value_counts()
+</code></pre><pre class="code-block language-python"><code class=" language-python">music[&quot;Liveness&quot;].value_counts()
+</code></pre><pre class="code-block language-python"><code class=" language-python">music[&quot;Valence.&quot;].value_counts()
 </code></pre><pre class="code-block language-python"><code class=" language-python">music.columns
 </code></pre><pre class="code-block language-python"><code class=" language-python">music = music[['Track.Name', 'Artist.Name', 'Genre', 'Liveness', 'Valence.']]
 </code></pre><pre class="code-block language-python"><code class=" language-python">music.drop_duplicates(inplace=True)
@@ -378,15 +388,15 @@ memory usage: 5.6+ KB</p>
 </code></pre><pre class="code-block language-python"><code class=" language-python">music.head()
 </code></pre><p>I do some suitable transformations.</p>
 <pre class="code-block language-python"><code class=" language-python">def mood(x):
-    if x <= 1:
-        return "negative"
+    if x &lt;= 1:
+        return &quot;negative&quot;
     else:
-        return "positive"
+        return &quot;positive&quot;
 </code></pre><pre class="code-block language-python"><code class=" language-python">def live(x):
-    if x <= 1:
-        return "no"
+    if x &lt;= 1:
+        return &quot;no&quot;
     else:
-        return "yes"
+        return &quot;yes&quot;
 </code></pre><pre class="code-block language-python"><code class=" language-python">music['Valence.'] = music['Valence.'].parallel_apply(mood)
 music['Liveness'] = music['Liveness'].parallel_apply(live)
 </code></pre><pre class="code-block language-python"><code class=" language-python">music.head()
@@ -410,11 +420,11 @@ The attribues of a song are:</p>
 <pre class="code-block language-python"><code class=" language-python">song = music[['Track.Name', 'Genre', 'Valence.']]
 </code></pre><pre class="code-block language-python"><code class=" language-python">song.rename(columns={'Track.Name': 'track', 'Genre': 'genre', 'Valence.': 'mood'}, inplace=True)
 </code></pre><pre class="code-block language-python"><code class=" language-python">song.head()
-</code></pre><pre class="code-block language-python"><code class=" language-python">artist.to_csv("artist.csv", encoding='utf-8', index=False)
-song.to_csv("song.csv", encoding='utf-8', index=False)
+</code></pre><pre class="code-block language-python"><code class=" language-python">artist.to_csv(&quot;artist.csv&quot;, encoding='utf-8', index=False)
+song.to_csv(&quot;song.csv&quot;, encoding='utf-8', index=False)
 </code></pre><p>Data about athletes:<br>
 These data come from <em><strong>athletes in winter olympics</strong></em> that I found in the data.world website <a href="https://data.world/kabilan/athletes-in-winter-olympics/workspace/file?filename=Winer+Olympic+Medals.xlsx">here</a></p>
-<pre class="code-block language-python"><code class=" language-python">olympics = pd.read_excel("data/Winer Olympic Medals.xlsx")
+<pre class="code-block language-python"><code class=" language-python">olympics = pd.read_excel(&quot;data/Winer Olympic Medals.xlsx&quot;)
 </code></pre><pre class="code-block language-python"><code class=" language-python">olympics.head()
 </code></pre><pre class="code-block language-python"><code class=" language-python">olympics.info()
 </code></pre><pre class="code-block language-python"><code class=" language-python">olympics.columns
@@ -475,9 +485,9 @@ medal    3 non-null object<br>
 dtypes: object(1)<br>
 memory usage: 152.0+ bytes</p>
 <pre class="code-block language-python"><code class=" language-python">medal.head()
-</code></pre><pre class="code-block language-python"><code class=" language-python">athlete.to_csv("athlete.csv", encoding='utf-8', index=False)
-sport.to_csv("sport.csv", encoding='utf-8', index=False)
-medal.to_csv("medal.csv", encoding='utf-8', index=False)
+</code></pre><pre class="code-block language-python"><code class=" language-python">athlete.to_csv(&quot;athlete.csv&quot;, encoding='utf-8', index=False)
+sport.to_csv(&quot;sport.csv&quot;, encoding='utf-8', index=False)
+medal.to_csv(&quot;medal.csv&quot;, encoding='utf-8', index=False)
 </code></pre>
         </div>
 
@@ -611,7 +621,7 @@ medal.to_csv("medal.csv", encoding='utf-8', index=False)
           </div>
         </div>
         <div class="footer-bottom">
-          <p>&copy; 2025
+          <p>&copy; 2026
             The Architect | Made with
             <i class="fas fa-heart text-danger"></i>
           </p>

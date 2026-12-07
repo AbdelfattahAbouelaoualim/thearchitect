@@ -20,6 +20,16 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon-16x16.png">
     <link rel="manifest" href="/site.webmanifest">
+    <link rel="canonical" href="https://www.thearchitect.page/_posts/2021-05-01-MP/">
+    <link rel="alternate" type="application/atom+xml" href="/feed.xml" title="The Architect">
+    <meta property="og:site_name" content="The Architect">
+    <meta property="og:title" content="How to use MongoDb with Python">
+    <meta property="og:description" content="A complete post.">
+    <meta property="og:url" content="https://www.thearchitect.page/_posts/2021-05-01-MP/">
+    <meta property="og:type" content="article">
+    <meta property="og:image" content="https://www.thearchitect.page/img/MongoDB_Python.png">
+    <meta name="twitter:card" content="summary_large_image">
+    
     <link rel="mask-icon" href="/img/safari-pinned-tab.svg" color="#5bbad5">
     <link rel="shortcut icon" href="/favicon.ico?v=2" type="image/x-icon">
     <meta name="msapplication-TileColor" content="#da532c">
@@ -127,25 +137,25 @@ db = client['Connect_to_Spark_db']
 </code></pre><pre class="code-block language-python"><code class=" language-python">pprint.pprint(mentions_events.find_one())
 </code></pre><h4 id="test-request-no-of-actors" tabindex="-1">Test request no. Of actors <a class="direct-link" href="#test-request-no-of-actors" aria-hidden="true"></a></h4>
 <pre class="code-block language-python"><code class=" language-python">agg=db.mentions_events.aggregate([ 
-{ "$limit": 5000000},
+{ &quot;$limit&quot;: 5000000},
 {
-       "$group": {
-           "_id": {"actor":"$Actor1Name"},
-           "Count": { "$sum": 1}
+       &quot;$group&quot;: {
+           &quot;_id&quot;: {&quot;actor&quot;:&quot;$Actor1Name&quot;},
+           &quot;Count&quot;: { &quot;$sum&quot;: 1}
        },
      
     
 },
-{ "$count": "myCount" }
+{ &quot;$count&quot;: &quot;myCount&quot; }
 ])
 </code></pre><h4 id="request-1" tabindex="-1">Request 1 <a class="direct-link" href="#request-1" aria-hidden="true"></a></h4>
 <pre class="code-block language-python"><code class=" language-python"># Requete 1
 agg=db.mentions_events.aggregate([
-   { "$limit": 10000},
+   { &quot;$limit&quot;: 10000},
    {
-       "$group": {
-           "_id": {"annee": "$yearmention", "mois": "$monthmention", "jour": "$daymonthevent", "pays":"$ActionGeo_CountryCode", "langue":"$MentionDocTranslationInfo"},
-           "Nb_Articles": { "$sum": "$NumMentions" },
+       &quot;$group&quot;: {
+           &quot;_id&quot;: {&quot;annee&quot;: &quot;$yearmention&quot;, &quot;mois&quot;: &quot;$monthmention&quot;, &quot;jour&quot;: &quot;$daymonthevent&quot;, &quot;pays&quot;:&quot;$ActionGeo_CountryCode&quot;, &quot;langue&quot;:&quot;$MentionDocTranslationInfo&quot;},
+           &quot;Nb_Articles&quot;: { &quot;$sum&quot;: &quot;$NumMentions&quot; },
        }
    }
 ])
@@ -153,22 +163,22 @@ agg=db.mentions_events.aggregate([
 </code></pre><h4 id="request-2" tabindex="-1">Request 2 <a class="direct-link" href="#request-2" aria-hidden="true"></a></h4>
 <pre class="code-block language-python"><code class=" language-python">agg=db.mentions_events.aggregate( [
     { $match:
-        { $or: [{"Actor1Name":"TOURIST"},{"Actor2Name":"TOURIST"}] },
+        { $or: [{&quot;Actor1Name&quot;:&quot;TOURIST&quot;},{&quot;Actor2Name&quot;:&quot;TOURIST&quot;}] },
     },
 
     { $group:
         {_id:
-            {GLOBALEVENTID:"$GLOBALEVENTID",
-            Actor1Code:"$Actor1Code",
-            Actor1Name:"$Actor1Name",
-            Actor1CountryCode:"$Actor1CountryCode",
-            Actor2Code:"$Actor2Code",
-            Actor2Name:"$Actor2Name",
-            Actor2CountryCode:"$Actor2CountryCode",
-            EventCode:"$EventCode",
-            QuadClass:"$QuadClass",
-            SQLDATE:"$SQLDATE",
-            SOURCEURL:"$SOURCEURL"
+            {GLOBALEVENTID:&quot;$GLOBALEVENTID&quot;,
+            Actor1Code:&quot;$Actor1Code&quot;,
+            Actor1Name:&quot;$Actor1Name&quot;,
+            Actor1CountryCode:&quot;$Actor1CountryCode&quot;,
+            Actor2Code:&quot;$Actor2Code&quot;,
+            Actor2Name:&quot;$Actor2Name&quot;,
+            Actor2CountryCode:&quot;$Actor2CountryCode&quot;,
+            EventCode:&quot;$EventCode&quot;,
+            QuadClass:&quot;$QuadClass&quot;,
+            SQLDATE:&quot;$SQLDATE&quot;,
+            SOURCEURL:&quot;$SOURCEURL&quot;
             }
         }
     }
@@ -178,22 +188,22 @@ agg=db.mentions_events.aggregate([
 </code></pre><pre class="code-block language-python"><code class=" language-python">
 agg=db.mentions_events.aggregate([
    {
-       "$project": {
-           "monthmention": 1, "ActionGeo_CountryCode": 1, "MentionDocTranslationInfo" : 1, "Actor1Name" : 1,
-           "lessThan0": { 
-               "$cond": [ { "$lt": ["MentionDocTone", 0 ] }, 1, 0]
+       &quot;$project&quot;: {
+           &quot;monthmention&quot;: 1, &quot;ActionGeo_CountryCode&quot;: 1, &quot;MentionDocTranslationInfo&quot; : 1, &quot;Actor1Name&quot; : 1,
+           &quot;lessThan0&quot;: { 
+               &quot;$cond&quot;: [ { &quot;$lt&quot;: [&quot;MentionDocTone&quot;, 0 ] }, 1, 0]
            },
-           "moreThan0": { 
-               "$cond": [ { "$gt": [ "MentionDocTone", 0 ] }, 1, 0]
+           &quot;moreThan0&quot;: { 
+               &quot;$cond&quot;: [ { &quot;$gt&quot;: [ &quot;MentionDocTone&quot;, 0 ] }, 1, 0]
            }
        }
    },
-   { "$limit": 1000000},
+   { &quot;$limit&quot;: 1000000},
    {
-       "$group": {
-           "_id": {"mois": "$monthmention", "pays":"$ActionGeo_CountryCode", "langue":"$MentionDocTranslationInfo", "actor":"$Actor1Name"},
-           "Nb_Articles_Negatifs": { "$sum": "$lessThan0" },
-           "Nb_Articles_Positifs": { "$sum": "$moreThan0" }
+       &quot;$group&quot;: {
+           &quot;_id&quot;: {&quot;mois&quot;: &quot;$monthmention&quot;, &quot;pays&quot;:&quot;$ActionGeo_CountryCode&quot;, &quot;langue&quot;:&quot;$MentionDocTranslationInfo&quot;, &quot;actor&quot;:&quot;$Actor1Name&quot;},
+           &quot;Nb_Articles_Negatifs&quot;: { &quot;$sum&quot;: &quot;$lessThan0&quot; },
+           &quot;Nb_Articles_Positifs&quot;: { &quot;$sum&quot;: &quot;$moreThan0&quot; }
        }
    }
 ])
@@ -207,14 +217,14 @@ agg=db.mentions_events.aggregate([
 <h4 id="request-4" tabindex="-1">Request 4 <a class="direct-link" href="#request-4" aria-hidden="true"></a></h4>
 <pre class="code-block language-python"><code class=" language-python">
 agg = db.mentions_events.aggregate([
- { "$limit": 10000},
- { "$group": {
-     "_id":   { "GLOBALEVENTID": "$GLOBALEVENTID", "Actor1Name": "$Actor1Name" },
-     "avgGoldstein": { "$avg": "$GoldsteinScale" } }  },
- { "$group": {
-     "_id": { "Actor1Name": "$_id.Actor1Name" },
-     "totalGoldstein": { "$sum": "$avgGoldstein"} }  },
-{"$sort":{"totalGoldstein":1}}
+ { &quot;$limit&quot;: 10000},
+ { &quot;$group&quot;: {
+     &quot;_id&quot;:   { &quot;GLOBALEVENTID&quot;: &quot;$GLOBALEVENTID&quot;, &quot;Actor1Name&quot;: &quot;$Actor1Name&quot; },
+     &quot;avgGoldstein&quot;: { &quot;$avg&quot;: &quot;$GoldsteinScale&quot; } }  },
+ { &quot;$group&quot;: {
+     &quot;_id&quot;: { &quot;Actor1Name&quot;: &quot;$_id.Actor1Name&quot; },
+     &quot;totalGoldstein&quot;: { &quot;$sum&quot;: &quot;$avgGoldstein&quot;} }  },
+{&quot;$sort&quot;:{&quot;totalGoldstein&quot;:1}}
 ])
 
 </code></pre><pre class="code-block language-python"><code class=" language-python">pprint.pprint(list(agg))
@@ -351,7 +361,7 @@ agg = db.mentions_events.aggregate([
           </div>
         </div>
         <div class="footer-bottom">
-          <p>&copy; 2025
+          <p>&copy; 2026
             The Architect | Made with
             <i class="fas fa-heart text-danger"></i>
           </p>

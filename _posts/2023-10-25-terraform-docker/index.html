@@ -20,6 +20,16 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon-16x16.png">
     <link rel="manifest" href="/site.webmanifest">
+    <link rel="canonical" href="https://www.thearchitect.page/_posts/2023-10-25-terraform-docker/">
+    <link rel="alternate" type="application/atom+xml" href="/feed.xml" title="The Architect">
+    <meta property="og:site_name" content="The Architect">
+    <meta property="og:title" content="Sailing the Clouds: Docker, GKE, and Terraform">
+    <meta property="og:description" content="Modern cloud, data, and AI architecture">
+    <meta property="og:url" content="https://www.thearchitect.page/_posts/2023-10-25-terraform-docker/">
+    <meta property="og:type" content="article">
+    <meta property="og:image" content="https://www.thearchitect.page/img/terraform_docker.png">
+    <meta name="twitter:card" content="summary_large_image">
+    
     <link rel="mask-icon" href="/img/safari-pinned-tab.svg" color="#5bbad5">
     <link rel="shortcut icon" href="/favicon.ico?v=2" type="image/x-icon">
     <meta name="msapplication-TileColor" content="#da532c">
@@ -131,8 +141,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
-CMD ["python", "app.py"]
-' > Dockerfile
+CMD [&quot;python&quot;, &quot;app.py&quot;]
+' &gt; Dockerfile
 
 # Build the Docker image
 docker build -t my-app .
@@ -158,29 +168,29 @@ spec:
       containers:
       - name: my-app
         image: gcr.io/my-project/my-app:latest
-' > deployment.yaml
+' &gt; deployment.yaml
 
 # Deploy to GKE
 kubectl apply -f deployment.yaml
 </code></pre><h3 id="terraform-infrastructure-as-code" tabindex="-1">Terraform: Infrastructure as Code <a class="direct-link" href="#terraform-infrastructure-as-code" aria-hidden="true"></a></h3>
 <p>Terraform is an open-source infrastructure as code software tool that enables users to define and provision a datacenter infrastructure using a high-level configuration language.</p>
 <h4 id="example-provisioning-gke-cluster-using-terraform" tabindex="-1">Example: Provisioning GKE Cluster using Terraform <a class="direct-link" href="#example-provisioning-gke-cluster-using-terraform" aria-hidden="true"></a></h4>
-<pre class="code-block language-hcl"><code class=" language-hcl">provider "google" {
-  credentials = file("<YOUR-GCP-JSON-KEY>")
-  project     = "<YOUR-GCP-PROJECT>"
-  region      = "us-central1"
+<pre class="code-block language-hcl"><code class=" language-hcl">provider &quot;google&quot; {
+  credentials = file(&quot;&lt;YOUR-GCP-JSON-KEY&gt;&quot;)
+  project     = &quot;&lt;YOUR-GCP-PROJECT&gt;&quot;
+  region      = &quot;us-central1&quot;
 }
 
-resource "google_container_cluster" "primary" {
-  name     = "my-gke-cluster"
-  location = "us-central1-a"
+resource &quot;google_container_cluster&quot; &quot;primary&quot; {
+  name     = &quot;my-gke-cluster&quot;
+  location = &quot;us-central1-a&quot;
 
   remove_default_node_pool = true
   initial_node_count       = 1
 
   master_auth {
-    username = ""
-    password = ""
+    username = &quot;&quot;
+    password = &quot;&quot;
 
     client_certificate_config {
       issue_client_certificate = false
@@ -188,7 +198,7 @@ resource "google_container_cluster" "primary" {
   }
 }
 
-output "cluster_endpoint" {
+output &quot;cluster_endpoint&quot; {
   value = google_container_cluster.primary.endpoint
 }
 </code></pre><h3 id="conclusion" tabindex="-1">Conclusion <a class="direct-link" href="#conclusion" aria-hidden="true"></a></h3>
@@ -326,7 +336,7 @@ output "cluster_endpoint" {
           </div>
         </div>
         <div class="footer-bottom">
-          <p>&copy; 2025
+          <p>&copy; 2026
             The Architect | Made with
             <i class="fas fa-heart text-danger"></i>
           </p>

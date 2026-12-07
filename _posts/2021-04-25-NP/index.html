@@ -20,6 +20,16 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon-16x16.png">
     <link rel="manifest" href="/site.webmanifest">
+    <link rel="canonical" href="https://www.thearchitect.page/_posts/2021-04-25-NP/">
+    <link rel="alternate" type="application/atom+xml" href="/feed.xml" title="The Architect">
+    <meta property="og:site_name" content="The Architect">
+    <meta property="og:title" content="How to transfer a Neo4j graph to a Python graph">
+    <meta property="og:description" content="A complete post.">
+    <meta property="og:url" content="https://www.thearchitect.page/_posts/2021-04-25-NP/">
+    <meta property="og:type" content="article">
+    <meta property="og:image" content="https://www.thearchitect.page/img/ntop.png">
+    <meta name="twitter:card" content="summary_large_image">
+    
     <link rel="mask-icon" href="/img/safari-pinned-tab.svg" color="#5bbad5">
     <link rel="shortcut icon" href="/favicon.ico?v=2" type="image/x-icon">
     <meta name="msapplication-TileColor" content="#da532c">
@@ -119,10 +129,10 @@
 <pre class="code-block language-python"><code class=" language-python">! pip install neo4j
 </code></pre><pre class="code-block language-python"><code class=" language-python">! pip install py2neo
 </code></pre><pre class="code-block language-python"><code class=" language-python">from neo4j import GraphDatabase
-</code></pre><pre class="code-block language-python"><code class=" language-python">uri = "neo4j://localhost:7687"
-</code></pre><pre class="code-block language-python"><code class=" language-python">connect = GraphDatabase.driver(uri, auth=("neo4j", "************"))
+</code></pre><pre class="code-block language-python"><code class=" language-python">uri = &quot;neo4j://localhost:7687&quot;
+</code></pre><pre class="code-block language-python"><code class=" language-python">connect = GraphDatabase.driver(uri, auth=(&quot;neo4j&quot;, &quot;************&quot;))
 </code></pre><pre class="code-block language-python"><code class=" language-python">session = connect.session()
-</code></pre><pre class="code-block language-python"><code class=" language-python">query = "match (n)-[p]->(m), (m)-[r]->(j) return *"
+</code></pre><pre class="code-block language-python"><code class=" language-python">query = &quot;match (n)-[p]-&gt;(m), (m)-[r]-&gt;(j) return *&quot;
 </code></pre><pre class="code-block language-python"><code class=" language-python">results = session.run(query)
 </code></pre><pre class="code-block language-python"><code class=" language-python">import networkx as nx
 </code></pre><pre class="code-block language-python"><code class=" language-python">G = nx.Graph()
@@ -157,13 +167,13 @@ Average degree:   2.3799</p>
 y = degree_freq
 plt.figure(figsize=(8, 8))
 plt.stem(y)
-plt.ylabel("Frequence")
-plt.xlabel("Degre")
+plt.ylabel(&quot;Frequence&quot;)
+plt.xlabel(&quot;Degre&quot;)
 </code></pre><p><img src="/img/Neo4j_to_Python/output_14_2.png" alt="png"></p>
 <pre class="code-block language-python"><code class=" language-python">plt.figure(figsize=(8, 8))
 plt.loglog(y, 'b-')
-plt.ylabel("log-Frequence")
-plt.xlabel("log-Degre")
+plt.ylabel(&quot;log-Frequence&quot;)
+plt.xlabel(&quot;log-Degre&quot;)
 </code></pre><p><img src="/img/Neo4j_to_Python/output_15_1.png" alt="png"></p>
 <pre class="code-block language-python"><code class=" language-python">degrees = sorted(G.degree, key=lambda x: x[1], reverse=True)
 print(f'Maximum degree: {degrees[0][1]}')
@@ -173,7 +183,7 @@ Minimum degree: 1</p>
 <pre class="code-block language-python"><code class=" language-python">def get_second_elem(iterable):
     return iterable[1]
 </code></pre><pre class="code-block language-python"><code class=" language-python">all_deg = sorted(nx.degree_centrality(G).items(),key=get_second_elem, reverse=True)
-print("The 10 nodes with the greatest degree_centrality:")
+print(&quot;The 10 nodes with the greatest degree_centrality:&quot;)
 for node in all_deg[0:10]:
     print(node)
 </code></pre><p>The 10 nodes with the greatest degree_centrality:<br>
@@ -191,9 +201,9 @@ for node in all_deg[0:10]:
     found_first_author_max_degree = False
     for node in nodes:
         if (node._labels == {'author'}) and (node._id == d[0]):
-            print(f"The author {node._id} has the max degree centrality {d[1]}")
-            print("His name: ",node._properties['name'])
-            print("His topic: ",node._properties['topic'])
+            print(f&quot;The author {node._id} has the max degree centrality {d[1]}&quot;)
+            print(&quot;His name: &quot;,node._properties['name'])
+            print(&quot;His topic: &quot;,node._properties['topic'])
             found_first_author_max_degree = True
             break
     if found_first_author_max_degree:
@@ -335,7 +345,7 @@ His topic:  sarcopenia</p>
           </div>
         </div>
         <div class="footer-bottom">
-          <p>&copy; 2025
+          <p>&copy; 2026
             The Architect | Made with
             <i class="fas fa-heart text-danger"></i>
           </p>
