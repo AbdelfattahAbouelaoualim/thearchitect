@@ -10,8 +10,9 @@ pagination:
 ---
 
 <!-- Page Title -->
-<div class="container mt-5 mb-5">
-  <h1 class="page-title">Blog Articles</h1>
+<div class="container pt-5 mt-4 mb-5">
+  <span class="section-label">Archive</span>
+  <h1 class="page-title">Articles</h1>
   <p class="lead">Discover our articles on modern architecture (Page {{ pagination.pageNumber + 1 }} of {{ pagination.pages.length }})</p>
 </div>
 
@@ -51,13 +52,13 @@ pagination:
           </div>
           
           <div class="post-preview-excerpt mb-3">
-            <p>{{ post.templateContent | cleanExcerpt | truncate(200) }}</p>
+            <p>{{ post.data.description if (post.data.description and post.data.description != "A complete post.") else (post.templateContent | cleanExcerpt | truncate(200)) }}</p>
           </div>
           
-          <a href="{{ post.url | url }}" class="btn btn-primary">Read More →</a>
+          <a href="{{ post.url | url }}" class="link-chevron">Read article</a>
         </article>
         
-        {% if not loop.last %}<hr class="mb-4">{% endif %}
+        
       {% endfor %}
 
       {# Débogage de pagination #}

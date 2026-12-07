@@ -77,26 +77,15 @@ module.exports = function(eleventyConfig) {
   // Filtre pour nettoyer les extraits d'articles (enlever CSS, styles et balises)
   eleventyConfig.addFilter("cleanExcerpt", function(content) {
     if (!content) return "";
-    
-    // Enlever les balises style et leur contenu
-    let cleaned = content.replace(/<style[\s\S]*?<\/style>/gi, "");
-    
-    // Enlever toutes les balises HTML
-    cleaned = cleaned.replace(/<[^>]*>/g, " ");
-    
-    // Enlever les déclarations CSS inline (@import, etc.)
-    cleaned = cleaned.replace(/@import[^;]*;/g, "");
-    
-    // Enlever les déclarations de style CSS
-    cleaned = cleaned.replace(/[a-z-]+\s*:\s*[^;]+;/g, "");
-    
-    // Enlever les accolades et leur contenu (règles CSS)
-    cleaned = cleaned.replace(/\{[^}]*\}/g, "");
-    
-    // Supprimer les espaces multiples
-    cleaned = cleaned.replace(/\s+/g, " ");
-    
-    return cleaned.trim();
+    return content
+      .replace(/<style[\s\S]*?<\/style>/gi, " ")
+      .replace(/<script[\s\S]*?<\/script>/gi, " ")
+      .replace(/<pre[\s\S]*?<\/pre>/gi, " ")
+      .replace(/<table[\s\S]*?<\/table>/gi, " ")
+      .replace(/<h[1-6][\s\S]*?<\/h[1-6]>/gi, " ")
+      .replace(/<[^>]*>/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
   });
 
   // Configuration Markdown améliorée
