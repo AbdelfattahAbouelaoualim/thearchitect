@@ -20,6 +20,9 @@
     {% elif metadata.theme == "slash" %}
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&family=Inter:wght@300;400;500;600&display=swap">
     <link rel="stylesheet" href="{{ '/css/theme-slash.css' | url }}">
+    {% elif metadata.theme == "increase" %}
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=JetBrains+Mono:wght@400&display=swap">
+    <link rel="stylesheet" href="{{ '/css/theme-increase.css' | url }}">
     {% else %}
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500&display=swap">
     <link rel="stylesheet" href="{{ '/css/theme.css' | url }}">
@@ -52,6 +55,10 @@
     <meta name="theme-color" content="{% if metadata.theme == 'slash' %}#08080a{% else %}#ffffff{% endif %}">
   </head>
   <body>
+    {% if metadata.theme == "increase" and collections.posts and collections.posts.length %}
+    {% set latestPost = collections.posts[0] %}
+    <a class="announcement-bar" href="{{ latestPost.url | url }}">New article: {{ latestPost.data.title }} <span aria-hidden="true">›</span></a>
+    {% endif %}
     <!-- Navigation -->
     <nav class="navbar navbar-expand-lg navbar-light sticky-top">
       <div class="container">
