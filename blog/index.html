@@ -12,8 +12,10 @@
     name="description" content="All blog articles"> <!-- CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
-    <link
-    rel="stylesheet" href="/css/styles.css"> <!-- Prism CSS for code syntax highlighting -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500&display=swap">
+    <link rel="stylesheet" href="/css/theme.css"> <!-- Prism CSS for code syntax highlighting -->
     <link
     rel="stylesheet" href="/css/prism.css"> <!-- Favicons -->
     <link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
@@ -73,8 +75,9 @@
     <main>
       
 <!-- Page Title -->
-<div class="container mt-5 mb-5">
-  <h1 class="page-title">Blog Articles</h1>
+<div class="container pt-5 mt-4 mb-5">
+  <span class="section-label">Archive</span>
+  <h1 class="page-title">Articles</h1>
   <p class="lead">Discover our articles on modern architecture (Page 1 of 6)</p>
 </div>
 
@@ -109,13 +112,13 @@
           </div>
           
           <div class="post-preview-excerpt mb-3">
-            <p>Graph neural networks (GNNs) learn from data shaped as a I did not re-run their experiments. 1. A quick this may change as pretraining data and methods improve. For practitioners, the most useful habi...</p>
+            <p>Recent studies keep finding that well-tuned classic GNNs match newer models. What that says about benchmarks, and where graph foundation models stand at the end of 2026.</p>
           </div>
           
-          <a href="/_posts/2026-12-07-graph-learning-2026/" class="btn btn-primary">Read More →</a>
+          <a href="/_posts/2026-12-07-graph-learning-2026/" class="link-chevron">Read article</a>
         </article>
         
-        <hr class="mb-4">
+        
       
         <article class="post-preview mb-5">
           
@@ -143,13 +146,13 @@
           </div>
           
           <div class="post-preview-excerpt mb-3">
-            <p>Introduction BigQuery is a fully managed, serverless data warehouse on Google Cloud Platform that enables ultra-fast SQL queries on large volumes of data. In this post, we’ll explore BigQuery’s latest...</p>
+            <p>BigQuery is a fully managed, serverless data warehouse on Google Cloud Platform that enables ultra-fast SQL queries on large volumes of data. In this post, we’ll explore BigQuery’s latest advances in ...</p>
           </div>
           
-          <a href="/_posts/2025-02-28-bigquery-gcp-advanced/" class="btn btn-primary">Read More →</a>
+          <a href="/_posts/2025-02-28-bigquery-gcp-advanced/" class="link-chevron">Read article</a>
         </article>
         
-        <hr class="mb-4">
+        
       
         <article class="post-preview mb-5">
           
@@ -177,13 +180,13 @@
           </div>
           
           <div class="post-preview-excerpt mb-3">
-            <p>Introduction Neo4j, a leader in the realm of graph databases, has continuously evolved to meet the growing demands of modern data processing and analysis. In 2023, Neo4j stands as not just a database ...</p>
+            <p>Neo4j, a leader in the realm of graph databases, has continuously evolved to meet the growing demands of modern data processing and analysis. In 2023, Neo4j stands as not just a database but a compreh...</p>
           </div>
           
-          <a href="/_posts/2023-11-21-neo4j/" class="btn btn-primary">Read More →</a>
+          <a href="/_posts/2023-11-21-neo4j/" class="link-chevron">Read article</a>
         </article>
         
-        <hr class="mb-4">
+        
       
         <article class="post-preview mb-5">
           
@@ -211,10 +214,10 @@
           </div>
           
           <div class="post-preview-excerpt mb-3">
-            <p>Introduction The Data Mesh paradigm emerged as a response to the challenges posed by monolithic and centralized data architectures in large-scale, complex organizations. By promoting domain-oriented d...</p>
+            <p>The Data Mesh paradigm emerged as a response to the challenges posed by monolithic and centralized data architectures in large-scale, complex organizations. By promoting domain-oriented decentralized ...</p>
           </div>
           
-          <a href="/_posts/2023-10-28-datamesh/" class="btn btn-primary">Read More →</a>
+          <a href="/_posts/2023-10-28-datamesh/" class="link-chevron">Read article</a>
         </article>
         
         
@@ -374,10 +377,7 @@
           </div>
         </div>
         <div class="footer-bottom">
-          <p>&copy; 2026
-            The Architect | Made with
-            <i class="fas fa-heart text-danger"></i>
-          </p>
+          <p>&copy; 2026 The Architect · Built with Eleventy</p>
         </div>
       </div>
     </footer>

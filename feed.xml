@@ -104,43 +104,7 @@
     <link href="https://www.thearchitect.page/_posts/2025-02-28-bigquery-gcp-advanced/"/>
     <updated>2025-02-28T00:00:00Z</updated>
     <id>https://www.thearchitect.page/_posts/2025-02-28-bigquery-gcp-advanced/</id>
-    <content type="html">&lt;style&gt;
-  @import url(&#39;https://fonts.googleapis.com/css2?family=Roboto:wght@300&amp;display=swap&#39;);
-  
-  body {
-      font-family: &#39;Open Sans&#39;, sans-serif;
-  }
-
-  h1 {
-    font-family: &#39;Roboto&#39;, sans-serif;
-    color: #007bff;
-    margin-top: 30px;
-  }
-
-  h3 {
-    font-family: &#39;Roboto&#39;, sans-serif;
-    color: #007bff;
-    margin-top: 30px;
-  }
-
-  h4 {
-    font-family: &#39;Roboto&#39;, sans-serif;
-    color: #EA950B;
-    margin-top: 30px;
-  }
-
-  pre {
-    background-color: #f9f9f9;
-    padding: 15px;
-    border-radius: 5px;
-  }
-
-  h1::before, h2::before, h3::before, h4::before, h5::before, h6::before {
-    content: none !important;
-    display: none !important;
-  }
-&lt;/style&gt;
-&lt;h3 id=&quot;introduction&quot; tabindex=&quot;-1&quot;&gt;Introduction &lt;a class=&quot;direct-link&quot; href=&quot;https://www.thearchitect.page/_posts/2025-02-28-bigquery-gcp-advanced/#introduction&quot; aria-hidden=&quot;true&quot;&gt;&lt;/a&gt;&lt;/h3&gt;
+    <content type="html">&lt;h3 id=&quot;introduction&quot; tabindex=&quot;-1&quot;&gt;Introduction &lt;a class=&quot;direct-link&quot; href=&quot;https://www.thearchitect.page/_posts/2025-02-28-bigquery-gcp-advanced/#introduction&quot; aria-hidden=&quot;true&quot;&gt;&lt;/a&gt;&lt;/h3&gt;
 &lt;p&gt;BigQuery is a fully managed, serverless data warehouse on Google Cloud Platform that enables ultra-fast SQL queries on large volumes of data. In this post, we’ll explore BigQuery’s latest advances in data organization, management, and optimization, focusing on namespace usage, different table types, industrialization and refactoring, schema management, and access control.&lt;/p&gt;
 &lt;h3 id=&quot;1-namespaces&quot; tabindex=&quot;-1&quot;&gt;1. Namespaces &lt;a class=&quot;direct-link&quot; href=&quot;https://www.thearchitect.page/_posts/2025-02-28-bigquery-gcp-advanced/#1-namespaces&quot; aria-hidden=&quot;true&quot;&gt;&lt;/a&gt;&lt;/h3&gt;
 &lt;p&gt;Namespaces are essential for organizing and understanding data structure, especially when data volume becomes challenging to manage.&lt;/p&gt;
@@ -235,38 +199,7 @@ Improved collaboration between development and operations teams.&lt;/li&gt;
     <link href="https://www.thearchitect.page/_posts/2023-11-21-neo4j/"/>
     <updated>2023-11-21T00:00:00Z</updated>
     <id>https://www.thearchitect.page/_posts/2023-11-21-neo4j/</id>
-    <content type="html">&lt;style&gt;
-  @import url(&#39;https://fonts.googleapis.com/css2?family=Roboto:wght@300&amp;display=swap&#39;);
-  
-  body {
-      font-family: &#39;Open Sans&#39;, sans-serif;
-  }
-
-  h1 {
-    font-family: &#39;Roboto&#39;, sans-serif;
-    color: #007bff;
-    margin-top: 30px;
-  }
-
-  h3 {
-    font-family: &#39;Roboto&#39;, sans-serif;
-    color: #007bff;
-    margin-top: 30px;
-  }
-
-  h4 {
-    font-family: &#39;Roboto&#39;, sans-serif;
-    color: #EA950B;
-    margin-top: 30px;
-  }
-
-  pre {
-    background-color: #f9f9f9;
-    padding: 15px;
-    border-radius: 5px;
-  }
-&lt;/style&gt;
-&lt;h3 id=&quot;introduction&quot; tabindex=&quot;-1&quot;&gt;Introduction &lt;a class=&quot;direct-link&quot; href=&quot;https://www.thearchitect.page/_posts/2023-11-21-neo4j/#introduction&quot; aria-hidden=&quot;true&quot;&gt;&lt;/a&gt;&lt;/h3&gt;
+    <content type="html">&lt;h3 id=&quot;introduction&quot; tabindex=&quot;-1&quot;&gt;Introduction &lt;a class=&quot;direct-link&quot; href=&quot;https://www.thearchitect.page/_posts/2023-11-21-neo4j/#introduction&quot; aria-hidden=&quot;true&quot;&gt;&lt;/a&gt;&lt;/h3&gt;
 &lt;p&gt;Neo4j, a leader in the realm of graph databases, has continuously evolved to meet the growing demands of modern data processing and analysis. In 2023, Neo4j stands as not just a database but a comprehensive platform for graph-based data management and analysis. This article delves into the advancements of Neo4j in 2023, exploring its features, capabilities, and the impact it has in the world of data.&lt;/p&gt;
 &lt;h3 id=&quot;the-evolution-of-neo4j&quot; tabindex=&quot;-1&quot;&gt;The Evolution of Neo4j &lt;a class=&quot;direct-link&quot; href=&quot;https://www.thearchitect.page/_posts/2023-11-21-neo4j/#the-evolution-of-neo4j&quot; aria-hidden=&quot;true&quot;&gt;&lt;/a&gt;&lt;/h3&gt;
 &lt;p&gt;Neo4j has come a long way since its inception, growing from a niche database into a robust platform.&lt;/p&gt;
@@ -321,38 +254,7 @@ cd neo4j-community-4.3.3
     <link href="https://www.thearchitect.page/_posts/2023-10-28-datamesh/"/>
     <updated>2023-10-28T00:00:00Z</updated>
     <id>https://www.thearchitect.page/_posts/2023-10-28-datamesh/</id>
-    <content type="html">&lt;style&gt;
-  @import url(&#39;https://fonts.googleapis.com/css2?family=Roboto:wght@300&amp;display=swap&#39;);
-  
-  body {
-      font-family: &#39;Open Sans&#39;, sans-serif;
-  }
-
-  h1 {
-    font-family: &#39;Roboto&#39;, sans-serif;
-    color: #007bff;
-    margin-top: 30px;
-  }
-
-  h3 {
-    font-family: &#39;Roboto&#39;, sans-serif;
-    color: #007bff;
-    margin-top: 30px;
-  }
-
-  h4 {
-    font-family: &#39;Roboto&#39;, sans-serif;
-    color: #EA950B;
-    margin-top: 30px;
-  }
-
-  pre {
-    background-color: #f9f9f9;
-    padding: 15px;
-    border-radius: 5px;
-  }
-&lt;/style&gt;
-&lt;h3 id=&quot;introduction&quot; tabindex=&quot;-1&quot;&gt;Introduction &lt;a class=&quot;direct-link&quot; href=&quot;https://www.thearchitect.page/_posts/2023-10-28-datamesh/#introduction&quot; aria-hidden=&quot;true&quot;&gt;&lt;/a&gt;&lt;/h3&gt;
+    <content type="html">&lt;h3 id=&quot;introduction&quot; tabindex=&quot;-1&quot;&gt;Introduction &lt;a class=&quot;direct-link&quot; href=&quot;https://www.thearchitect.page/_posts/2023-10-28-datamesh/#introduction&quot; aria-hidden=&quot;true&quot;&gt;&lt;/a&gt;&lt;/h3&gt;
 &lt;p&gt;The Data Mesh paradigm emerged as a response to the challenges posed by monolithic and centralized data architectures in large-scale, complex organizations. By promoting domain-oriented decentralized data architectures, Data Mesh addresses the scalability issues inherent in the centralized data lake model. In this article, we delve into the core principles of Data Mesh, its benefits, and how it paves the way for a more sustainable and scalable data architecture.&lt;/p&gt;
 &lt;h3 id=&quot;core-principles-of-data-mesh&quot; tabindex=&quot;-1&quot;&gt;Core Principles of Data Mesh &lt;a class=&quot;direct-link&quot; href=&quot;https://www.thearchitect.page/_posts/2023-10-28-datamesh/#core-principles-of-data-mesh&quot; aria-hidden=&quot;true&quot;&gt;&lt;/a&gt;&lt;/h3&gt;
 &lt;p&gt;Data Mesh posits four key principles:&lt;/p&gt;
@@ -395,38 +297,7 @@ cd neo4j-community-4.3.3
     <link href="https://www.thearchitect.page/_posts/2020-03-14-AI/"/>
     <updated>2023-10-27T00:00:00Z</updated>
     <id>https://www.thearchitect.page/_posts/2020-03-14-AI/</id>
-    <content type="html">&lt;style&gt;
-  @import url(&#39;https://fonts.googleapis.com/css2?family=Roboto:wght@300&amp;display=swap&#39;);
-  
-  body {
-      font-family: &#39;Open Sans&#39;, sans-serif;
-  }
-
-  h1 {
-    font-family: &#39;Roboto&#39;, sans-serif;
-    color: #007bff;
-    margin-top: 30px;
-  }
-
-  h3 {
-    font-family: &#39;Roboto&#39;, sans-serif;
-    color: #007bff;
-    margin-top: 30px;
-  }
-
-  h4 {
-    font-family: &#39;Roboto&#39;, sans-serif;
-    color: #EA950B;
-    margin-top: 30px;
-  }
-
-  pre {
-    background-color: #f9f9f9;
-    padding: 15px;
-    border-radius: 5px;
-  }
-&lt;/style&gt;
-&lt;h3 id=&quot;introduction&quot; tabindex=&quot;-1&quot;&gt;Introduction &lt;a class=&quot;direct-link&quot; href=&quot;https://www.thearchitect.page/_posts/2020-03-14-AI/#introduction&quot; aria-hidden=&quot;true&quot;&gt;&lt;/a&gt;&lt;/h3&gt;
+    <content type="html">&lt;h3 id=&quot;introduction&quot; tabindex=&quot;-1&quot;&gt;Introduction &lt;a class=&quot;direct-link&quot; href=&quot;https://www.thearchitect.page/_posts/2020-03-14-AI/#introduction&quot; aria-hidden=&quot;true&quot;&gt;&lt;/a&gt;&lt;/h3&gt;
 &lt;p&gt;Artificial Intelligence (AI) continues to evolve, opening new realms of possibilities across various sectors. 2023 has witnessed some groundbreaking advancements in AI, shaping a future where machines not only augment human capabilities but also foster innovation and creativity. This article delves into the recent AI trends, emphasizing Generative AI, the democratization of AI, Explainable AI, and the collaborative synergy between humans and AI.&lt;/p&gt;
 &lt;h3 id=&quot;democratization-of-ai&quot; tabindex=&quot;-1&quot;&gt;Democratization of AI &lt;a class=&quot;direct-link&quot; href=&quot;https://www.thearchitect.page/_posts/2020-03-14-AI/#democratization-of-ai&quot; aria-hidden=&quot;true&quot;&gt;&lt;/a&gt;&lt;/h3&gt;
 &lt;p&gt;The year 2023 marks a significant stride towards the democratization of AI, making it accessible to a broader audience irrespective of their technical prowess​&lt;code&gt;【oaicite:1】&lt;/code&gt;​. The emergence of numerous applications and platforms has enabled even the technically unversed individuals to leverage AI’s power for various purposes. No-code and low-code platforms like SwayAI and Akkio are at the forefront, simplifying the creation, testing, and deployment of AI-powered solutions.&lt;/p&gt;
@@ -453,38 +324,7 @@ cd neo4j-community-4.3.3
     <link href="https://www.thearchitect.page/_posts/2020-03-14-DS/"/>
     <updated>2023-10-27T00:00:00Z</updated>
     <id>https://www.thearchitect.page/_posts/2020-03-14-DS/</id>
-    <content type="html">&lt;style&gt;
-  @import url(&#39;https://fonts.googleapis.com/css2?family=Roboto:wght@300&amp;display=swap&#39;);
-  
-  body {
-      font-family: &#39;Open Sans&#39;, sans-serif;
-  }
-
-  h1 {
-    font-family: &#39;Roboto&#39;, sans-serif;
-    color: #007bff;
-    margin-top: 30px;
-  }
-
-  h3 {
-    font-family: &#39;Roboto&#39;, sans-serif;
-    color: #007bff;
-    margin-top: 30px;
-  }
-
-  h4 {
-    font-family: &#39;Roboto&#39;, sans-serif;
-    color: #EA950B;
-    margin-top: 30px;
-  }
-
-  pre {
-    background-color: #f9f9f9;
-    padding: 15px;
-    border-radius: 5px;
-  }
-&lt;/style&gt;
-&lt;h3 id=&quot;introduction&quot; tabindex=&quot;-1&quot;&gt;Introduction &lt;a class=&quot;direct-link&quot; href=&quot;https://www.thearchitect.page/_posts/2020-03-14-DS/#introduction&quot; aria-hidden=&quot;true&quot;&gt;&lt;/a&gt;&lt;/h3&gt;
+    <content type="html">&lt;h3 id=&quot;introduction&quot; tabindex=&quot;-1&quot;&gt;Introduction &lt;a class=&quot;direct-link&quot; href=&quot;https://www.thearchitect.page/_posts/2020-03-14-DS/#introduction&quot; aria-hidden=&quot;true&quot;&gt;&lt;/a&gt;&lt;/h3&gt;
 &lt;p&gt;The realm of Data Science continues to expand with the advent of cutting-edge technologies and methodologies. The year 2023 has seen remarkable growth and evolution in data-driven practices, paving the way for businesses and professionals to unlock untapped potential. This article delves into the latest trends shaping the landscape of Data Science.&lt;/p&gt;
 &lt;h3 id=&quot;data-democratisation&quot; tabindex=&quot;-1&quot;&gt;Data Democratisation &lt;a class=&quot;direct-link&quot; href=&quot;https://www.thearchitect.page/_posts/2020-03-14-DS/#data-democratisation&quot; aria-hidden=&quot;true&quot;&gt;&lt;/a&gt;&lt;/h3&gt;
 &lt;p&gt;Data Democratisation is about empowering every individual, regardless of their technical expertise, to leverage data for informed decision-making. By providing non-professional users with the tools and knowledge to access and analyze data, organizations are unlocking a wealth of insights that drive success.&lt;/p&gt;
@@ -528,38 +368,7 @@ cd neo4j-community-4.3.3
     <link href="https://www.thearchitect.page/_posts/2023-10-27-azuredevops/"/>
     <updated>2023-10-27T00:00:00Z</updated>
     <id>https://www.thearchitect.page/_posts/2023-10-27-azuredevops/</id>
-    <content type="html">&lt;style&gt;
-  @import url(&#39;https://fonts.googleapis.com/css2?family=Roboto:wght@300&amp;display=swap&#39;);
-  
-  body {
-      font-family: &#39;Open Sans&#39;, sans-serif;
-  }
-
-  h1 {
-    font-family: &#39;Roboto&#39;, sans-serif;
-    color: #007bff;
-    margin-top: 30px;
-  }
-
-  h3 {
-    font-family: &#39;Roboto&#39;, sans-serif;
-    color: #007bff;
-    margin-top: 30px;
-  }
-
-  h4 {
-    font-family: &#39;Roboto&#39;, sans-serif;
-    color: #EA950B;
-    margin-top: 30px;
-  }
-
-  pre {
-    background-color: #f9f9f9;
-    padding: 15px;
-    border-radius: 5px;
-  }
-&lt;/style&gt;
-&lt;h3 id=&quot;introduction&quot; tabindex=&quot;-1&quot;&gt;Introduction &lt;a class=&quot;direct-link&quot; href=&quot;https://www.thearchitect.page/_posts/2023-10-27-azuredevops/#introduction&quot; aria-hidden=&quot;true&quot;&gt;&lt;/a&gt;&lt;/h3&gt;
+    <content type="html">&lt;h3 id=&quot;introduction&quot; tabindex=&quot;-1&quot;&gt;Introduction &lt;a class=&quot;direct-link&quot; href=&quot;https://www.thearchitect.page/_posts/2023-10-27-azuredevops/#introduction&quot; aria-hidden=&quot;true&quot;&gt;&lt;/a&gt;&lt;/h3&gt;
 &lt;p&gt;Continuous Integration and Continuous Deployment (CI/CD) serve as the backbone of modern data engineering, enabling seamless and reliable data pipelines. This article embarks on an extensive exploration of CI/CD implementation, employing Azure DevOps, dbt, Airflow (via Cloud Composer), Google Cloud Storage (GCS), and BigQuery. We will walk through each tool, its role in the pipeline, and how they interconnect to form a cohesive data engineering workflow.&lt;/p&gt;
 &lt;h3 id=&quot;azure-devops-the-cornerstone-of-ci-cd&quot; tabindex=&quot;-1&quot;&gt;Azure DevOps: The Cornerstone of CI/CD &lt;a class=&quot;direct-link&quot; href=&quot;https://www.thearchitect.page/_posts/2023-10-27-azuredevops/#azure-devops-the-cornerstone-of-ci-cd&quot; aria-hidden=&quot;true&quot;&gt;&lt;/a&gt;&lt;/h3&gt;
 &lt;p&gt;Azure DevOps is a comprehensive suite of development tools facilitating CI/CD practices. It provides version control, automated builds, and deployment configurations.&lt;/p&gt;
@@ -635,38 +444,7 @@ SELECT * FROM `my_project.my_dataset.my_table`
     <link href="https://www.thearchitect.page/_posts/2023-10-25-terraform-docker/"/>
     <updated>2023-10-25T00:00:00Z</updated>
     <id>https://www.thearchitect.page/_posts/2023-10-25-terraform-docker/</id>
-    <content type="html">&lt;style&gt;
-  @import url(&#39;https://fonts.googleapis.com/css2?family=Roboto:wght@300&amp;display=swap&#39;);
-  
-  body {
-      font-family: &#39;Open Sans&#39;, sans-serif;
-  }
-
-  h1 {
-    font-family: &#39;Roboto&#39;, sans-serif;
-    color: #007bff;
-    margin-top: 30px;
-  }
-
-  h3 {
-    font-family: &#39;Roboto&#39;, sans-serif;
-    color: #007bff;
-    margin-top: 30px;
-  }
-
-  h4 {
-    font-family: &#39;Roboto&#39;, sans-serif;
-    color: #EA950B;
-    margin-top: 30px;
-  }
-
-  pre {
-    background-color: #f9f9f9;
-    padding: 15px;
-    border-radius: 5px;
-  }
-&lt;/style&gt;
-&lt;h3 id=&quot;introduction&quot; tabindex=&quot;-1&quot;&gt;Introduction &lt;a class=&quot;direct-link&quot; href=&quot;https://www.thearchitect.page/_posts/2023-10-25-terraform-docker/#introduction&quot; aria-hidden=&quot;true&quot;&gt;&lt;/a&gt;&lt;/h3&gt;
+    <content type="html">&lt;h3 id=&quot;introduction&quot; tabindex=&quot;-1&quot;&gt;Introduction &lt;a class=&quot;direct-link&quot; href=&quot;https://www.thearchitect.page/_posts/2023-10-25-terraform-docker/#introduction&quot; aria-hidden=&quot;true&quot;&gt;&lt;/a&gt;&lt;/h3&gt;
 &lt;p&gt;The cloud-native ecosystem is bustling with tools that facilitate container orchestration, infrastructure as code, and seamless deployment. Among these tools, Docker, Google Kubernetes Engine (GKE), and Terraform stand out for their robustness and ease of use. This article unfolds the synergy between these tools and demonstrates how they can be leveraged to sail smoothly through the cloud-native waters.&lt;/p&gt;
 &lt;h3 id=&quot;docker-containerization-at-its-best&quot; tabindex=&quot;-1&quot;&gt;Docker: Containerization at its Best &lt;a class=&quot;direct-link&quot; href=&quot;https://www.thearchitect.page/_posts/2023-10-25-terraform-docker/#docker-containerization-at-its-best&quot; aria-hidden=&quot;true&quot;&gt;&lt;/a&gt;&lt;/h3&gt;
 &lt;p&gt;Docker is a platform that enables developers to create, deploy, and run applications in containers. Containers allow a developer to package up an application with all parts it needs, such as libraries and other dependencies, and ship it all out as one package.&lt;/p&gt;
@@ -751,38 +529,7 @@ output &amp;quot;cluster_endpoint&amp;quot; {
     <link href="https://www.thearchitect.page/_posts/2023-10-24-poetry/"/>
     <updated>2023-10-24T00:00:00Z</updated>
     <id>https://www.thearchitect.page/_posts/2023-10-24-poetry/</id>
-    <content type="html">&lt;style&gt;
-  @import url(&#39;https://fonts.googleapis.com/css2?family=Roboto:wght@300&amp;display=swap&#39;);
-  
-  body {
-      font-family: &#39;Open Sans&#39;, sans-serif;
-  }
-
-  h1 {
-    font-family: &#39;Roboto&#39;, sans-serif;
-    color: #007bff;
-    margin-top: 30px;
-  }
-
-  h3 {
-    font-family: &#39;Roboto&#39;, sans-serif;
-    color: #007bff;
-    margin-top: 30px;
-  }
-
-  h4 {
-    font-family: &#39;Roboto&#39;, sans-serif;
-    color: #EA950B;
-    margin-top: 30px;
-  }
-
-  pre {
-    background-color: #f9f9f9;
-    padding: 15px;
-    border-radius: 5px;
-  }
-&lt;/style&gt;
-&lt;h3 id=&quot;introduction&quot; tabindex=&quot;-1&quot;&gt;Introduction &lt;a class=&quot;direct-link&quot; href=&quot;https://www.thearchitect.page/_posts/2023-10-24-poetry/#introduction&quot; aria-hidden=&quot;true&quot;&gt;&lt;/a&gt;&lt;/h3&gt;
+    <content type="html">&lt;h3 id=&quot;introduction&quot; tabindex=&quot;-1&quot;&gt;Introduction &lt;a class=&quot;direct-link&quot; href=&quot;https://www.thearchitect.page/_posts/2023-10-24-poetry/#introduction&quot; aria-hidden=&quot;true&quot;&gt;&lt;/a&gt;&lt;/h3&gt;
 &lt;p&gt;Managing dependencies in a Python project can be a tedious task, especially as the project grows and the number of dependencies increases. This is where Poetry comes into play, a flexible and powerful dependency management tool that simplifies package management and dependency resolution. In this article, we’ll delve into some advanced features and practices of using Poetry in your Python projects.&lt;/p&gt;
 &lt;h3 id=&quot;getting-started&quot; tabindex=&quot;-1&quot;&gt;Getting Started &lt;a class=&quot;direct-link&quot; href=&quot;https://www.thearchitect.page/_posts/2023-10-24-poetry/#getting-started&quot; aria-hidden=&quot;true&quot;&gt;&lt;/a&gt;&lt;/h3&gt;
 &lt;h4 id=&quot;installation&quot; tabindex=&quot;-1&quot;&gt;Installation &lt;a class=&quot;direct-link&quot; href=&quot;https://www.thearchitect.page/_posts/2023-10-24-poetry/#installation&quot; aria-hidden=&quot;true&quot;&gt;&lt;/a&gt;&lt;/h4&gt;
@@ -843,38 +590,7 @@ test = &amp;quot;pytest&amp;quot;
     <link href="https://www.thearchitect.page/_posts/2022-12-03-dbt/"/>
     <updated>2022-12-03T00:00:00Z</updated>
     <id>https://www.thearchitect.page/_posts/2022-12-03-dbt/</id>
-    <content type="html">&lt;style&gt;
-  @import url(&#39;https://fonts.googleapis.com/css2?family=Roboto:wght@300&amp;display=swap&#39;);
-  
-  body {
-      font-family: &#39;Open Sans&#39;, sans-serif;
-  }
-
-  h1 {
-    font-family: &#39;Roboto&#39;, sans-serif;
-    color: #007bff;
-    margin-top: 30px;
-  }
-
-  h3 {
-    font-family: &#39;Roboto&#39;, sans-serif;
-    color: #007bff;
-    margin-top: 30px;
-  }
-
-  h4 {
-    font-family: &#39;Roboto&#39;, sans-serif;
-    color: #EA950B;
-    margin-top: 30px;
-  }
-
-  pre {
-    background-color: #f9f9f9;
-    padding: 15px;
-    border-radius: 5px;
-  }
-&lt;/style&gt;
-&lt;h3 id=&quot;introduction&quot; tabindex=&quot;-1&quot;&gt;Introduction &lt;a class=&quot;direct-link&quot; href=&quot;https://www.thearchitect.page/_posts/2022-12-03-dbt/#introduction&quot; aria-hidden=&quot;true&quot;&gt;&lt;/a&gt;&lt;/h3&gt;
+    <content type="html">&lt;h3 id=&quot;introduction&quot; tabindex=&quot;-1&quot;&gt;Introduction &lt;a class=&quot;direct-link&quot; href=&quot;https://www.thearchitect.page/_posts/2022-12-03-dbt/#introduction&quot; aria-hidden=&quot;true&quot;&gt;&lt;/a&gt;&lt;/h3&gt;
 &lt;p&gt;dbt (data build tool) is a revolutionary tool in the realm of analytics engineering and data transformation. It empowers data analysts and engineers to transform and model data in the warehouse through SQL. Unlike traditional ETL (Extract, Transform, Load) processes, dbt advocates for an ELT (Extract, Load, Transform) approach, enabling transformations to occur within the data warehouse. This approach allows for version-controlled, tested, and documented data transformation workflows, which are critical for reliable data analytics.&lt;/p&gt;
 &lt;h3 id=&quot;setting-sail-with-dbt&quot; tabindex=&quot;-1&quot;&gt;Setting Sail with dbt &lt;a class=&quot;direct-link&quot; href=&quot;https://www.thearchitect.page/_posts/2022-12-03-dbt/#setting-sail-with-dbt&quot; aria-hidden=&quot;true&quot;&gt;&lt;/a&gt;&lt;/h3&gt;
 &lt;h4 id=&quot;1-installation&quot; tabindex=&quot;-1&quot;&gt;1. Installation &lt;a class=&quot;direct-link&quot; href=&quot;https://www.thearchitect.page/_posts/2022-12-03-dbt/#1-installation&quot; aria-hidden=&quot;true&quot;&gt;&lt;/a&gt;&lt;/h4&gt;
@@ -957,38 +673,7 @@ $ dbt docs serve
     <link href="https://www.thearchitect.page/_posts/2022-11-03-gcp-network/"/>
     <updated>2022-11-03T00:00:00Z</updated>
     <id>https://www.thearchitect.page/_posts/2022-11-03-gcp-network/</id>
-    <content type="html">&lt;style&gt;
-  @import url(&#39;https://fonts.googleapis.com/css2?family=Roboto:wght@300&amp;display=swap&#39;);
-  
-  body {
-      font-family: &#39;Open Sans&#39;, sans-serif;
-  }
-
-  h1 {
-    font-family: &#39;Roboto&#39;, sans-serif;
-    color: #007bff;
-    margin-top: 30px;
-  }
-
-  h3 {
-    font-family: &#39;Roboto&#39;, sans-serif;
-    color: #007bff;
-    margin-top: 30px;
-  }
-
-  h4 {
-    font-family: &#39;Roboto&#39;, sans-serif;
-    color: #EA950B;
-    margin-top: 30px;
-  }
-
-  pre {
-    background-color: #f9f9f9;
-    padding: 15px;
-    border-radius: 5px;
-  }
-&lt;/style&gt;
-&lt;h3 id=&quot;introduction&quot; tabindex=&quot;-1&quot;&gt;Introduction &lt;a class=&quot;direct-link&quot; href=&quot;https://www.thearchitect.page/_posts/2022-11-03-gcp-network/#introduction&quot; aria-hidden=&quot;true&quot;&gt;&lt;/a&gt;&lt;/h3&gt;
+    <content type="html">&lt;h3 id=&quot;introduction&quot; tabindex=&quot;-1&quot;&gt;Introduction &lt;a class=&quot;direct-link&quot; href=&quot;https://www.thearchitect.page/_posts/2022-11-03-gcp-network/#introduction&quot; aria-hidden=&quot;true&quot;&gt;&lt;/a&gt;&lt;/h3&gt;
 &lt;p&gt;Networking in Google Cloud Platform (GCP) is designed to be robust and scalable to cater to the diverse needs of modern applications. This article delves into various GCP networking components and services that are crucial for securely managing and optimizing network traffic.&lt;/p&gt;
 &lt;h3 id=&quot;vpc-and-firewall-rules&quot; tabindex=&quot;-1&quot;&gt;VPC and Firewall Rules &lt;a class=&quot;direct-link&quot; href=&quot;https://www.thearchitect.page/_posts/2022-11-03-gcp-network/#vpc-and-firewall-rules&quot; aria-hidden=&quot;true&quot;&gt;&lt;/a&gt;&lt;/h3&gt;
 &lt;h4 id=&quot;virtual-private-cloud-vpc&quot; tabindex=&quot;-1&quot;&gt;Virtual Private Cloud (VPC) &lt;a class=&quot;direct-link&quot; href=&quot;https://www.thearchitect.page/_posts/2022-11-03-gcp-network/#virtual-private-cloud-vpc&quot; aria-hidden=&quot;true&quot;&gt;&lt;/a&gt;&lt;/h4&gt;
@@ -1054,38 +739,7 @@ $ dbt docs serve
     <link href="https://www.thearchitect.page/_posts/2022-10-18-terraform-gcp/"/>
     <updated>2022-10-18T00:00:00Z</updated>
     <id>https://www.thearchitect.page/_posts/2022-10-18-terraform-gcp/</id>
-    <content type="html">&lt;style&gt;
-  @import url(&#39;https://fonts.googleapis.com/css2?family=Roboto:wght@300&amp;display=swap&#39;);
-  
-  body {
-      font-family: &#39;Open Sans&#39;, sans-serif;
-  }
-
-  h1 {
-    font-family: &#39;Roboto&#39;, sans-serif;
-    color: #007bff;
-    margin-top: 30px;
-  }
-
-  h3 {
-    font-family: &#39;Roboto&#39;, sans-serif;
-    color: #007bff;
-    margin-top: 30px;
-  }
-
-  h4 {
-    font-family: &#39;Roboto&#39;, sans-serif;
-    color: #EA950B;
-    margin-top: 30px;
-  }
-
-  pre {
-    background-color: #f9f9f9;
-    padding: 15px;
-    border-radius: 5px;
-  }
-&lt;/style&gt;
-&lt;h3 id=&quot;introduction&quot; tabindex=&quot;-1&quot;&gt;Introduction &lt;a class=&quot;direct-link&quot; href=&quot;https://www.thearchitect.page/_posts/2022-10-18-terraform-gcp/#introduction&quot; aria-hidden=&quot;true&quot;&gt;&lt;/a&gt;&lt;/h3&gt;
+    <content type="html">&lt;h3 id=&quot;introduction&quot; tabindex=&quot;-1&quot;&gt;Introduction &lt;a class=&quot;direct-link&quot; href=&quot;https://www.thearchitect.page/_posts/2022-10-18-terraform-gcp/#introduction&quot; aria-hidden=&quot;true&quot;&gt;&lt;/a&gt;&lt;/h3&gt;
 &lt;p&gt;Terraform, an open-source Infrastructure as Code (IaC) software by HashiCorp, empowers developers to manage and provision their infrastructure efficiently using a high-level configuration language known as HashiCorp Configuration Language (HCL). When paired with Google Cloud Platform (GCP), Terraform becomes a potent tool in a data engineer’s arsenal, allowing for the declarative configuration of services in GCP.&lt;/p&gt;
 &lt;h3 id=&quot;setting-up-terraform-with-gcp&quot; tabindex=&quot;-1&quot;&gt;Setting Up Terraform with GCP &lt;a class=&quot;direct-link&quot; href=&quot;https://www.thearchitect.page/_posts/2022-10-18-terraform-gcp/#setting-up-terraform-with-gcp&quot; aria-hidden=&quot;true&quot;&gt;&lt;/a&gt;&lt;/h3&gt;
 &lt;ol&gt;
@@ -1152,38 +806,7 @@ $ terraform apply
     <link href="https://www.thearchitect.page/_posts/2022-11-03-bigquery-gcp/"/>
     <updated>2022-10-10T00:00:00Z</updated>
     <id>https://www.thearchitect.page/_posts/2022-11-03-bigquery-gcp/</id>
-    <content type="html">&lt;style&gt;
-  @import url(&#39;https://fonts.googleapis.com/css2?family=Roboto:wght@300&amp;display=swap&#39;);
-  
-  body {
-      font-family: &#39;Open Sans&#39;, sans-serif;
-  }
-
-  h1 {
-    font-family: &#39;Roboto&#39;, sans-serif;
-    color: #007bff;
-    margin-top: 30px;
-  }
-
-  h3 {
-    font-family: &#39;Roboto&#39;, sans-serif;
-    color: #007bff;
-    margin-top: 30px;
-  }
-
-  h4 {
-    font-family: &#39;Roboto&#39;, sans-serif;
-    color: #EA950B;
-    margin-top: 30px;
-  }
-
-  pre {
-    background-color: #f9f9f9;
-    padding: 15px;
-    border-radius: 5px;
-  }
-&lt;/style&gt;
-&lt;h3 id=&quot;introduction&quot; tabindex=&quot;-1&quot;&gt;Introduction &lt;a class=&quot;direct-link&quot; href=&quot;https://www.thearchitect.page/_posts/2022-11-03-bigquery-gcp/#introduction&quot; aria-hidden=&quot;true&quot;&gt;&lt;/a&gt;&lt;/h3&gt;
+    <content type="html">&lt;h3 id=&quot;introduction&quot; tabindex=&quot;-1&quot;&gt;Introduction &lt;a class=&quot;direct-link&quot; href=&quot;https://www.thearchitect.page/_posts/2022-11-03-bigquery-gcp/#introduction&quot; aria-hidden=&quot;true&quot;&gt;&lt;/a&gt;&lt;/h3&gt;
 &lt;p&gt;Google Cloud’s BigQuery is a fully-managed, serverless data warehouse that enables super-fast SQL queries across large datasets. With its ability to execute SQL queries over vast amounts of data in seconds, BigQuery stands out as a potent tool for data analysis and business intelligence.&lt;/p&gt;
 &lt;h3 id=&quot;getting-started-with-bigquery&quot; tabindex=&quot;-1&quot;&gt;Getting Started with BigQuery &lt;a class=&quot;direct-link&quot; href=&quot;https://www.thearchitect.page/_posts/2022-11-03-bigquery-gcp/#getting-started-with-bigquery&quot; aria-hidden=&quot;true&quot;&gt;&lt;/a&gt;&lt;/h3&gt;
 &lt;h4 id=&quot;1-setting-up-bigquery&quot; tabindex=&quot;-1&quot;&gt;1. Setting up BigQuery &lt;a class=&quot;direct-link&quot; href=&quot;https://www.thearchitect.page/_posts/2022-11-03-bigquery-gcp/#1-setting-up-bigquery&quot; aria-hidden=&quot;true&quot;&gt;&lt;/a&gt;&lt;/h4&gt;
@@ -1233,38 +856,7 @@ $ gcloud projects add-iam-policy-binding my_project --member=user:example@exampl
     <link href="https://www.thearchitect.page/_posts/2021-05-01-MP/"/>
     <updated>2021-05-01T00:00:00Z</updated>
     <id>https://www.thearchitect.page/_posts/2021-05-01-MP/</id><summary>A complete post.</summary>
-    <content type="html">&lt;style&gt;
-  @import url(&#39;https://fonts.googleapis.com/css2?family=Roboto:wght@300&amp;display=swap&#39;);
-  
-  body {
-      font-family: &#39;Open Sans&#39;, sans-serif;
-  }
-
-  h1 {
-    font-family: &#39;Roboto&#39;, sans-serif;
-    color: #007bff;
-    margin-top: 30px;
-  }
-
-  h3 {
-    font-family: &#39;Roboto&#39;, sans-serif;
-    color: #007bff;
-    margin-top: 30px;
-  }
-
-  h4 {
-    font-family: &#39;Roboto&#39;, sans-serif;
-    color: #EA950B;
-    margin-top: 30px;
-  }
-
-  pre {
-    background-color: #f9f9f9;
-    padding: 15px;
-    border-radius: 5px;
-  }
-&lt;/style&gt;
-&lt;p&gt;This little tutorial shows how to use MongoDB with python.&lt;/p&gt;
+    <content type="html">&lt;p&gt;This little tutorial shows how to use MongoDB with python.&lt;/p&gt;
 &lt;pre class=&quot;code-block language-python&quot;&gt;&lt;code class=&quot; language-python&quot;&gt;from pymongo import MongoClient
 import pprint
 import pandas as pd
@@ -1374,38 +966,7 @@ agg = db.mentions_events.aggregate([
     <link href="https://www.thearchitect.page/_posts/2021-04-26-PN/"/>
     <updated>2021-04-26T00:00:00Z</updated>
     <id>https://www.thearchitect.page/_posts/2021-04-26-PN/</id><summary>A complete post.</summary>
-    <content type="html">&lt;style&gt;
-  @import url(&#39;https://fonts.googleapis.com/css2?family=Roboto:wght@300&amp;display=swap&#39;);
-  
-  body {
-      font-family: &#39;Open Sans&#39;, sans-serif;
-  }
-
-  h1 {
-    font-family: &#39;Roboto&#39;, sans-serif;
-    color: #007bff;
-    margin-top: 30px;
-  }
-
-  h3 {
-    font-family: &#39;Roboto&#39;, sans-serif;
-    color: #007bff;
-    margin-top: 30px;
-  }
-
-  h4 {
-    font-family: &#39;Roboto&#39;, sans-serif;
-    color: #EA950B;
-    margin-top: 30px;
-  }
-
-  pre {
-    background-color: #f9f9f9;
-    padding: 15px;
-    border-radius: 5px;
-  }
-&lt;/style&gt;
-&lt;ul&gt;
+    <content type="html">&lt;ul&gt;
 &lt;li&gt;Data concerning publications found on the data.world website&lt;/li&gt;
 &lt;li&gt;Data concerning the Olympic winter sport competitions found in the data.world website&lt;/li&gt;
 &lt;li&gt;Music data found in kaggle website&lt;/li&gt;
@@ -1775,38 +1336,7 @@ medal.to_csv(&amp;quot;medal.csv&amp;quot;, encoding=&#39;utf-8&#39;, index=Fals
     <link href="https://www.thearchitect.page/_posts/2021-04-18-NodeClassification/"/>
     <updated>2021-04-25T00:00:00Z</updated>
     <id>https://www.thearchitect.page/_posts/2021-04-18-NodeClassification/</id><summary>A complete post.</summary>
-    <content type="html">&lt;style&gt;
-  @import url(&#39;https://fonts.googleapis.com/css2?family=Roboto:wght@300&amp;display=swap&#39;);
-  
-  body {
-      font-family: &#39;Open Sans&#39;, sans-serif;
-  }
-
-  h1 {
-    font-family: &#39;Roboto&#39;, sans-serif;
-    color: #007bff;
-    margin-top: 30px;
-  }
-
-  h3 {
-    font-family: &#39;Roboto&#39;, sans-serif;
-    color: #007bff;
-    margin-top: 30px;
-  }
-
-  h4 {
-    font-family: &#39;Roboto&#39;, sans-serif;
-    color: #EA950B;
-    margin-top: 30px;
-  }
-
-  pre {
-    background-color: #f9f9f9;
-    padding: 15px;
-    border-radius: 5px;
-  }
-&lt;/style&gt;
-&lt;pre class=&quot;code-block language-python&quot;&gt;&lt;code class=&quot; language-python&quot;&gt;import networkx as nx
+    <content type="html">&lt;pre class=&quot;code-block language-python&quot;&gt;&lt;code class=&quot; language-python&quot;&gt;import networkx as nx
 import numpy as np
 import pandas as pd
 import os
@@ -2713,38 +2243,7 @@ train_removed_all = fs.remove(methods = &#39;all&#39;)
     <link href="https://www.thearchitect.page/_posts/2021-04-25-NP/"/>
     <updated>2021-04-25T00:00:00Z</updated>
     <id>https://www.thearchitect.page/_posts/2021-04-25-NP/</id><summary>A complete post.</summary>
-    <content type="html">&lt;style&gt;
-  @import url(&#39;https://fonts.googleapis.com/css2?family=Roboto:wght@300&amp;display=swap&#39;);
-  
-  body {
-      font-family: &#39;Open Sans&#39;, sans-serif;
-  }
-
-  h1 {
-    font-family: &#39;Roboto&#39;, sans-serif;
-    color: #007bff;
-    margin-top: 30px;
-  }
-
-  h3 {
-    font-family: &#39;Roboto&#39;, sans-serif;
-    color: #007bff;
-    margin-top: 30px;
-  }
-
-  h4 {
-    font-family: &#39;Roboto&#39;, sans-serif;
-    color: #EA950B;
-    margin-top: 30px;
-  }
-
-  pre {
-    background-color: #f9f9f9;
-    padding: 15px;
-    border-radius: 5px;
-  }
-&lt;/style&gt;
-&lt;p&gt;Neo4j contains libraries such as GDS and APOC which allow the use of already existing advanced methods and algorithms. But if that’s not enough, in this jupyter notebook, I want to show that we can get the results of Cypher queries on a Python environment and using specialized graph libraries such as networkx we can use advanced algorithms, make measurements and machine learning over graphs.&lt;/p&gt;
+    <content type="html">&lt;p&gt;Neo4j contains libraries such as GDS and APOC which allow the use of already existing advanced methods and algorithms. But if that’s not enough, in this jupyter notebook, I want to show that we can get the results of Cypher queries on a Python environment and using specialized graph libraries such as networkx we can use advanced algorithms, make measurements and machine learning over graphs.&lt;/p&gt;
 &lt;pre class=&quot;code-block language-python&quot;&gt;&lt;code class=&quot; language-python&quot;&gt;! pip install neo4j
 &lt;/code&gt;&lt;/pre&gt;&lt;pre class=&quot;code-block language-python&quot;&gt;&lt;code class=&quot; language-python&quot;&gt;! pip install py2neo
 &lt;/code&gt;&lt;/pre&gt;&lt;pre class=&quot;code-block language-python&quot;&gt;&lt;code class=&quot; language-python&quot;&gt;from neo4j import GraphDatabase
@@ -2838,38 +2337,7 @@ His topic:  sarcopenia&lt;/p&gt;
     <link href="https://www.thearchitect.page/_posts/2021-02-06-bandit/"/>
     <updated>2021-02-06T00:00:00Z</updated>
     <id>https://www.thearchitect.page/_posts/2021-02-06-bandit/</id><summary>A complete post.</summary>
-    <content type="html">&lt;style&gt;
-  @import url(&#39;https://fonts.googleapis.com/css2?family=Roboto:wght@300&amp;display=swap&#39;);
-  
-  body {
-      font-family: &#39;Open Sans&#39;, sans-serif;
-  }
-
-  h1 {
-    font-family: &#39;Roboto&#39;, sans-serif;
-    color: #007bff;
-    margin-top: 30px;
-  }
-
-  h3 {
-    font-family: &#39;Roboto&#39;, sans-serif;
-    color: #007bff;
-    margin-top: 30px;
-  }
-
-  h4 {
-    font-family: &#39;Roboto&#39;, sans-serif;
-    color: #EA950B;
-    margin-top: 30px;
-  }
-
-  pre {
-    background-color: #f9f9f9;
-    padding: 15px;
-    border-radius: 5px;
-  }
-&lt;/style&gt;
-&lt;h3 id=&quot;introduction&quot; tabindex=&quot;-1&quot;&gt;Introduction &lt;a class=&quot;direct-link&quot; href=&quot;https://www.thearchitect.page/_posts/2021-02-06-bandit/#introduction&quot; aria-hidden=&quot;true&quot;&gt;&lt;/a&gt;&lt;/h3&gt;
+    <content type="html">&lt;h3 id=&quot;introduction&quot; tabindex=&quot;-1&quot;&gt;Introduction &lt;a class=&quot;direct-link&quot; href=&quot;https://www.thearchitect.page/_posts/2021-02-06-bandit/#introduction&quot; aria-hidden=&quot;true&quot;&gt;&lt;/a&gt;&lt;/h3&gt;
 &lt;p&gt;The objective of this lab session is to test the performance of some usual bandit algorithms.&lt;/p&gt;
 &lt;pre class=&quot;code-block language-python&quot;&gt;&lt;code class=&quot; language-python&quot;&gt;import numpy as np
 import matplotlib.pyplot as plt
@@ -3130,38 +2598,7 @@ stats = get_stats(nb_samples, time_periods, model, model_param, algo)
     <link href="https://www.thearchitect.page/_posts/2020-03-14-GL/"/>
     <updated>2020-03-14T00:00:00Z</updated>
     <id>https://www.thearchitect.page/_posts/2020-03-14-GL/</id>
-    <content type="html">&lt;style&gt;
-  @import url(&#39;https://fonts.googleapis.com/css2?family=Roboto:wght@300&amp;display=swap&#39;);
-  
-  body {
-      font-family: &#39;Open Sans&#39;, sans-serif;
-  }
-
-  h1 {
-    font-family: &#39;Roboto&#39;, sans-serif;
-    color: #007bff;
-    margin-top: 30px;
-  }
-
-  h3 {
-    font-family: &#39;Roboto&#39;, sans-serif;
-    color: #007bff;
-    margin-top: 30px;
-  }
-
-  h4 {
-    font-family: &#39;Roboto&#39;, sans-serif;
-    color: #EA950B;
-    margin-top: 30px;
-  }
-
-  pre {
-    background-color: #f9f9f9;
-    padding: 15px;
-    border-radius: 5px;
-  }
-&lt;/style&gt;
-&lt;h3 id=&quot;introduction&quot; tabindex=&quot;-1&quot;&gt;Introduction &lt;a class=&quot;direct-link&quot; href=&quot;https://www.thearchitect.page/_posts/2020-03-14-GL/#introduction&quot; aria-hidden=&quot;true&quot;&gt;&lt;/a&gt;&lt;/h3&gt;
+    <content type="html">&lt;h3 id=&quot;introduction&quot; tabindex=&quot;-1&quot;&gt;Introduction &lt;a class=&quot;direct-link&quot; href=&quot;https://www.thearchitect.page/_posts/2020-03-14-GL/#introduction&quot; aria-hidden=&quot;true&quot;&gt;&lt;/a&gt;&lt;/h3&gt;
 &lt;p&gt;Modern Graph Theory has emerged as a fundamental field bridging mathematical structures with complex real-world problems. From social network analysis, route planning, to computational biology, the applications of graph theory are vast and varied.&lt;/p&gt;
 &lt;h3 id=&quot;the-essence-of-graphs&quot; tabindex=&quot;-1&quot;&gt;The Essence of Graphs &lt;a class=&quot;direct-link&quot; href=&quot;https://www.thearchitect.page/_posts/2020-03-14-GL/#the-essence-of-graphs&quot; aria-hidden=&quot;true&quot;&gt;&lt;/a&gt;&lt;/h3&gt;
 &lt;h4 id=&quot;1-basic-concepts&quot; tabindex=&quot;-1&quot;&gt;1. Basic Concepts &lt;a class=&quot;direct-link&quot; href=&quot;https://www.thearchitect.page/_posts/2020-03-14-GL/#1-basic-concepts&quot; aria-hidden=&quot;true&quot;&gt;&lt;/a&gt;&lt;/h4&gt;
@@ -3200,38 +2637,7 @@ stats = get_stats(nb_samples, time_periods, model, model_param, algo)
     <link href="https://www.thearchitect.page/_posts/2020-03-14-ML/"/>
     <updated>2020-03-14T00:00:00Z</updated>
     <id>https://www.thearchitect.page/_posts/2020-03-14-ML/</id>
-    <content type="html">&lt;style&gt;
-  @import url(&#39;https://fonts.googleapis.com/css2?family=Roboto:wght@300&amp;display=swap&#39;);
-  
-  body {
-      font-family: &#39;Open Sans&#39;, sans-serif;
-  }
-
-  h1 {
-    font-family: &#39;Roboto&#39;, sans-serif;
-    color: #007bff;
-    margin-top: 30px;
-  }
-
-  h3 {
-    font-family: &#39;Roboto&#39;, sans-serif;
-    color: #007bff;
-    margin-top: 30px;
-  }
-
-  h4 {
-    font-family: &#39;Roboto&#39;, sans-serif;
-    color: #EA950B;
-    margin-top: 30px;
-  }
-
-  pre {
-    background-color: #f9f9f9;
-    padding: 15px;
-    border-radius: 5px;
-  }
-&lt;/style&gt;
-&lt;h3 id=&quot;introduction&quot; tabindex=&quot;-1&quot;&gt;Introduction &lt;a class=&quot;direct-link&quot; href=&quot;https://www.thearchitect.page/_posts/2020-03-14-ML/#introduction&quot; aria-hidden=&quot;true&quot;&gt;&lt;/a&gt;&lt;/h3&gt;
+    <content type="html">&lt;h3 id=&quot;introduction&quot; tabindex=&quot;-1&quot;&gt;Introduction &lt;a class=&quot;direct-link&quot; href=&quot;https://www.thearchitect.page/_posts/2020-03-14-ML/#introduction&quot; aria-hidden=&quot;true&quot;&gt;&lt;/a&gt;&lt;/h3&gt;
 &lt;p&gt;Modern Graph Learning has burgeoned into a pivotal domain within machine learning, offering a robust framework to handle relational data. The influx of research and development in this domain has bolstered its applicative reach, fostering solutions for complex problems.&lt;/p&gt;
 &lt;h3 id=&quot;the-landscape-of-graph-learning&quot; tabindex=&quot;-1&quot;&gt;The Landscape of Graph Learning &lt;a class=&quot;direct-link&quot; href=&quot;https://www.thearchitect.page/_posts/2020-03-14-ML/#the-landscape-of-graph-learning&quot; aria-hidden=&quot;true&quot;&gt;&lt;/a&gt;&lt;/h3&gt;
 &lt;p&gt;Graph Learning primarily deals with the learning and analysis of data represented in graph structures. This includes node classification, link prediction, graph generation, and many more tasks that leverage the intrinsic relations within the data.&lt;/p&gt;

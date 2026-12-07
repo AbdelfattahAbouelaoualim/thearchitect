@@ -12,8 +12,10 @@
     name="description" content="All blog articles"> <!-- CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
-    <link
-    rel="stylesheet" href="/css/styles.css"> <!-- Prism CSS for code syntax highlighting -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500&display=swap">
+    <link rel="stylesheet" href="/css/theme.css"> <!-- Prism CSS for code syntax highlighting -->
     <link
     rel="stylesheet" href="/css/prism.css"> <!-- Favicons -->
     <link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
@@ -73,8 +75,9 @@
     <main>
       
 <!-- Page Title -->
-<div class="container mt-5 mb-5">
-  <h1 class="page-title">Blog Articles</h1>
+<div class="container pt-5 mt-4 mb-5">
+  <span class="section-label">Archive</span>
+  <h1 class="page-title">Articles</h1>
   <p class="lead">Discover our articles on modern architecture (Page 5 of 6)</p>
 </div>
 
@@ -112,10 +115,10 @@
             <p>Neo4j contains libraries such as GDS and APOC which allow the use of already existing advanced methods and algorithms. But if that’s not enough, in this jupyter notebook, I want to show that we can ge...</p>
           </div>
           
-          <a href="/_posts/2021-04-25-NP/" class="btn btn-primary">Read More →</a>
+          <a href="/_posts/2021-04-25-NP/" class="link-chevron">Read article</a>
         </article>
         
-        <hr class="mb-4">
+        
       
         <article class="post-preview mb-5">
           
@@ -143,13 +146,13 @@
           </div>
           
           <div class="post-preview-excerpt mb-3">
-            <p>Introduction The objective of this lab session is to test the performance of some usual bandit algorithms. import numpy as np import matplotlib.pyplot as plt Algorithms There are $$k$$ possible action...</p>
+            <p>The objective of this lab session is to test the performance of some usual bandit algorithms. There are $$k$$ possible actions, $$a &#92;in &#92;{ 0, 1,…,k - 1&#92;}$$. We consider the following algorithms: $$&#92;va...</p>
           </div>
           
-          <a href="/_posts/2021-02-06-bandit/" class="btn btn-primary">Read More →</a>
+          <a href="/_posts/2021-02-06-bandit/" class="link-chevron">Read article</a>
         </article>
         
-        <hr class="mb-4">
+        
       
         <article class="post-preview mb-5">
           
@@ -177,13 +180,13 @@
           </div>
           
           <div class="post-preview-excerpt mb-3">
-            <p>Introduction Modern Graph Theory has emerged as a fundamental field bridging mathematical structures with complex real-world problems. From social network analysis, route planning, to computational bi...</p>
+            <p>Modern Graph Theory has emerged as a fundamental field bridging mathematical structures with complex real-world problems. From social network analysis, route planning, to computational biology, the ap...</p>
           </div>
           
-          <a href="/_posts/2020-03-14-GL/" class="btn btn-primary">Read More →</a>
+          <a href="/_posts/2020-03-14-GL/" class="link-chevron">Read article</a>
         </article>
         
-        <hr class="mb-4">
+        
       
         <article class="post-preview mb-5">
           
@@ -211,10 +214,10 @@
           </div>
           
           <div class="post-preview-excerpt mb-3">
-            <p>Introduction Modern Graph Learning has burgeoned into a pivotal domain within machine learning, offering a robust framework to handle relational data. The influx of research and development in this do...</p>
+            <p>Modern Graph Learning has burgeoned into a pivotal domain within machine learning, offering a robust framework to handle relational data. The influx of research and development in this domain has bols...</p>
           </div>
           
-          <a href="/_posts/2020-03-14-ML/" class="btn btn-primary">Read More →</a>
+          <a href="/_posts/2020-03-14-ML/" class="link-chevron">Read article</a>
         </article>
         
         
@@ -376,10 +379,7 @@
           </div>
         </div>
         <div class="footer-bottom">
-          <p>&copy; 2026
-            The Architect | Made with
-            <i class="fas fa-heart text-danger"></i>
-          </p>
+          <p>&copy; 2026 The Architect · Built with Eleventy</p>
         </div>
       </div>
     </footer>
