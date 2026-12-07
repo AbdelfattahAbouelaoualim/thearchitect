@@ -28,5 +28,6 @@
       "title": "Contact",
       "url": "/contact/"
     }
-  ]
-} 
+  ],
+  "theme": "baselayer"
+}
