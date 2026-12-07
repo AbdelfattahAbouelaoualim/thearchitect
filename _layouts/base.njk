@@ -20,6 +20,21 @@
     <link rel="icon" type="image/png" sizes="32x32" href="{{ '/img/favicon-32x32.png' | url }}">
     <link rel="icon" type="image/png" sizes="16x16" href="{{ '/img/favicon-16x16.png' | url }}">
     <link rel="manifest" href="{{ '/site.webmanifest' | url }}">
+    <link rel="canonical" href="{{ page.url | absoluteUrl(metadata.url) }}">
+    <link rel="alternate" type="application/atom+xml" href="{{ metadata.feed.path | url }}" title="{{ metadata.title }}">
+    <meta property="og:site_name" content="{{ metadata.title }}">
+    <meta property="og:title" content="{{ title or metadata.title }}">
+    <meta property="og:description" content="{{ description or metadata.description }}">
+    <meta property="og:url" content="{{ page.url | absoluteUrl(metadata.url) }}">
+    <meta property="og:type" content="{% if layout == 'post' %}article{% else %}website{% endif %}">
+    {% if image %}<meta property="og:image" content="{{ ('/img/' + image) | absoluteUrl(metadata.url) }}">{% endif %}
+    <meta name="twitter:card" content="summary_large_image">
+    {% if math %}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
+      onload="renderMathInElement(document.querySelector('.article-content') || document.body, {delimiters: [{left: '$$', right: '$$', display: false}], throwOnError: false});"></script>
+    {% endif %}
     <link rel="mask-icon" href="{{ '/img/safari-pinned-tab.svg' | url }}" color="#5bbad5">
     <link rel="shortcut icon" href="/favicon.ico?v=2" type="image/x-icon">
     <meta name="msapplication-TileColor" content="#da532c">

@@ -122,7 +122,7 @@ module.exports = function(eleventyConfig) {
     const langName = info ? info.split(/\s+/g)[0] : "";
     const langClass = langName ? ` language-${langName}` : "";
     
-    return `<pre class="code-block${langClass}"><code class="${langClass}">${token.content}</code></pre>`;
+    return `<pre class="code-block${langClass}"><code class="${langClass}">${markdownLibrary.utils.escapeHtml(token.content)}</code></pre>`;
   };
   
   eleventyConfig.setLibrary("md", markdownLibrary);
