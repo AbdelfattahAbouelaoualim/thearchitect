@@ -23,6 +23,9 @@
     {% elif metadata.theme == "increase" %}
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=JetBrains+Mono:wght@400&display=swap">
     <link rel="stylesheet" href="{{ '/css/theme-increase.css' | url }}">
+    {% elif metadata.theme == "peppermint" %}
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap">
+    <link rel="stylesheet" href="{{ '/css/theme-peppermint.css' | url }}">
     {% else %}
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500&display=swap">
     <link rel="stylesheet" href="{{ '/css/theme.css' | url }}">
@@ -52,7 +55,7 @@
     <link rel="shortcut icon" href="/favicon.ico?v=2" type="image/x-icon">
     <meta name="msapplication-TileColor" content="#da532c">
     <meta name="msapplication-config" content="{{ '/img/browserconfig.xml' | url }}">
-    <meta name="theme-color" content="{% if metadata.theme == 'slash' %}#08080a{% else %}#ffffff{% endif %}">
+    <meta name="theme-color" content="{% if metadata.theme == 'slash' %}#08080a{% elif metadata.theme == 'peppermint' %}#0a1d4b{% else %}#ffffff{% endif %}">
   </head>
   <body>
     {% if metadata.theme == "increase" and collections.posts and collections.posts.length %}
