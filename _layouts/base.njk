@@ -23,6 +23,9 @@
     {% elif metadata.theme == "increase" %}
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=JetBrains+Mono:wght@400&display=swap">
     <link rel="stylesheet" href="{{ '/css/theme-increase.css' | url }}">
+    {% elif metadata.theme == "architect" %}
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+    <link rel="stylesheet" href="{{ '/css/theme-architect.css' | url }}">
     {% elif metadata.theme == "peppermint" %}
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap">
     <link rel="stylesheet" href="{{ '/css/theme-peppermint.css' | url }}">
@@ -55,12 +58,12 @@
     <link rel="shortcut icon" href="/favicon.ico?v=2" type="image/x-icon">
     <meta name="msapplication-TileColor" content="#da532c">
     <meta name="msapplication-config" content="{{ '/img/browserconfig.xml' | url }}">
-    <meta name="theme-color" content="{% if metadata.theme == 'slash' %}#08080a{% elif metadata.theme == 'peppermint' %}#0a1d4b{% else %}#ffffff{% endif %}">
+    <meta name="theme-color" content="{% if metadata.theme == 'slash' %}#08080a{% elif metadata.theme == 'peppermint' %}#0a1d4b{% elif metadata.theme == 'architect' %}#0b1630{% else %}#ffffff{% endif %}">
   </head>
   <body>
-    {% if metadata.theme == "increase" and collections.posts and collections.posts.length %}
+    {% if (metadata.theme == "increase" or metadata.theme == "architect") and collections.posts and collections.posts.length %}
     {% set latestPost = collections.posts[0] %}
-    <a class="announcement-bar" href="{{ latestPost.url | url }}">New article: {{ latestPost.data.title }} <span aria-hidden="true">›</span></a>
+    <a class="announcement-bar" href="{{ latestPost.url | url }}"><span class="announcement-tag">New</span> {{ latestPost.data.title }} <span aria-hidden="true">→</span></a>
     {% endif %}
     <!-- Navigation -->
     <nav class="navbar navbar-expand-lg navbar-light sticky-top">
