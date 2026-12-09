@@ -4,6 +4,7 @@ layout: post
 date: 2026-12-07
 description: "Recent studies keep finding that well-tuned classic GNNs match newer models. What that says about benchmarks, and where graph foundation models stand at the end of 2026."
 image: "graph.png"
+cover: "covers/graph-learning-2026.svg"
 categories: ["Machine Learning", "Graph Learning"]
 ---
 

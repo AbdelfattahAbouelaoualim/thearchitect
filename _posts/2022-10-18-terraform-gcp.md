@@ -3,6 +3,7 @@ title: "Harnessing Terraform for GCP: A Data Engineer's Toolkit"
 layout: post
 date: 2022-10-18
 image: "tf_gcp.png"
+cover: "covers/infra-as-code.svg"
 mathjax: "true"
 categories: ["Computer Science", "Data Engineering", "Cloud Computing"]
 

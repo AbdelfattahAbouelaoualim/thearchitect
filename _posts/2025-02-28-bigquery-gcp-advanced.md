@@ -3,6 +3,7 @@ title: "BigQuery: Advanced Data Management on GCP"
 layout: post
 date: 2025-02-28
 image: "bigquery-gcp.png"
+cover: "covers/warehouse-advanced.svg"
 categories: ["Data Engineering", "Cloud Computing", "GCP"]
 ---
 

@@ -3,6 +3,7 @@ title: "Navigating Continuous Data Pipelines: An Extensive Look into CI/CD with 
 layout: post
 date: 2023-10-27
 image: "azuredevops.png"
+cover: "covers/pipeline.svg"
 mathjax: "true"
 categories: ["DevOps", "Data Engineering", "Cloud Computing"]
 ---

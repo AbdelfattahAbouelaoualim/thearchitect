@@ -24,9 +24,9 @@ layout: base.njk
           </div>
         </header>
 
-        {% if image %}
-        <div class="article-image mb-4">
-          <img src="{{ '/img/' + image | url }}" alt="{{ title }}" class="img-fluid w-100">
+        {% if cover or image %}
+        <div class="article-image mb-4{% if cover %} is-cover{% endif %}">
+          <img src="{{ '/img/' + (cover or image) | url }}" alt="{% if cover %}{% else %}{{ title }}{% endif %}" class="img-fluid w-100">
         </div>
         {% endif %}
 

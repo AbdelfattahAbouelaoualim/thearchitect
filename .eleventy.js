@@ -5,6 +5,10 @@ const pluginSyntaxHighlight = require("@11ty/eleventy-plugin-syntaxhighlight");
 const pluginNavigation = require("@11ty/eleventy-navigation");
 const markdownIt = require("markdown-it");
 const markdownItAnchor = require("markdown-it-anchor");
+const Prism = require("prismjs");
+const loadPrismLanguages = require("prismjs/components/");
+loadPrismLanguages(["bash", "python", "sql", "yaml", "hcl", "cypher", "ruby", "json"]);
+const prismAliases = { js: "javascript", sh: "bash", shell: "bash", yml: "yaml", py: "python", terraform: "hcl" };
 
 module.exports = function(eleventyConfig) {
   // Debug: afficher les messages de débogage pendant la construction
@@ -116,7 +120,14 @@ module.exports = function(eleventyConfig) {
     const langName = info ? info.split(/\s+/g)[0] : "";
     const langClass = langName ? ` language-${langName}` : "";
     
-    return `<pre class="code-block${langClass}"><code class="${langClass}">${markdownLibrary.utils.escapeHtml(token.content)}</code></pre>`;
+    // Build-time syntax highlighting (no client-side script)
+    const grammarName = prismAliases[langName] || langName;
+    const grammar = Prism.languages[grammarName];
+    const html = grammar
+      ? Prism.highlight(token.content, grammar, grammarName)
+      : markdownLibrary.utils.escapeHtml(token.content);
+
+    return `<pre class="code-block${langClass}"><code class="${langClass}">${html}</code></pre>`;
   };
   
   eleventyConfig.setLibrary("md", markdownLibrary);

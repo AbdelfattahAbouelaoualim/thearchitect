@@ -3,6 +3,7 @@ title: "Unlocking Data Insights with BigQuery: A GCP Gem"
 layout: post
 date: 2022-10-10
 image: "bigquery-gcp.png"
+cover: "covers/warehouse.svg"
 mathjax: "true"
 categories: ["Computer Science", "Data Engineering", "Cloud Computing"]
 
