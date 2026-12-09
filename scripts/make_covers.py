@@ -12,12 +12,12 @@ import random
 
 W, H = 800, 600
 CX, CY = 400, 290
-INK = "#0b1630"
+INK = "#0c0d10"
 LINE = "rgba(255,255,255,0.58)"
 SOFT = "rgba(255,255,255,0.30)"
 FAINT = "rgba(255,255,255,0.14)"
-CU = "#e0a877"
-CU_WASH = "rgba(224,168,119,0.16)"
+CU = "#d9ba78"
+CU_WASH = "rgba(217,186,120,0.16)"
 MONO = "ui-monospace,SFMono-Regular,Menlo,Consolas,monospace"
 
 
@@ -335,7 +335,7 @@ def m_layers():
         s.append(line(x, ys[0], x, ys[2], FAINT, 1, "3 6"))
     for i, y in enumerate(ys):
         top = i == 2
-        s.append(iso_plate(CX, y, c=CU if top else LINE, fill="#101d3d" if not top else "#14213f"))
+        s.append(iso_plate(CX, y, c=CU if top else LINE, fill="#121317" if not top else "#17191e"))
     for dx, dy in ((-70, 0), (0, -26), (70, 0), (0, 26)):
         s.append(circle(CX + dx, ys[2] + dy, 5, CU, 0, CU))
     s.append(text(CX + 200, ys[2] + 4, "plan", SOFT, 12))
@@ -366,7 +366,7 @@ def m_table(partitioned=False):
             s.append(line(x0, y0 + r * rh, x0 + cols * cw, y0 + r * rh, SOFT if r > 1 else LINE, 1))
         s.append(rect(x0 + 2 * cw, y0, cw, rows * rh, 0, CU, 1.6, "none"))
     mx, my = x0 + cols * cw - 40, y0 + rows * rh - 30
-    s.append(circle(mx, my, 44, CU, 2, "rgba(11,22,48,0.82)"))
+    s.append(circle(mx, my, 44, CU, 2, "rgba(12,13,16,0.82)"))
     s.append(line(mx + 31, my + 31, mx + 62, my + 62, CU, 3))
     for i, hgt in enumerate((16, 30, 22)):
         s.append(rect(mx - 20 + i * 14, my + 14 - hgt, 9, hgt, 2, CU, 1.3, "none"))
@@ -408,7 +408,7 @@ def m_dag():
     for x, y in stg:
         s.append(rect(x, y, bw, bh, 8) + rect(x + 14, y + 16, 60, 8, 4, SOFT, 1, "none"))
     for x, y in mart:
-        s.append(rect(x, y, bw, bh, 8, CU, 1.8, "#14213f") + rect(x + 14, y + 16, 52, 8, 4, CU, 1, CU_WASH))
+        s.append(rect(x, y, bw, bh, 8, CU, 1.8, "#17191e") + rect(x + 14, y + 16, 52, 8, 4, CU, 1, CU_WASH))
     return "".join(s)
 
 
@@ -429,7 +429,7 @@ def m_tree():
         s.append(link(l1[par[i]], p, i == 3))
 
     def box(p, hot=False, w=84):
-        return rect(p[0] - w / 2, p[1] - 16, w, 32, 8, CU if hot else LINE, 1.8 if hot else 1.4, "#14213f" if hot else INK) + \
+        return rect(p[0] - w / 2, p[1] - 16, w, 32, 8, CU if hot else LINE, 1.8 if hot else 1.4, "#17191e" if hot else INK) + \
             rect(p[0] - w / 2 + 12, p[1] - 4, w - 40, 8, 4, CU if hot else SOFT, 1, CU_WASH if hot else "none")
 
     s.append(box(root, True, 110))
@@ -460,7 +460,7 @@ def m_pipeline():
         s.append(arrow(a + 26, y, b - 28, y, SOFT, 1.3, 7))
     for i, x in enumerate(xs):
         hot = i == 3
-        s.append(circle(x, y, 24, CU if hot else LINE, 1.8 if hot else 1.4, "#14213f" if hot else INK))
+        s.append(circle(x, y, 24, CU if hot else LINE, 1.8 if hot else 1.4, "#17191e" if hot else INK))
         if i < 3:
             s.append(path(f"M{x - 8} {y}L{x - 2} {y + 7}L{x + 9} {y - 7}", LINE, 1.6))
         elif hot:
@@ -479,7 +479,7 @@ def m_mesh():
     s = []
     for p in centres[1:]:
         s.append(hexagon(*p, r - 5))
-    s.append(hexagon(*centres[0], r - 5, CU, 1.8, "#14213f"))
+    s.append(hexagon(*centres[0], r - 5, CU, 1.8, "#17191e"))
     for i, p in enumerate(centres[1:]):
         s.append(line(*centres[0], *p, CU, 1.3, "3 5"))
         s.append(circle(*p, 5, LINE, 1.3, INK))
@@ -502,7 +502,7 @@ def m_property_graph():
         s.append(rect(mx - 14, my - 3, 28, 6, 3, CU if hot else SOFT, 1, "none"))
     for k, (x, y) in ns.items():
         hot = k in "ab"
-        s.append(circle(x, y, 34, CU if hot else LINE, 1.8 if hot else 1.4, "#14213f" if hot else INK))
+        s.append(circle(x, y, 34, CU if hot else LINE, 1.8 if hot else 1.4, "#17191e" if hot else INK))
         s.append(rect(x - 16, y - 8, 32, 6, 3, CU if hot else SOFT, 1, "none"))
         s.append(rect(x - 11, y + 4, 22, 6, 3, SOFT, 1, "none"))
     return "".join(s)
