@@ -2,7 +2,7 @@
 <article class="post-preview post-card{% if featured %} post-card--featured{% endif %}">
   {% if post.data.cover or post.data.image %}
   <a class="post-preview-image post-card-media{% if post.data.cover %} is-cover{% endif %}" href="{{ post.url | url }}" tabindex="-1" aria-hidden="true">
-    <img src="{{ '/img/' + (post.data.cover or post.data.image) | url }}" alt="" loading="lazy" width="800" height="600">
+    <img src="{{ '/img/' + (post.data.cover or post.data.image) | url }}?v={{ buildId }}" alt="" loading="lazy" width="800" height="600">
   </a>
   {% endif %}
   <div class="post-card-body">

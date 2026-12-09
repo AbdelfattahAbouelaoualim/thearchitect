@@ -28,7 +28,7 @@ permalink: /categories/
                 <div class="post-preview-image{% if post.data.cover %} is-cover{% endif %}">
                   <a href="{{ post.url | url }}">
                     <img 
-                      src="{{ '/img/' + (post.data.cover or post.data.image) | url }}" 
+                      src="{{ '/img/' + (post.data.cover or post.data.image) | url }}?v={{ buildId }}" 
                       alt="{{ post.data.title }}"
                       loading="lazy"
                       class="img-fluid rounded">

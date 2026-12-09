@@ -38,6 +38,10 @@ module.exports = function(eleventyConfig) {
   eleventyConfig.addPassthroughCopy("site.webmanifest");
 
   // Formats de date
+  // Changes at every build; appended to asset URLs so browsers never
+  // keep a stale stylesheet or illustration after a publication.
+  eleventyConfig.addGlobalData("buildId", Date.now().toString(36));
+
   eleventyConfig.addFilter("readingTime", content => {
     const words = String(content || "").replace(/<(style|script|pre)[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]+>/g, " ").trim().split(/\s+/).filter(Boolean).length;
     return Math.max(1, Math.round(words / 220));

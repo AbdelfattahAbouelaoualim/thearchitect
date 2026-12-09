@@ -26,7 +26,7 @@ layout: base.njk
 
         {% if cover or image %}
         <div class="article-image mb-4{% if cover %} is-cover{% endif %}">
-          <img src="{{ '/img/' + (cover or image) | url }}" alt="{% if cover %}{% else %}{{ title }}{% endif %}" class="img-fluid w-100">
+          <img src="{{ '/img/' + (cover or image) | url }}?v={{ buildId }}" alt="{% if cover %}{% else %}{{ title }}{% endif %}" class="img-fluid w-100">
         </div>
         {% endif %}
 
