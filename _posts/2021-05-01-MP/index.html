@@ -9,7 +9,7 @@
       
       The Architect</title>
     <meta
-    name="description" content="A complete post."> <!-- CSS -->
+    name="description" content="A short tutorial on querying MongoDB from Python with pymongo, from simple lookups to aggregation pipelines."> <!-- CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,7 +28,7 @@
     <link rel="alternate" type="application/atom+xml" href="/feed.xml" title="The Architect">
     <meta property="og:site_name" content="The Architect">
     <meta property="og:title" content="How to use MongoDb with Python">
-    <meta property="og:description" content="A complete post.">
+    <meta property="og:description" content="A short tutorial on querying MongoDB from Python with pymongo, from simple lookups to aggregation pipelines.">
     <meta property="og:url" content="https://www.thearchitect.page/_posts/2021-05-01-MP/">
     <meta property="og:type" content="article">
     <meta property="og:image" content="https://www.thearchitect.page/img/MongoDB_Python.png">
@@ -98,115 +98,115 @@
         </header>
 
         
-        <div class="article-image mb-4">
-          <img src="/img/MongoDB_Python.png" alt="How to use MongoDb with Python" class="img-fluid w-100">
+        <div class="article-image mb-4 is-cover">
+          <img src="/img/covers/document-db.svg" alt="" class="img-fluid w-100">
         </div>
         
 
         <div class="article-content">
           <p>This little tutorial shows how to use MongoDB with python.</p>
-<pre class="code-block language-python"><code class=" language-python">from pymongo import MongoClient
-import pprint
-import pandas as pd
-</code></pre><pre class="code-block language-python"><code class=" language-python">#Connect to mongodb
-client = MongoClient('mongodb://localhost:27017/', readPreference='primaryPreferred')
-</code></pre><pre class="code-block language-python"><code class=" language-python">#Connect to spark db
-db = client['Connect_to_Spark_db']
-</code></pre><pre class="code-block language-python"><code class=" language-python">mentions_events = db['mentions_events']
-</code></pre><pre class="code-block language-python"><code class=" language-python">pprint.pprint(mentions_events.find_one())
+<pre class="code-block language-python"><code class=" language-python"><span class="token keyword">from</span> pymongo <span class="token keyword">import</span> MongoClient
+<span class="token keyword">import</span> pprint
+<span class="token keyword">import</span> pandas <span class="token keyword">as</span> pd
+</code></pre><pre class="code-block language-python"><code class=" language-python"><span class="token comment">#Connect to mongodb</span>
+client <span class="token operator">=</span> MongoClient<span class="token punctuation">(</span><span class="token string">'mongodb://localhost:27017/'</span><span class="token punctuation">,</span> readPreference<span class="token operator">=</span><span class="token string">'primaryPreferred'</span><span class="token punctuation">)</span>
+</code></pre><pre class="code-block language-python"><code class=" language-python"><span class="token comment">#Connect to spark db</span>
+db <span class="token operator">=</span> client<span class="token punctuation">[</span><span class="token string">'Connect_to_Spark_db'</span><span class="token punctuation">]</span>
+</code></pre><pre class="code-block language-python"><code class=" language-python">mentions_events <span class="token operator">=</span> db<span class="token punctuation">[</span><span class="token string">'mentions_events'</span><span class="token punctuation">]</span>
+</code></pre><pre class="code-block language-python"><code class=" language-python">pprint<span class="token punctuation">.</span>pprint<span class="token punctuation">(</span>mentions_events<span class="token punctuation">.</span>find_one<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
 </code></pre><h4 id="test-request-no-of-actors" tabindex="-1">Test request no. Of actors <a class="direct-link" href="#test-request-no-of-actors" aria-hidden="true"></a></h4>
-<pre class="code-block language-python"><code class=" language-python">agg=db.mentions_events.aggregate([ 
-{ &quot;$limit&quot;: 5000000},
-{
-       &quot;$group&quot;: {
-           &quot;_id&quot;: {&quot;actor&quot;:&quot;$Actor1Name&quot;},
-           &quot;Count&quot;: { &quot;$sum&quot;: 1}
-       },
+<pre class="code-block language-python"><code class=" language-python">agg<span class="token operator">=</span>db<span class="token punctuation">.</span>mentions_events<span class="token punctuation">.</span>aggregate<span class="token punctuation">(</span><span class="token punctuation">[</span> 
+<span class="token punctuation">{</span> <span class="token string">"$limit"</span><span class="token punctuation">:</span> <span class="token number">5000000</span><span class="token punctuation">}</span><span class="token punctuation">,</span>
+<span class="token punctuation">{</span>
+       <span class="token string">"$group"</span><span class="token punctuation">:</span> <span class="token punctuation">{</span>
+           <span class="token string">"_id"</span><span class="token punctuation">:</span> <span class="token punctuation">{</span><span class="token string">"actor"</span><span class="token punctuation">:</span><span class="token string">"$Actor1Name"</span><span class="token punctuation">}</span><span class="token punctuation">,</span>
+           <span class="token string">"Count"</span><span class="token punctuation">:</span> <span class="token punctuation">{</span> <span class="token string">"$sum"</span><span class="token punctuation">:</span> <span class="token number">1</span><span class="token punctuation">}</span>
+       <span class="token punctuation">}</span><span class="token punctuation">,</span>
      
     
-},
-{ &quot;$count&quot;: &quot;myCount&quot; }
-])
+<span class="token punctuation">}</span><span class="token punctuation">,</span>
+<span class="token punctuation">{</span> <span class="token string">"$count"</span><span class="token punctuation">:</span> <span class="token string">"myCount"</span> <span class="token punctuation">}</span>
+<span class="token punctuation">]</span><span class="token punctuation">)</span>
 </code></pre><h4 id="request-1" tabindex="-1">Request 1 <a class="direct-link" href="#request-1" aria-hidden="true"></a></h4>
-<pre class="code-block language-python"><code class=" language-python"># Requete 1
-agg=db.mentions_events.aggregate([
-   { &quot;$limit&quot;: 10000},
-   {
-       &quot;$group&quot;: {
-           &quot;_id&quot;: {&quot;annee&quot;: &quot;$yearmention&quot;, &quot;mois&quot;: &quot;$monthmention&quot;, &quot;jour&quot;: &quot;$daymonthevent&quot;, &quot;pays&quot;:&quot;$ActionGeo_CountryCode&quot;, &quot;langue&quot;:&quot;$MentionDocTranslationInfo&quot;},
-           &quot;Nb_Articles&quot;: { &quot;$sum&quot;: &quot;$NumMentions&quot; },
-       }
-   }
-])
-</code></pre><pre class="code-block language-python"><code class=" language-python">pprint.pprint(list(agg))
+<pre class="code-block language-python"><code class=" language-python"><span class="token comment"># Requete 1</span>
+agg<span class="token operator">=</span>db<span class="token punctuation">.</span>mentions_events<span class="token punctuation">.</span>aggregate<span class="token punctuation">(</span><span class="token punctuation">[</span>
+   <span class="token punctuation">{</span> <span class="token string">"$limit"</span><span class="token punctuation">:</span> <span class="token number">10000</span><span class="token punctuation">}</span><span class="token punctuation">,</span>
+   <span class="token punctuation">{</span>
+       <span class="token string">"$group"</span><span class="token punctuation">:</span> <span class="token punctuation">{</span>
+           <span class="token string">"_id"</span><span class="token punctuation">:</span> <span class="token punctuation">{</span><span class="token string">"annee"</span><span class="token punctuation">:</span> <span class="token string">"$yearmention"</span><span class="token punctuation">,</span> <span class="token string">"mois"</span><span class="token punctuation">:</span> <span class="token string">"$monthmention"</span><span class="token punctuation">,</span> <span class="token string">"jour"</span><span class="token punctuation">:</span> <span class="token string">"$daymonthevent"</span><span class="token punctuation">,</span> <span class="token string">"pays"</span><span class="token punctuation">:</span><span class="token string">"$ActionGeo_CountryCode"</span><span class="token punctuation">,</span> <span class="token string">"langue"</span><span class="token punctuation">:</span><span class="token string">"$MentionDocTranslationInfo"</span><span class="token punctuation">}</span><span class="token punctuation">,</span>
+           <span class="token string">"Nb_Articles"</span><span class="token punctuation">:</span> <span class="token punctuation">{</span> <span class="token string">"$sum"</span><span class="token punctuation">:</span> <span class="token string">"$NumMentions"</span> <span class="token punctuation">}</span><span class="token punctuation">,</span>
+       <span class="token punctuation">}</span>
+   <span class="token punctuation">}</span>
+<span class="token punctuation">]</span><span class="token punctuation">)</span>
+</code></pre><pre class="code-block language-python"><code class=" language-python">pprint<span class="token punctuation">.</span>pprint<span class="token punctuation">(</span><span class="token builtin">list</span><span class="token punctuation">(</span>agg<span class="token punctuation">)</span><span class="token punctuation">)</span>
 </code></pre><h4 id="request-2" tabindex="-1">Request 2 <a class="direct-link" href="#request-2" aria-hidden="true"></a></h4>
-<pre class="code-block language-python"><code class=" language-python">agg=db.mentions_events.aggregate( [
-    { $match:
-        { $or: [{&quot;Actor1Name&quot;:&quot;TOURIST&quot;},{&quot;Actor2Name&quot;:&quot;TOURIST&quot;}] },
-    },
+<pre class="code-block language-python"><code class=" language-python">agg<span class="token operator">=</span>db<span class="token punctuation">.</span>mentions_events<span class="token punctuation">.</span>aggregate<span class="token punctuation">(</span> <span class="token punctuation">[</span>
+    <span class="token punctuation">{</span> $<span class="token keyword">match</span><span class="token punctuation">:</span>
+        <span class="token punctuation">{</span> $<span class="token keyword">or</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token punctuation">{</span><span class="token string">"Actor1Name"</span><span class="token punctuation">:</span><span class="token string">"TOURIST"</span><span class="token punctuation">}</span><span class="token punctuation">,</span><span class="token punctuation">{</span><span class="token string">"Actor2Name"</span><span class="token punctuation">:</span><span class="token string">"TOURIST"</span><span class="token punctuation">}</span><span class="token punctuation">]</span> <span class="token punctuation">}</span><span class="token punctuation">,</span>
+    <span class="token punctuation">}</span><span class="token punctuation">,</span>
 
-    { $group:
-        {_id:
-            {GLOBALEVENTID:&quot;$GLOBALEVENTID&quot;,
-            Actor1Code:&quot;$Actor1Code&quot;,
-            Actor1Name:&quot;$Actor1Name&quot;,
-            Actor1CountryCode:&quot;$Actor1CountryCode&quot;,
-            Actor2Code:&quot;$Actor2Code&quot;,
-            Actor2Name:&quot;$Actor2Name&quot;,
-            Actor2CountryCode:&quot;$Actor2CountryCode&quot;,
-            EventCode:&quot;$EventCode&quot;,
-            QuadClass:&quot;$QuadClass&quot;,
-            SQLDATE:&quot;$SQLDATE&quot;,
-            SOURCEURL:&quot;$SOURCEURL&quot;
-            }
-        }
-    }
-] );
+    <span class="token punctuation">{</span> $group<span class="token punctuation">:</span>
+        <span class="token punctuation">{</span>_id<span class="token punctuation">:</span>
+            <span class="token punctuation">{</span>GLOBALEVENTID<span class="token punctuation">:</span><span class="token string">"$GLOBALEVENTID"</span><span class="token punctuation">,</span>
+            Actor1Code<span class="token punctuation">:</span><span class="token string">"$Actor1Code"</span><span class="token punctuation">,</span>
+            Actor1Name<span class="token punctuation">:</span><span class="token string">"$Actor1Name"</span><span class="token punctuation">,</span>
+            Actor1CountryCode<span class="token punctuation">:</span><span class="token string">"$Actor1CountryCode"</span><span class="token punctuation">,</span>
+            Actor2Code<span class="token punctuation">:</span><span class="token string">"$Actor2Code"</span><span class="token punctuation">,</span>
+            Actor2Name<span class="token punctuation">:</span><span class="token string">"$Actor2Name"</span><span class="token punctuation">,</span>
+            Actor2CountryCode<span class="token punctuation">:</span><span class="token string">"$Actor2CountryCode"</span><span class="token punctuation">,</span>
+            EventCode<span class="token punctuation">:</span><span class="token string">"$EventCode"</span><span class="token punctuation">,</span>
+            QuadClass<span class="token punctuation">:</span><span class="token string">"$QuadClass"</span><span class="token punctuation">,</span>
+            SQLDATE<span class="token punctuation">:</span><span class="token string">"$SQLDATE"</span><span class="token punctuation">,</span>
+            SOURCEURL<span class="token punctuation">:</span><span class="token string">"$SOURCEURL"</span>
+            <span class="token punctuation">}</span>
+        <span class="token punctuation">}</span>
+    <span class="token punctuation">}</span>
+<span class="token punctuation">]</span> <span class="token punctuation">)</span><span class="token punctuation">;</span>
 </code></pre><h4 id="request-3" tabindex="-1">Request 3 <a class="direct-link" href="#request-3" aria-hidden="true"></a></h4>
-<pre class="code-block language-python"><code class=" language-python">df_correspondances = 
+<pre class="code-block language-python"><code class=" language-python">df_correspondances <span class="token operator">=</span> 
 </code></pre><pre class="code-block language-python"><code class=" language-python">
-agg=db.mentions_events.aggregate([
-   {
-       &quot;$project&quot;: {
-           &quot;monthmention&quot;: 1, &quot;ActionGeo_CountryCode&quot;: 1, &quot;MentionDocTranslationInfo&quot; : 1, &quot;Actor1Name&quot; : 1,
-           &quot;lessThan0&quot;: { 
-               &quot;$cond&quot;: [ { &quot;$lt&quot;: [&quot;MentionDocTone&quot;, 0 ] }, 1, 0]
-           },
-           &quot;moreThan0&quot;: { 
-               &quot;$cond&quot;: [ { &quot;$gt&quot;: [ &quot;MentionDocTone&quot;, 0 ] }, 1, 0]
-           }
-       }
-   },
-   { &quot;$limit&quot;: 1000000},
-   {
-       &quot;$group&quot;: {
-           &quot;_id&quot;: {&quot;mois&quot;: &quot;$monthmention&quot;, &quot;pays&quot;:&quot;$ActionGeo_CountryCode&quot;, &quot;langue&quot;:&quot;$MentionDocTranslationInfo&quot;, &quot;actor&quot;:&quot;$Actor1Name&quot;},
-           &quot;Nb_Articles_Negatifs&quot;: { &quot;$sum&quot;: &quot;$lessThan0&quot; },
-           &quot;Nb_Articles_Positifs&quot;: { &quot;$sum&quot;: &quot;$moreThan0&quot; }
-       }
-   }
-])
+agg<span class="token operator">=</span>db<span class="token punctuation">.</span>mentions_events<span class="token punctuation">.</span>aggregate<span class="token punctuation">(</span><span class="token punctuation">[</span>
+   <span class="token punctuation">{</span>
+       <span class="token string">"$project"</span><span class="token punctuation">:</span> <span class="token punctuation">{</span>
+           <span class="token string">"monthmention"</span><span class="token punctuation">:</span> <span class="token number">1</span><span class="token punctuation">,</span> <span class="token string">"ActionGeo_CountryCode"</span><span class="token punctuation">:</span> <span class="token number">1</span><span class="token punctuation">,</span> <span class="token string">"MentionDocTranslationInfo"</span> <span class="token punctuation">:</span> <span class="token number">1</span><span class="token punctuation">,</span> <span class="token string">"Actor1Name"</span> <span class="token punctuation">:</span> <span class="token number">1</span><span class="token punctuation">,</span>
+           <span class="token string">"lessThan0"</span><span class="token punctuation">:</span> <span class="token punctuation">{</span> 
+               <span class="token string">"$cond"</span><span class="token punctuation">:</span> <span class="token punctuation">[</span> <span class="token punctuation">{</span> <span class="token string">"$lt"</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token string">"MentionDocTone"</span><span class="token punctuation">,</span> <span class="token number">0</span> <span class="token punctuation">]</span> <span class="token punctuation">}</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">,</span> <span class="token number">0</span><span class="token punctuation">]</span>
+           <span class="token punctuation">}</span><span class="token punctuation">,</span>
+           <span class="token string">"moreThan0"</span><span class="token punctuation">:</span> <span class="token punctuation">{</span> 
+               <span class="token string">"$cond"</span><span class="token punctuation">:</span> <span class="token punctuation">[</span> <span class="token punctuation">{</span> <span class="token string">"$gt"</span><span class="token punctuation">:</span> <span class="token punctuation">[</span> <span class="token string">"MentionDocTone"</span><span class="token punctuation">,</span> <span class="token number">0</span> <span class="token punctuation">]</span> <span class="token punctuation">}</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">,</span> <span class="token number">0</span><span class="token punctuation">]</span>
+           <span class="token punctuation">}</span>
+       <span class="token punctuation">}</span>
+   <span class="token punctuation">}</span><span class="token punctuation">,</span>
+   <span class="token punctuation">{</span> <span class="token string">"$limit"</span><span class="token punctuation">:</span> <span class="token number">1000000</span><span class="token punctuation">}</span><span class="token punctuation">,</span>
+   <span class="token punctuation">{</span>
+       <span class="token string">"$group"</span><span class="token punctuation">:</span> <span class="token punctuation">{</span>
+           <span class="token string">"_id"</span><span class="token punctuation">:</span> <span class="token punctuation">{</span><span class="token string">"mois"</span><span class="token punctuation">:</span> <span class="token string">"$monthmention"</span><span class="token punctuation">,</span> <span class="token string">"pays"</span><span class="token punctuation">:</span><span class="token string">"$ActionGeo_CountryCode"</span><span class="token punctuation">,</span> <span class="token string">"langue"</span><span class="token punctuation">:</span><span class="token string">"$MentionDocTranslationInfo"</span><span class="token punctuation">,</span> <span class="token string">"actor"</span><span class="token punctuation">:</span><span class="token string">"$Actor1Name"</span><span class="token punctuation">}</span><span class="token punctuation">,</span>
+           <span class="token string">"Nb_Articles_Negatifs"</span><span class="token punctuation">:</span> <span class="token punctuation">{</span> <span class="token string">"$sum"</span><span class="token punctuation">:</span> <span class="token string">"$lessThan0"</span> <span class="token punctuation">}</span><span class="token punctuation">,</span>
+           <span class="token string">"Nb_Articles_Positifs"</span><span class="token punctuation">:</span> <span class="token punctuation">{</span> <span class="token string">"$sum"</span><span class="token punctuation">:</span> <span class="token string">"$moreThan0"</span> <span class="token punctuation">}</span>
+       <span class="token punctuation">}</span>
+   <span class="token punctuation">}</span>
+<span class="token punctuation">]</span><span class="token punctuation">)</span>
 
-</code></pre><pre class="code-block language-python"><code class=" language-python">pprint.pprint(list(agg))
-</code></pre><pre class="code-block language-python"><code class=" language-python">req3 = list(agg)
-</code></pre><pre class="code-block language-python"><code class=" language-python">df_3 = pd.Da
+</code></pre><pre class="code-block language-python"><code class=" language-python">pprint<span class="token punctuation">.</span>pprint<span class="token punctuation">(</span><span class="token builtin">list</span><span class="token punctuation">(</span>agg<span class="token punctuation">)</span><span class="token punctuation">)</span>
+</code></pre><pre class="code-block language-python"><code class=" language-python">req3 <span class="token operator">=</span> <span class="token builtin">list</span><span class="token punctuation">(</span>agg<span class="token punctuation">)</span>
+</code></pre><pre class="code-block language-python"><code class=" language-python">df_3 <span class="token operator">=</span> pd<span class="token punctuation">.</span>Da
 </code></pre><p>{‘_id’: {‘mois’: 1, ‘pays’: ‘GM’, ‘langue’: ‘ara’, ‘actor’: ‘IRANIAN’},<br>
 ‘Nb_Articles_Negatifs’: 0,<br>
 ‘Nb_Articles_Positifs’: 3}</p>
 <h4 id="request-4" tabindex="-1">Request 4 <a class="direct-link" href="#request-4" aria-hidden="true"></a></h4>
 <pre class="code-block language-python"><code class=" language-python">
-agg = db.mentions_events.aggregate([
- { &quot;$limit&quot;: 10000},
- { &quot;$group&quot;: {
-     &quot;_id&quot;:   { &quot;GLOBALEVENTID&quot;: &quot;$GLOBALEVENTID&quot;, &quot;Actor1Name&quot;: &quot;$Actor1Name&quot; },
-     &quot;avgGoldstein&quot;: { &quot;$avg&quot;: &quot;$GoldsteinScale&quot; } }  },
- { &quot;$group&quot;: {
-     &quot;_id&quot;: { &quot;Actor1Name&quot;: &quot;$_id.Actor1Name&quot; },
-     &quot;totalGoldstein&quot;: { &quot;$sum&quot;: &quot;$avgGoldstein&quot;} }  },
-{&quot;$sort&quot;:{&quot;totalGoldstein&quot;:1}}
-])
+agg <span class="token operator">=</span> db<span class="token punctuation">.</span>mentions_events<span class="token punctuation">.</span>aggregate<span class="token punctuation">(</span><span class="token punctuation">[</span>
+ <span class="token punctuation">{</span> <span class="token string">"$limit"</span><span class="token punctuation">:</span> <span class="token number">10000</span><span class="token punctuation">}</span><span class="token punctuation">,</span>
+ <span class="token punctuation">{</span> <span class="token string">"$group"</span><span class="token punctuation">:</span> <span class="token punctuation">{</span>
+     <span class="token string">"_id"</span><span class="token punctuation">:</span>   <span class="token punctuation">{</span> <span class="token string">"GLOBALEVENTID"</span><span class="token punctuation">:</span> <span class="token string">"$GLOBALEVENTID"</span><span class="token punctuation">,</span> <span class="token string">"Actor1Name"</span><span class="token punctuation">:</span> <span class="token string">"$Actor1Name"</span> <span class="token punctuation">}</span><span class="token punctuation">,</span>
+     <span class="token string">"avgGoldstein"</span><span class="token punctuation">:</span> <span class="token punctuation">{</span> <span class="token string">"$avg"</span><span class="token punctuation">:</span> <span class="token string">"$GoldsteinScale"</span> <span class="token punctuation">}</span> <span class="token punctuation">}</span>  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+ <span class="token punctuation">{</span> <span class="token string">"$group"</span><span class="token punctuation">:</span> <span class="token punctuation">{</span>
+     <span class="token string">"_id"</span><span class="token punctuation">:</span> <span class="token punctuation">{</span> <span class="token string">"Actor1Name"</span><span class="token punctuation">:</span> <span class="token string">"$_id.Actor1Name"</span> <span class="token punctuation">}</span><span class="token punctuation">,</span>
+     <span class="token string">"totalGoldstein"</span><span class="token punctuation">:</span> <span class="token punctuation">{</span> <span class="token string">"$sum"</span><span class="token punctuation">:</span> <span class="token string">"$avgGoldstein"</span><span class="token punctuation">}</span> <span class="token punctuation">}</span>  <span class="token punctuation">}</span><span class="token punctuation">,</span>
+<span class="token punctuation">{</span><span class="token string">"$sort"</span><span class="token punctuation">:</span><span class="token punctuation">{</span><span class="token string">"totalGoldstein"</span><span class="token punctuation">:</span><span class="token number">1</span><span class="token punctuation">}</span><span class="token punctuation">}</span>
+<span class="token punctuation">]</span><span class="token punctuation">)</span>
 
-</code></pre><pre class="code-block language-python"><code class=" language-python">pprint.pprint(list(agg))
+</code></pre><pre class="code-block language-python"><code class=" language-python">pprint<span class="token punctuation">.</span>pprint<span class="token punctuation">(</span><span class="token builtin">list</span><span class="token punctuation">(</span>agg<span class="token punctuation">)</span><span class="token punctuation">)</span>
 </code></pre>
         </div>
 

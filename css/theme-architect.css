@@ -993,3 +993,55 @@ h3, .h3, h4, .h4 { letter-spacing: -0.004em; }
 /* align the sidebar with the content start on article and profile pages */
 .row:has(.article-header) > [class*="col-lg-4"] > .sidebar { padding-top: 80px; }
 .row:has(> [class*="col-"] > .card) > [class*="col-"] > .sidebar { margin-top: 64px; }
+
+
+/* =========================================================================
+   Covers and code
+   ========================================================================= */
+
+/* ---------- Illustrated covers (img/covers/*.svg) ---------- */
+.post-card .post-card-media.is-cover { border-color: transparent !important; background: var(--ink); }
+.post-card .post-card-media.is-cover img { padding: 0; object-fit: cover; background: var(--ink); }
+.post-card--featured .post-card-media.is-cover { border-bottom: 0 !important; }
+.post-card--featured .post-card-media.is-cover img { aspect-ratio: 16 / 9; padding: 0; }
+.post-preview-small .post-preview-image.is-cover { border-color: transparent; background: var(--ink); }
+.post-preview-small .post-preview-image.is-cover img { object-fit: cover; border-radius: 0 !important; }
+
+.article-image.is-cover img {
+  aspect-ratio: 16 / 9;
+  max-height: none;
+  object-fit: cover;
+  border: 0;
+  background: var(--ink);
+}
+
+/* ---------- Syntax highlighting, in the site palette ---------- */
+.article-content pre .token.comment,
+.article-content pre .token.prolog,
+.article-content pre .token.doctype,
+.article-content pre .token.cdata { color: #7483a6; font-style: italic; }
+.article-content pre .token.punctuation,
+.article-content pre .token.operator { color: #9aa6c4; background: none; }
+.article-content pre .token.keyword,
+.article-content pre .token.atrule,
+.article-content pre .token.important { color: var(--copper-light); font-weight: 500; }
+.article-content pre .token.string,
+.article-content pre .token.char,
+.article-content pre .token.attr-value,
+.article-content pre .token.regex,
+.article-content pre .token.triple-quoted-string { color: #a9d6c5; }
+.article-content pre .token.number,
+.article-content pre .token.boolean,
+.article-content pre .token.constant { color: #f2cfa6; }
+.article-content pre .token.function,
+.article-content pre .token.class-name { color: #ffffff; }
+.article-content pre .token.builtin,
+.article-content pre .token.property,
+.article-content pre .token.attr-name,
+.article-content pre .token.tag,
+.article-content pre .token.selector,
+.article-content pre .token.variable,
+.article-content pre .token.decorator { color: #b9c6ea; }
+.article-content pre .token { text-shadow: none; }
+.article-content pre { tab-size: 4; }
+.post-card .post-card-media img { display: block; width: 100%; height: auto; }

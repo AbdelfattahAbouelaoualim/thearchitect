@@ -9,7 +9,7 @@
       
       The Architect</title>
     <meta
-    name="description" content="A complete post."> <!-- CSS -->
+    name="description" content="How to bring the results of Cypher queries into Python and analyse them with networkx, for example to compute centrality measures."> <!-- CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,7 +28,7 @@
     <link rel="alternate" type="application/atom+xml" href="/feed.xml" title="The Architect">
     <meta property="og:site_name" content="The Architect">
     <meta property="og:title" content="How to transfer a Neo4j graph to a Python graph">
-    <meta property="og:description" content="A complete post.">
+    <meta property="og:description" content="How to bring the results of Cypher queries into Python and analyse them with networkx, for example to compute centrality measures.">
     <meta property="og:url" content="https://www.thearchitect.page/_posts/2021-04-25-NP/">
     <meta property="og:type" content="article">
     <meta property="og:image" content="https://www.thearchitect.page/img/ntop.png">
@@ -98,8 +98,8 @@
         </header>
 
         
-        <div class="article-image mb-4">
-          <img src="/img/ntop.png" alt="How to transfer a Neo4j graph to a Python graph" class="img-fluid w-100">
+        <div class="article-image mb-4 is-cover">
+          <img src="/img/covers/graph-db-to-python.svg" alt="" class="img-fluid w-100">
         </div>
         
 
@@ -107,64 +107,64 @@
           <p>Neo4j contains libraries such as GDS and APOC which allow the use of already existing advanced methods and algorithms. But if that’s not enough, in this jupyter notebook, I want to show that we can get the results of Cypher queries on a Python environment and using specialized graph libraries such as networkx we can use advanced algorithms, make measurements and machine learning over graphs.</p>
 <pre class="code-block language-python"><code class=" language-python">! pip install neo4j
 </code></pre><pre class="code-block language-python"><code class=" language-python">! pip install py2neo
-</code></pre><pre class="code-block language-python"><code class=" language-python">from neo4j import GraphDatabase
-</code></pre><pre class="code-block language-python"><code class=" language-python">uri = &quot;neo4j://localhost:7687&quot;
-</code></pre><pre class="code-block language-python"><code class=" language-python">connect = GraphDatabase.driver(uri, auth=(&quot;neo4j&quot;, &quot;************&quot;))
-</code></pre><pre class="code-block language-python"><code class=" language-python">session = connect.session()
-</code></pre><pre class="code-block language-python"><code class=" language-python">query = &quot;match (n)-[p]-&gt;(m), (m)-[r]-&gt;(j) return *&quot;
-</code></pre><pre class="code-block language-python"><code class=" language-python">results = session.run(query)
-</code></pre><pre class="code-block language-python"><code class=" language-python">import networkx as nx
-</code></pre><pre class="code-block language-python"><code class=" language-python">G = nx.Graph()
+</code></pre><pre class="code-block language-python"><code class=" language-python"><span class="token keyword">from</span> neo4j <span class="token keyword">import</span> GraphDatabase
+</code></pre><pre class="code-block language-python"><code class=" language-python">uri <span class="token operator">=</span> <span class="token string">"neo4j://localhost:7687"</span>
+</code></pre><pre class="code-block language-python"><code class=" language-python">connect <span class="token operator">=</span> GraphDatabase<span class="token punctuation">.</span>driver<span class="token punctuation">(</span>uri<span class="token punctuation">,</span> auth<span class="token operator">=</span><span class="token punctuation">(</span><span class="token string">"neo4j"</span><span class="token punctuation">,</span> <span class="token string">"************"</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+</code></pre><pre class="code-block language-python"><code class=" language-python">session <span class="token operator">=</span> connect<span class="token punctuation">.</span>session<span class="token punctuation">(</span><span class="token punctuation">)</span>
+</code></pre><pre class="code-block language-python"><code class=" language-python">query <span class="token operator">=</span> <span class="token string">"match (n)-[p]->(m), (m)-[r]->(j) return *"</span>
+</code></pre><pre class="code-block language-python"><code class=" language-python">results <span class="token operator">=</span> session<span class="token punctuation">.</span>run<span class="token punctuation">(</span>query<span class="token punctuation">)</span>
+</code></pre><pre class="code-block language-python"><code class=" language-python"><span class="token keyword">import</span> networkx <span class="token keyword">as</span> nx
+</code></pre><pre class="code-block language-python"><code class=" language-python">G <span class="token operator">=</span> nx<span class="token punctuation">.</span>Graph<span class="token punctuation">(</span><span class="token punctuation">)</span>
 
-nodes = list(results.graph()._nodes.values())
-for node in nodes:
-    G.add_node(node.id, labels=node._labels, properties=node._properties)
+nodes <span class="token operator">=</span> <span class="token builtin">list</span><span class="token punctuation">(</span>results<span class="token punctuation">.</span>graph<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">.</span>_nodes<span class="token punctuation">.</span>values<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+<span class="token keyword">for</span> node <span class="token keyword">in</span> nodes<span class="token punctuation">:</span>
+    G<span class="token punctuation">.</span>add_node<span class="token punctuation">(</span>node<span class="token punctuation">.</span><span class="token builtin">id</span><span class="token punctuation">,</span> labels<span class="token operator">=</span>node<span class="token punctuation">.</span>_labels<span class="token punctuation">,</span> properties<span class="token operator">=</span>node<span class="token punctuation">.</span>_properties<span class="token punctuation">)</span>
 
-rels = list(results.graph()._relationships.values())
-for rel in rels:
-    G.add_edge(rel.start_node.id, rel.end_node.id, key=rel.id, type=rel.type, properties=rel._properties)
-</code></pre><pre class="code-block language-python"><code class=" language-python">import matplotlib.pyplot as plt
-%matplotlib inline
-plt.style.use('ggplot')
-</code></pre><pre class="code-block language-python"><code class=" language-python">options = {
-    'node_color': 'blue',
-    'node_size': 800,
-    'width': 5,
+rels <span class="token operator">=</span> <span class="token builtin">list</span><span class="token punctuation">(</span>results<span class="token punctuation">.</span>graph<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">.</span>_relationships<span class="token punctuation">.</span>values<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+<span class="token keyword">for</span> rel <span class="token keyword">in</span> rels<span class="token punctuation">:</span>
+    G<span class="token punctuation">.</span>add_edge<span class="token punctuation">(</span>rel<span class="token punctuation">.</span>start_node<span class="token punctuation">.</span><span class="token builtin">id</span><span class="token punctuation">,</span> rel<span class="token punctuation">.</span>end_node<span class="token punctuation">.</span><span class="token builtin">id</span><span class="token punctuation">,</span> key<span class="token operator">=</span>rel<span class="token punctuation">.</span><span class="token builtin">id</span><span class="token punctuation">,</span> <span class="token builtin">type</span><span class="token operator">=</span>rel<span class="token punctuation">.</span><span class="token builtin">type</span><span class="token punctuation">,</span> properties<span class="token operator">=</span>rel<span class="token punctuation">.</span>_properties<span class="token punctuation">)</span>
+</code></pre><pre class="code-block language-python"><code class=" language-python"><span class="token keyword">import</span> matplotlib<span class="token punctuation">.</span>pyplot <span class="token keyword">as</span> plt
+<span class="token operator">%</span>matplotlib inline
+plt<span class="token punctuation">.</span>style<span class="token punctuation">.</span>use<span class="token punctuation">(</span><span class="token string">'ggplot'</span><span class="token punctuation">)</span>
+</code></pre><pre class="code-block language-python"><code class=" language-python">options <span class="token operator">=</span> <span class="token punctuation">{</span>
+    <span class="token string">'node_color'</span><span class="token punctuation">:</span> <span class="token string">'blue'</span><span class="token punctuation">,</span>
+    <span class="token string">'node_size'</span><span class="token punctuation">:</span> <span class="token number">800</span><span class="token punctuation">,</span>
+    <span class="token string">'width'</span><span class="token punctuation">:</span> <span class="token number">5</span><span class="token punctuation">,</span>
     
-}
-plt.figure(figsize = (100,100))
-nx.draw(G, with_labels = False, **options)
-plt.show()
+<span class="token punctuation">}</span>
+plt<span class="token punctuation">.</span>figure<span class="token punctuation">(</span>figsize <span class="token operator">=</span> <span class="token punctuation">(</span><span class="token number">100</span><span class="token punctuation">,</span><span class="token number">100</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+nx<span class="token punctuation">.</span>draw<span class="token punctuation">(</span>G<span class="token punctuation">,</span> with_labels <span class="token operator">=</span> <span class="token boolean">False</span><span class="token punctuation">,</span> <span class="token operator">**</span>options<span class="token punctuation">)</span>
+plt<span class="token punctuation">.</span>show<span class="token punctuation">(</span><span class="token punctuation">)</span>
 </code></pre><p><img src="/img/Neo4j_to_Python/output_12_1.png" alt="png"></p>
-<pre class="code-block language-python"><code class=" language-python">print(nx.info(G))
+<pre class="code-block language-python"><code class=" language-python"><span class="token keyword">print</span><span class="token punctuation">(</span>nx<span class="token punctuation">.</span>info<span class="token punctuation">(</span>G<span class="token punctuation">)</span><span class="token punctuation">)</span>
 </code></pre><p>Name:<br>
 Type: Graph<br>
 Number of nodes: 1411<br>
 Number of edges: 1679<br>
 Average degree:   2.3799</p>
-<pre class="code-block language-python"><code class=" language-python">degree_freq = nx.degree_histogram(G)
-y = degree_freq
-plt.figure(figsize=(8, 8))
-plt.stem(y)
-plt.ylabel(&quot;Frequence&quot;)
-plt.xlabel(&quot;Degre&quot;)
+<pre class="code-block language-python"><code class=" language-python">degree_freq <span class="token operator">=</span> nx<span class="token punctuation">.</span>degree_histogram<span class="token punctuation">(</span>G<span class="token punctuation">)</span>
+y <span class="token operator">=</span> degree_freq
+plt<span class="token punctuation">.</span>figure<span class="token punctuation">(</span>figsize<span class="token operator">=</span><span class="token punctuation">(</span><span class="token number">8</span><span class="token punctuation">,</span> <span class="token number">8</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+plt<span class="token punctuation">.</span>stem<span class="token punctuation">(</span>y<span class="token punctuation">)</span>
+plt<span class="token punctuation">.</span>ylabel<span class="token punctuation">(</span><span class="token string">"Frequence"</span><span class="token punctuation">)</span>
+plt<span class="token punctuation">.</span>xlabel<span class="token punctuation">(</span><span class="token string">"Degre"</span><span class="token punctuation">)</span>
 </code></pre><p><img src="/img/Neo4j_to_Python/output_14_2.png" alt="png"></p>
-<pre class="code-block language-python"><code class=" language-python">plt.figure(figsize=(8, 8))
-plt.loglog(y, 'b-')
-plt.ylabel(&quot;log-Frequence&quot;)
-plt.xlabel(&quot;log-Degre&quot;)
+<pre class="code-block language-python"><code class=" language-python">plt<span class="token punctuation">.</span>figure<span class="token punctuation">(</span>figsize<span class="token operator">=</span><span class="token punctuation">(</span><span class="token number">8</span><span class="token punctuation">,</span> <span class="token number">8</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+plt<span class="token punctuation">.</span>loglog<span class="token punctuation">(</span>y<span class="token punctuation">,</span> <span class="token string">'b-'</span><span class="token punctuation">)</span>
+plt<span class="token punctuation">.</span>ylabel<span class="token punctuation">(</span><span class="token string">"log-Frequence"</span><span class="token punctuation">)</span>
+plt<span class="token punctuation">.</span>xlabel<span class="token punctuation">(</span><span class="token string">"log-Degre"</span><span class="token punctuation">)</span>
 </code></pre><p><img src="/img/Neo4j_to_Python/output_15_1.png" alt="png"></p>
-<pre class="code-block language-python"><code class=" language-python">degrees = sorted(G.degree, key=lambda x: x[1], reverse=True)
-print(f'Maximum degree: {degrees[0][1]}')
-print(f'Minimum degree: {degrees[-1][1]}')
+<pre class="code-block language-python"><code class=" language-python">degrees <span class="token operator">=</span> <span class="token builtin">sorted</span><span class="token punctuation">(</span>G<span class="token punctuation">.</span>degree<span class="token punctuation">,</span> key<span class="token operator">=</span><span class="token keyword">lambda</span> x<span class="token punctuation">:</span> x<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">,</span> reverse<span class="token operator">=</span><span class="token boolean">True</span><span class="token punctuation">)</span>
+<span class="token keyword">print</span><span class="token punctuation">(</span><span class="token string-interpolation"><span class="token string">f'Maximum degree: </span><span class="token interpolation"><span class="token punctuation">{</span>degrees<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">}</span></span><span class="token string">'</span></span><span class="token punctuation">)</span>
+<span class="token keyword">print</span><span class="token punctuation">(</span><span class="token string-interpolation"><span class="token string">f'Minimum degree: </span><span class="token interpolation"><span class="token punctuation">{</span>degrees<span class="token punctuation">[</span><span class="token operator">-</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">}</span></span><span class="token string">'</span></span><span class="token punctuation">)</span>
 </code></pre><p>Maximum degree: 97<br>
 Minimum degree: 1</p>
-<pre class="code-block language-python"><code class=" language-python">def get_second_elem(iterable):
-    return iterable[1]
-</code></pre><pre class="code-block language-python"><code class=" language-python">all_deg = sorted(nx.degree_centrality(G).items(),key=get_second_elem, reverse=True)
-print(&quot;The 10 nodes with the greatest degree_centrality:&quot;)
-for node in all_deg[0:10]:
-    print(node)
+<pre class="code-block language-python"><code class=" language-python"><span class="token keyword">def</span> <span class="token function">get_second_elem</span><span class="token punctuation">(</span>iterable<span class="token punctuation">)</span><span class="token punctuation">:</span>
+    <span class="token keyword">return</span> iterable<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span>
+</code></pre><pre class="code-block language-python"><code class=" language-python">all_deg <span class="token operator">=</span> <span class="token builtin">sorted</span><span class="token punctuation">(</span>nx<span class="token punctuation">.</span>degree_centrality<span class="token punctuation">(</span>G<span class="token punctuation">)</span><span class="token punctuation">.</span>items<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>key<span class="token operator">=</span>get_second_elem<span class="token punctuation">,</span> reverse<span class="token operator">=</span><span class="token boolean">True</span><span class="token punctuation">)</span>
+<span class="token keyword">print</span><span class="token punctuation">(</span><span class="token string">"The 10 nodes with the greatest degree_centrality:"</span><span class="token punctuation">)</span>
+<span class="token keyword">for</span> node <span class="token keyword">in</span> all_deg<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">:</span><span class="token number">10</span><span class="token punctuation">]</span><span class="token punctuation">:</span>
+    <span class="token keyword">print</span><span class="token punctuation">(</span>node<span class="token punctuation">)</span>
 </code></pre><p>The 10 nodes with the greatest degree_centrality:<br>
 (4180, 0.06879432624113475)<br>
 (4197, 0.0673758865248227)<br>
@@ -176,17 +176,17 @@ for node in all_deg[0:10]:
 (4198, 0.02340425531914894)<br>
 (4140, 0.02269503546099291)<br>
 (4199, 0.02269503546099291)</p>
-<pre class="code-block language-python"><code class=" language-python">for d in all_deg:
-    found_first_author_max_degree = False
-    for node in nodes:
-        if (node._labels == {'author'}) and (node._id == d[0]):
-            print(f&quot;The author {node._id} has the max degree centrality {d[1]}&quot;)
-            print(&quot;His name: &quot;,node._properties['name'])
-            print(&quot;His topic: &quot;,node._properties['topic'])
-            found_first_author_max_degree = True
-            break
-    if found_first_author_max_degree:
-        break
+<pre class="code-block language-python"><code class=" language-python"><span class="token keyword">for</span> d <span class="token keyword">in</span> all_deg<span class="token punctuation">:</span>
+    found_first_author_max_degree <span class="token operator">=</span> <span class="token boolean">False</span>
+    <span class="token keyword">for</span> node <span class="token keyword">in</span> nodes<span class="token punctuation">:</span>
+        <span class="token keyword">if</span> <span class="token punctuation">(</span>node<span class="token punctuation">.</span>_labels <span class="token operator">==</span> <span class="token punctuation">{</span><span class="token string">'author'</span><span class="token punctuation">}</span><span class="token punctuation">)</span> <span class="token keyword">and</span> <span class="token punctuation">(</span>node<span class="token punctuation">.</span>_id <span class="token operator">==</span> d<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">:</span>
+            <span class="token keyword">print</span><span class="token punctuation">(</span><span class="token string-interpolation"><span class="token string">f"The author </span><span class="token interpolation"><span class="token punctuation">{</span>node<span class="token punctuation">.</span>_id<span class="token punctuation">}</span></span><span class="token string"> has the max degree centrality </span><span class="token interpolation"><span class="token punctuation">{</span>d<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">}</span></span><span class="token string">"</span></span><span class="token punctuation">)</span>
+            <span class="token keyword">print</span><span class="token punctuation">(</span><span class="token string">"His name: "</span><span class="token punctuation">,</span>node<span class="token punctuation">.</span>_properties<span class="token punctuation">[</span><span class="token string">'name'</span><span class="token punctuation">]</span><span class="token punctuation">)</span>
+            <span class="token keyword">print</span><span class="token punctuation">(</span><span class="token string">"His topic: "</span><span class="token punctuation">,</span>node<span class="token punctuation">.</span>_properties<span class="token punctuation">[</span><span class="token string">'topic'</span><span class="token punctuation">]</span><span class="token punctuation">)</span>
+            found_first_author_max_degree <span class="token operator">=</span> <span class="token boolean">True</span>
+            <span class="token keyword">break</span>
+    <span class="token keyword">if</span> found_first_author_max_degree<span class="token punctuation">:</span>
+        <span class="token keyword">break</span>
     
 </code></pre><p>The author 4001 has the max degree centrality 0.005673758865248227<br>
 His name:   Attwood, Kristopher M<br>

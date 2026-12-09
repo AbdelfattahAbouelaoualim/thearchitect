@@ -98,8 +98,8 @@
         </header>
 
         
-        <div class="article-image mb-4">
-          <img src="/img/linux.webp" alt="Performance Tuning in Linux for Data Engineers" class="img-fluid w-100">
+        <div class="article-image mb-4 is-cover">
+          <img src="/img/covers/linux.svg" alt="" class="img-fluid w-100">
         </div>
         
 
@@ -107,27 +107,27 @@
           <h3 id="memory-management" tabindex="-1">Memory Management <a class="direct-link" href="#memory-management" aria-hidden="true"></a></h3>
 <h4 id="monitoring-memory-usage" tabindex="-1">Monitoring Memory Usage <a class="direct-link" href="#monitoring-memory-usage" aria-hidden="true"></a></h4>
 <p>Understanding the memory usage is paramount for performance tuning. The free and vmstat commands are instrumental in this regard.</p>
-<pre class="code-block language-bash"><code class=" language-bash">$ free -m
-$ vmstat -s
+<pre class="code-block language-bash"><code class=" language-bash">$ <span class="token function">free</span> <span class="token parameter variable">-m</span>
+$ <span class="token function">vmstat</span> <span class="token parameter variable">-s</span>
 </code></pre><h4 id="adjusting-swappiness" tabindex="-1">Adjusting Swappiness <a class="direct-link" href="#adjusting-swappiness" aria-hidden="true"></a></h4>
 <p>Swappiness is a property that affects how often your system swaps data out of RAM to the swap space. Lowering the swappiness value can potentially improve system performance.</p>
-<pre class="code-block language-bash"><code class=" language-bash">$ sysctl vm.swappiness=10
+<pre class="code-block language-bash"><code class=" language-bash">$ <span class="token function">sysctl</span> <span class="token assign-left variable">vm.swappiness</span><span class="token operator">=</span><span class="token number">10</span>
 </code></pre><h3 id="file-system-optimization" tabindex="-1">File System Optimization <a class="direct-link" href="#file-system-optimization" aria-hidden="true"></a></h3>
 <h4 id="choosing-the-right-file-system" tabindex="-1">Choosing the Right File System <a class="direct-link" href="#choosing-the-right-file-system" aria-hidden="true"></a></h4>
 <p>File systems like ext4 and XFS are known for their robustness and performance. ext4 often strikes a good balance between performance and features.</p>
 <h3 id="mount-options" tabindex="-1">Mount Options <a class="direct-link" href="#mount-options" aria-hidden="true"></a></h3>
 <p>Utilizing mount options like noatime and nodiratime can reduce filesystem overhead.</p>
-<pre class="code-block language-bash"><code class=" language-bash">$ mount -o remount,noatime,nodiratime /dev/sda1 /
+<pre class="code-block language-bash"><code class=" language-bash">$ <span class="token function">mount</span> <span class="token parameter variable">-o</span> remount,noatime,nodiratime /dev/sda1 /
 </code></pre><h3 id="network-optimization" tabindex="-1">Network Optimization <a class="direct-link" href="#network-optimization" aria-hidden="true"></a></h3>
 <h4 id="kernel-parameter-tuning" tabindex="-1">Kernel Parameter Tuning <a class="direct-link" href="#kernel-parameter-tuning" aria-hidden="true"></a></h4>
 <p>Adjusting kernel parameters such as net.core.rmem_max and net.core.wmem_max can enhance network performance.</p>
-<pre class="code-block language-bash"><code class=" language-bash">$ sysctl -w net.core.rmem_max=16777216
-$ sysctl -w net.core.wmem_max=16777216
+<pre class="code-block language-bash"><code class=" language-bash">$ <span class="token function">sysctl</span> <span class="token parameter variable">-w</span> <span class="token assign-left variable">net.core.rmem_max</span><span class="token operator">=</span><span class="token number">16777216</span>
+$ <span class="token function">sysctl</span> <span class="token parameter variable">-w</span> <span class="token assign-left variable">net.core.wmem_max</span><span class="token operator">=</span><span class="token number">16777216</span>
 </code></pre><h3 id="monitoring-and-profiling" tabindex="-1">Monitoring and Profiling <a class="direct-link" href="#monitoring-and-profiling" aria-hidden="true"></a></h3>
 <h4 id="tools-for-the-job" tabindex="-1">Tools for the Job <a class="direct-link" href="#tools-for-the-job" aria-hidden="true"></a></h4>
 <p>dstat and htop are powerful tools for monitoring and profiling system resources.</p>
-<pre class="code-block language-bash"><code class=" language-bash">$ dstat -cdngy
-$ htop
+<pre class="code-block language-bash"><code class=" language-bash">$ dstat <span class="token parameter variable">-cdngy</span>
+$ <span class="token function">htop</span>
 </code></pre><h3 id="conclusion" tabindex="-1">Conclusion <a class="direct-link" href="#conclusion" aria-hidden="true"></a></h3>
 <p>Performance tuning in Linux is a vast yet crucial domain, especially for data engineers looking to get the most out of their systems. The techniques discussed above are just the tip of the iceberg but can significantly enhance system efficiency when applied judiciously.</p>
 

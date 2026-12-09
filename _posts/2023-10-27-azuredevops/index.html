@@ -98,8 +98,8 @@
         </header>
 
         
-        <div class="article-image mb-4">
-          <img src="/img/azuredevops.png" alt="Navigating Continuous Data Pipelines: An Extensive Look into CI/CD with Azure DevOps, dbt, Airflow, GCS, and BigQuery" class="img-fluid w-100">
+        <div class="article-image mb-4 is-cover">
+          <img src="/img/covers/pipeline.svg" alt="" class="img-fluid w-100">
         </div>
         
 
@@ -110,67 +110,67 @@
 <p>Azure DevOps is a comprehensive suite of development tools facilitating CI/CD practices. It provides version control, automated builds, and deployment configurations.</p>
 <h4 id="establishing-a-ci-cd-pipeline" tabindex="-1">Establishing a CI/CD Pipeline <a class="direct-link" href="#establishing-a-ci-cd-pipeline" aria-hidden="true"></a></h4>
 <p>Setting up a CI/CD pipeline begins with defining the workflow in a YAML file. This file outlines the build and deployment process.</p>
-<pre class="code-block language-yaml"><code class=" language-yaml">trigger:
-- main
+<pre class="code-block language-yaml"><code class=" language-yaml"><span class="token key atrule">trigger</span><span class="token punctuation">:</span>
+<span class="token punctuation">-</span> main
 
-pool:
-  vmImage: 'ubuntu-latest'
+<span class="token key atrule">pool</span><span class="token punctuation">:</span>
+  <span class="token key atrule">vmImage</span><span class="token punctuation">:</span> <span class="token string">'ubuntu-latest'</span>
 
-steps:
-- script: echo Building the project...
-  displayName: 'Build step'
+<span class="token key atrule">steps</span><span class="token punctuation">:</span>
+<span class="token punctuation">-</span> <span class="token key atrule">script</span><span class="token punctuation">:</span> echo Building the project<span class="token punctuation">...</span>
+  <span class="token key atrule">displayName</span><span class="token punctuation">:</span> <span class="token string">'Build step'</span>
   
-- task: PublishBuildArtifacts@1
-  inputs:
-    pathtoPublish: '$(Build.ArtifactStagingDirectory)'
-    artifactName: 'my_artifact'
-    publishLocation: 'Container'
+<span class="token punctuation">-</span> <span class="token key atrule">task</span><span class="token punctuation">:</span> PublishBuildArtifacts@1
+  <span class="token key atrule">inputs</span><span class="token punctuation">:</span>
+    <span class="token key atrule">pathtoPublish</span><span class="token punctuation">:</span> <span class="token string">'$(Build.ArtifactStagingDirectory)'</span>
+    <span class="token key atrule">artifactName</span><span class="token punctuation">:</span> <span class="token string">'my_artifact'</span>
+    <span class="token key atrule">publishLocation</span><span class="token punctuation">:</span> <span class="token string">'Container'</span>
 </code></pre><p>In this YAML file, we define a simple pipeline triggered on changes to the main branch, utilizing an Ubuntu VM, and comprising two steps: a build step and a publish artifacts step.</p>
 <h3 id="dbt-data-build-tool-for-transformations" tabindex="-1">dbt: Data Build Tool for Transformations <a class="direct-link" href="#dbt-data-build-tool-for-transformations" aria-hidden="true"></a></h3>
 <p>dbt is instrumental for defining, documenting, and executing data transformations in BigQuery.</p>
 <h4 id="crafting-a-dbt-model" tabindex="-1">Crafting a dbt Model <a class="direct-link" href="#crafting-a-dbt-model" aria-hidden="true"></a></h4>
-<pre class="code-block language-yaml"><code class=" language-yaml">models:
-  my_project:
-    example:
-      materialized: table
-      post-hook:
-        - &quot;GRANT SELECT ON  TO GROUP analytics&quot;
+<pre class="code-block language-yaml"><code class=" language-yaml"><span class="token key atrule">models</span><span class="token punctuation">:</span>
+  <span class="token key atrule">my_project</span><span class="token punctuation">:</span>
+    <span class="token key atrule">example</span><span class="token punctuation">:</span>
+      <span class="token key atrule">materialized</span><span class="token punctuation">:</span> table
+      <span class="token key atrule">post-hook</span><span class="token punctuation">:</span>
+        <span class="token punctuation">-</span> <span class="token string">"GRANT SELECT ON  TO GROUP analytics"</span>
 </code></pre><p>Here, we define a dbt model to materialize a table and set permissions using a post-hook.</p>
 <h3 id="cloud-composer-and-airflow-orchestrating-data-workflows" tabindex="-1">Cloud Composer and Airflow: Orchestrating Data Workflows <a class="direct-link" href="#cloud-composer-and-airflow-orchestrating-data-workflows" aria-hidden="true"></a></h3>
 <p>Cloud Composer, leveraging Apache Airflow, orchestrates complex data workflows, scheduling, monitoring, and managing workflows in a cloud environment.</p>
 <h4 id="sculpting-an-airflow-dag" tabindex="-1">Sculpting an Airflow DAG <a class="direct-link" href="#sculpting-an-airflow-dag" aria-hidden="true"></a></h4>
-<pre class="code-block language-python"><code class=" language-python">from airflow import DAG
-from airflow.operators.dummy_operator import DummyOperator
-from datetime import datetime
+<pre class="code-block language-python"><code class=" language-python"><span class="token keyword">from</span> airflow <span class="token keyword">import</span> DAG
+<span class="token keyword">from</span> airflow<span class="token punctuation">.</span>operators<span class="token punctuation">.</span>dummy_operator <span class="token keyword">import</span> DummyOperator
+<span class="token keyword">from</span> datetime <span class="token keyword">import</span> datetime
 
-default_args = {
-    'owner': 'airflow',
-    'depends_on_past': False,
-    'start_date': datetime(2022, 1, 1),
-}
+default_args <span class="token operator">=</span> <span class="token punctuation">{</span>
+    <span class="token string">'owner'</span><span class="token punctuation">:</span> <span class="token string">'airflow'</span><span class="token punctuation">,</span>
+    <span class="token string">'depends_on_past'</span><span class="token punctuation">:</span> <span class="token boolean">False</span><span class="token punctuation">,</span>
+    <span class="token string">'start_date'</span><span class="token punctuation">:</span> datetime<span class="token punctuation">(</span><span class="token number">2022</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">,</span> <span class="token number">1</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+<span class="token punctuation">}</span>
 
-dag = DAG(
-    'example_dag',
-    default_args=default_args,
-    description='An example DAG',
-    schedule_interval='@daily',
-)
+dag <span class="token operator">=</span> DAG<span class="token punctuation">(</span>
+    <span class="token string">'example_dag'</span><span class="token punctuation">,</span>
+    default_args<span class="token operator">=</span>default_args<span class="token punctuation">,</span>
+    description<span class="token operator">=</span><span class="token string">'An example DAG'</span><span class="token punctuation">,</span>
+    schedule_interval<span class="token operator">=</span><span class="token string">'@daily'</span><span class="token punctuation">,</span>
+<span class="token punctuation">)</span>
 
-start = DummyOperator(
-    task_id='start',
-    dag=dag,
-)
+start <span class="token operator">=</span> DummyOperator<span class="token punctuation">(</span>
+    task_id<span class="token operator">=</span><span class="token string">'start'</span><span class="token punctuation">,</span>
+    dag<span class="token operator">=</span>dag<span class="token punctuation">,</span>
+<span class="token punctuation">)</span>
 </code></pre><p>Here, an example Airflow Directed Acyclic Graph (DAG) is created, defining the order of task execution and their dependencies.</p>
 <h3 id="google-cloud-storage-and-bigquery-storing-and-analyzing-data" tabindex="-1">Google Cloud Storage and BigQuery: Storing and Analyzing Data <a class="direct-link" href="#google-cloud-storage-and-bigquery-storing-and-analyzing-data" aria-hidden="true"></a></h3>
 <p>GCS and BigQuery form a potent duo for data storage and analysis.</p>
 <h4 id="uploading-and-querying-data" tabindex="-1">Uploading and Querying Data <a class="direct-link" href="#uploading-and-querying-data" aria-hidden="true"></a></h4>
-<pre class="code-block language-bash"><code class=" language-bash"># Uploading data to GCS
-gsutil cp data.csv gs://my_bucket/data.csv
+<pre class="code-block language-bash"><code class=" language-bash"><span class="token comment"># Uploading data to GCS</span>
+gsutil <span class="token function">cp</span> data.csv gs://my_bucket/data.csv
 
-# Loading data into BigQuery
-bq load --autodetect --source_format=CSV my_dataset.my_table gs://my_bucket/data.csv
-</code></pre><pre class="code-block language-sql"><code class=" language-sql">-- Querying data in BigQuery
-SELECT * FROM `my_project.my_dataset.my_table`
+<span class="token comment"># Loading data into BigQuery</span>
+bq load <span class="token parameter variable">--autodetect</span> <span class="token parameter variable">--source_format</span><span class="token operator">=</span>CSV my_dataset.my_table gs://my_bucket/data.csv
+</code></pre><pre class="code-block language-sql"><code class=" language-sql"><span class="token comment">-- Querying data in BigQuery</span>
+<span class="token keyword">SELECT</span> <span class="token operator">*</span> <span class="token keyword">FROM</span> <span class="token identifier"><span class="token punctuation">`</span>my_project.my_dataset.my_table<span class="token punctuation">`</span></span>
 </code></pre><h3 id="conclusion" tabindex="-1">Conclusion <a class="direct-link" href="#conclusion" aria-hidden="true"></a></h3>
 <p>The amalgamation of Azure DevOps, dbt, Cloud Composer, GCS, and BigQuery under the umbrella of CI/CD fosters a streamlined, reliable, and robust data engineering infrastructure. This detailed walkthrough delineates how these tools can be orchestrated to accelerate the development cycle, fortify data pipelines, and propel organizations towards a data-driven epoch with assurance.</p>
 

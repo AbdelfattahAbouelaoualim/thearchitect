@@ -98,8 +98,8 @@
         </header>
 
         
-        <div class="article-image mb-4">
-          <img src="/img/tf_gcp.png" alt="Harnessing Terraform for GCP: A Data Engineer&#39;s Toolkit" class="img-fluid w-100">
+        <div class="article-image mb-4 is-cover">
+          <img src="/img/covers/infra-as-code.svg" alt="" class="img-fluid w-100">
         </div>
         
 
@@ -111,9 +111,9 @@
 <li>Install Terraform<br>
 Download and install Terraform from the official website.</li>
 </ol>
-<pre class="code-block language-bash"><code class=" language-bash">$ wget https://releases.hashicorp.com/terraform/1.0.0/terraform_1.0.0_linux_amd64.zip
-$ unzip terraform_1.0.0_linux_amd64.zip
-$ sudo mv terraform /usr/local/bin/
+<pre class="code-block language-bash"><code class=" language-bash">$ <span class="token function">wget</span> https://releases.hashicorp.com/terraform/1.0.0/terraform_1.0.0_linux_amd64.zip
+$ <span class="token function">unzip</span> terraform_1.0.0_linux_amd64.zip
+$ <span class="token function">sudo</span> <span class="token function">mv</span> terraform /usr/local/bin/
 </code></pre><ol start="2">
 <li>Authenticate GCP<br>
 Authenticate to GCP using a service account key JSON file.</li>
@@ -124,30 +124,30 @@ Authenticate to GCP using a service account key JSON file.</li>
 <li>Create a Terraform Configuration File<br>
 Create a file named <a href="http://main.tf">main.tf</a> with the following content to provision a GCP compute instance.</li>
 </ol>
-<pre class="code-block language-hcl"><code class=" language-hcl">provider &quot;google&quot; {
-  credentials = file(&quot;path/to/your/service-account-key.json&quot;)
-  project     = &quot;your-gcp-project-id&quot;
-  region      = &quot;us-central1&quot;
-}
+<pre class="code-block language-hcl"><code class=" language-hcl"><span class="token keyword">provider<span class="token type variable"> "google" </span></span><span class="token punctuation">{</span>
+  <span class="token property">credentials</span> <span class="token punctuation">=</span> file(<span class="token string">"path/to/your/service-account-key.json"</span>)
+  <span class="token property">project</span>     <span class="token punctuation">=</span> <span class="token string">"your-gcp-project-id"</span>
+  <span class="token property">region</span>      <span class="token punctuation">=</span> <span class="token string">"us-central1"</span>
+<span class="token punctuation">}</span>
 
-resource &quot;google_compute_instance&quot; &quot;vm_instance&quot; {
-  name         = &quot;terraform-instance&quot;
-  machine_type = &quot;e2-medium&quot;
-  zone         = &quot;us-central1-a&quot;
+<span class="token keyword">resource <span class="token type variable">"google_compute_instance"</span></span> <span class="token string">"vm_instance"</span> <span class="token punctuation">{</span>
+  <span class="token property">name</span>         <span class="token punctuation">=</span> <span class="token string">"terraform-instance"</span>
+  <span class="token property">machine_type</span> <span class="token punctuation">=</span> <span class="token string">"e2-medium"</span>
+  <span class="token property">zone</span>         <span class="token punctuation">=</span> <span class="token string">"us-central1-a"</span>
 
-  boot_disk {
-    initialize_params {
-      image = &quot;debian-cloud/debian-10&quot;
-    }
-  }
+  <span class="token keyword">boot_disk</span> <span class="token punctuation">{</span>
+    <span class="token keyword">initialize_params</span> <span class="token punctuation">{</span>
+      <span class="token property">image</span> <span class="token punctuation">=</span> <span class="token string">"debian-cloud/debian-10"</span>
+    <span class="token punctuation">}</span>
+  <span class="token punctuation">}</span>
 
-  network_interface {
-    network = &quot;default&quot;
-    access_config {
-      // Ephemeral IP
-    }
-  }
-}
+  <span class="token keyword">network_interface</span> <span class="token punctuation">{</span>
+    <span class="token property">network</span> <span class="token punctuation">=</span> <span class="token string">"default"</span>
+    <span class="token keyword">access_config</span> <span class="token punctuation">{</span>
+      <span class="token comment">// Ephemeral IP</span>
+    <span class="token punctuation">}</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
 </code></pre><ol start="2">
 <li>Initialize and Apply Configuration<br>
 Initialize Terraform and apply the configuration to provision the resources.</li>
@@ -157,11 +157,11 @@ $ terraform plan
 $ terraform apply
 </code></pre><h3 id="managing-state" tabindex="-1">Managing State <a class="direct-link" href="#managing-state" aria-hidden="true"></a></h3>
 <p>Terraform state is crucial for managing and understanding the resources under management. Utilize backend configurations to store state in a GCP storage bucket.</p>
-<pre class="code-block language-hcl"><code class=" language-hcl">terraform {
-  backend &quot;gcs&quot; {
-    bucket = &quot;your-gcp-storage-bucket&quot;
-  }
-}
+<pre class="code-block language-hcl"><code class=" language-hcl"><span class="token keyword">terraform</span> <span class="token punctuation">{</span>
+  <span class="token keyword">backend<span class="token type variable"> "gcs" </span></span><span class="token punctuation">{</span>
+    <span class="token property">bucket</span> <span class="token punctuation">=</span> <span class="token string">"your-gcp-storage-bucket"</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
 </code></pre><h3 id="conclusion" tabindex="-1">Conclusion <a class="direct-link" href="#conclusion" aria-hidden="true"></a></h3>
 <p>Terraform presents a robust, declarative, and efficient means to manage infrastructure on GCP. It encapsulates complex API interactions behind simple configurations, making infrastructure management a less daunting task for data engineers. By harnessing Terraform in GCP environments, data engineers can significantly expedite the provisioning and management of resources, ensuring that they can focus more on data engineering tasks at hand.</p>
 

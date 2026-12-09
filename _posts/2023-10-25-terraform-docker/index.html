@@ -98,8 +98,8 @@
         </header>
 
         
-        <div class="article-image mb-4">
-          <img src="/img/terraform_docker.png" alt="Sailing the Clouds: Docker, GKE, and Terraform" class="img-fluid w-100">
+        <div class="article-image mb-4 is-cover">
+          <img src="/img/covers/containers.svg" alt="" class="img-fluid w-100">
         </div>
         
 
@@ -109,8 +109,8 @@
 <h3 id="docker-containerization-at-its-best" tabindex="-1">Docker: Containerization at its Best <a class="direct-link" href="#docker-containerization-at-its-best" aria-hidden="true"></a></h3>
 <p>Docker is a platform that enables developers to create, deploy, and run applications in containers. Containers allow a developer to package up an application with all parts it needs, such as libraries and other dependencies, and ship it all out as one package.</p>
 <h4 id="example-dockerizing-a-simple-application" tabindex="-1">Example: Dockerizing a Simple Application <a class="direct-link" href="#example-dockerizing-a-simple-application" aria-hidden="true"></a></h4>
-<pre class="code-block language-bash"><code class=" language-bash"># Create a Dockerfile
-echo '
+<pre class="code-block language-bash"><code class=" language-bash"><span class="token comment"># Create a Dockerfile</span>
+<span class="token builtin class-name">echo</span> <span class="token string">'
 FROM python:3.8-slim-buster
 
 WORKDIR /app
@@ -120,16 +120,16 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
-CMD [&quot;python&quot;, &quot;app.py&quot;]
-' &gt; Dockerfile
+CMD ["python", "app.py"]
+'</span> <span class="token operator">></span> Dockerfile
 
-# Build the Docker image
-docker build -t my-app .
+<span class="token comment"># Build the Docker image</span>
+<span class="token function">docker</span> build <span class="token parameter variable">-t</span> my-app <span class="token builtin class-name">.</span>
 </code></pre><h3 id="gke-orchestrate-containers-with-kubernetes" tabindex="-1">GKE: Orchestrate Containers with Kubernetes <a class="direct-link" href="#gke-orchestrate-containers-with-kubernetes" aria-hidden="true"></a></h3>
 <p>Google Kubernetes Engine (GKE) provides a managed environment for deploying, managing, and scaling your containerized applications using Google infrastructure. It leverages Kubernetes, the open-source container orchestration system.</p>
 <h4 id="example-deploying-to-gke" tabindex="-1">Example: Deploying to GKE <a class="direct-link" href="#example-deploying-to-gke" aria-hidden="true"></a></h4>
-<pre class="code-block language-bash"><code class=" language-bash"># Create a Kubernetes deployment configuration
-echo '
+<pre class="code-block language-bash"><code class=" language-bash"><span class="token comment"># Create a Kubernetes deployment configuration</span>
+<span class="token builtin class-name">echo</span> <span class="token string">'
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -147,39 +147,39 @@ spec:
       containers:
       - name: my-app
         image: gcr.io/my-project/my-app:latest
-' &gt; deployment.yaml
+'</span> <span class="token operator">></span> deployment.yaml
 
-# Deploy to GKE
-kubectl apply -f deployment.yaml
+<span class="token comment"># Deploy to GKE</span>
+kubectl apply <span class="token parameter variable">-f</span> deployment.yaml
 </code></pre><h3 id="terraform-infrastructure-as-code" tabindex="-1">Terraform: Infrastructure as Code <a class="direct-link" href="#terraform-infrastructure-as-code" aria-hidden="true"></a></h3>
 <p>Terraform is an open-source infrastructure as code software tool that enables users to define and provision a datacenter infrastructure using a high-level configuration language.</p>
 <h4 id="example-provisioning-gke-cluster-using-terraform" tabindex="-1">Example: Provisioning GKE Cluster using Terraform <a class="direct-link" href="#example-provisioning-gke-cluster-using-terraform" aria-hidden="true"></a></h4>
-<pre class="code-block language-hcl"><code class=" language-hcl">provider &quot;google&quot; {
-  credentials = file(&quot;&lt;YOUR-GCP-JSON-KEY&gt;&quot;)
-  project     = &quot;&lt;YOUR-GCP-PROJECT&gt;&quot;
-  region      = &quot;us-central1&quot;
-}
+<pre class="code-block language-hcl"><code class=" language-hcl"><span class="token keyword">provider<span class="token type variable"> "google" </span></span><span class="token punctuation">{</span>
+  <span class="token property">credentials</span> <span class="token punctuation">=</span> file(<span class="token string">"&lt;YOUR-GCP-JSON-KEY>"</span>)
+  <span class="token property">project</span>     <span class="token punctuation">=</span> <span class="token string">"&lt;YOUR-GCP-PROJECT>"</span>
+  <span class="token property">region</span>      <span class="token punctuation">=</span> <span class="token string">"us-central1"</span>
+<span class="token punctuation">}</span>
 
-resource &quot;google_container_cluster&quot; &quot;primary&quot; {
-  name     = &quot;my-gke-cluster&quot;
-  location = &quot;us-central1-a&quot;
+<span class="token keyword">resource <span class="token type variable">"google_container_cluster"</span></span> <span class="token string">"primary"</span> <span class="token punctuation">{</span>
+  <span class="token property">name</span>     <span class="token punctuation">=</span> <span class="token string">"my-gke-cluster"</span>
+  <span class="token property">location</span> <span class="token punctuation">=</span> <span class="token string">"us-central1-a"</span>
 
-  remove_default_node_pool = true
-  initial_node_count       = 1
+  <span class="token property">remove_default_node_pool</span> <span class="token punctuation">=</span> <span class="token boolean">true</span>
+  <span class="token property">initial_node_count</span>       <span class="token punctuation">=</span> <span class="token number">1</span>
 
-  master_auth {
-    username = &quot;&quot;
-    password = &quot;&quot;
+  <span class="token keyword">master_auth</span> <span class="token punctuation">{</span>
+    <span class="token property">username</span> <span class="token punctuation">=</span> <span class="token string">""</span>
+    <span class="token property">password</span> <span class="token punctuation">=</span> <span class="token string">""</span>
 
-    client_certificate_config {
-      issue_client_certificate = false
-    }
-  }
-}
+    <span class="token keyword">client_certificate_config</span> <span class="token punctuation">{</span>
+      <span class="token property">issue_client_certificate</span> <span class="token punctuation">=</span> <span class="token boolean">false</span>
+    <span class="token punctuation">}</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
 
-output &quot;cluster_endpoint&quot; {
-  value = google_container_cluster.primary.endpoint
-}
+<span class="token keyword">output<span class="token type variable"> "cluster_endpoint" </span></span><span class="token punctuation">{</span>
+  <span class="token property">value</span> <span class="token punctuation">=</span> google_container_cluster.primary.endpoint
+<span class="token punctuation">}</span>
 </code></pre><h3 id="conclusion" tabindex="-1">Conclusion <a class="direct-link" href="#conclusion" aria-hidden="true"></a></h3>
 <p>Embracing Docker, GKE, and Terraform can significantly streamline the deployment and management of cloud-native applications. By containerizing applications with Docker, orchestrating them with GKE, and provisioning infrastructure with Terraform, developers and operations teams can ensure consistency, scalability, and reliability across the development lifecycle.</p>
 

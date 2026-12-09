@@ -98,8 +98,8 @@
         </header>
 
         
-        <div class="article-image mb-4">
-          <img src="/img/dbt.png" alt="Empowering Data Workflows with dbt: A SQL Lover&#39;s Delight" class="img-fluid w-100">
+        <div class="article-image mb-4 is-cover">
+          <img src="/img/covers/sql-models.svg" alt="" class="img-fluid w-100">
         </div>
         
 
@@ -109,74 +109,74 @@
 <h3 id="setting-sail-with-dbt" tabindex="-1">Setting Sail with dbt <a class="direct-link" href="#setting-sail-with-dbt" aria-hidden="true"></a></h3>
 <h4 id="1-installation" tabindex="-1">1. Installation <a class="direct-link" href="#1-installation" aria-hidden="true"></a></h4>
 <p>Installing dbt is a straightforward process that can be done through pip:</p>
-<pre class="code-block language-bash"><code class=" language-bash"># Install dbt
-$ pip install dbt
+<pre class="code-block language-bash"><code class=" language-bash"><span class="token comment"># Install dbt</span>
+$ pip <span class="token function">install</span> dbt
 </code></pre><h4 id="2-project-configuration" tabindex="-1">2. Project Configuration <a class="direct-link" href="#2-project-configuration" aria-hidden="true"></a></h4>
 <p>Once installed, you will need to create a dbt project and configure your data warehouse connection:</p>
-<pre class="code-block language-yaml"><code class=" language-yaml"># dbt_project.yml
-name: 'my_dbt_project'
-version: '1.0.0'
-profile: 'default'
-</code></pre><pre class="code-block language-yaml"><code class=" language-yaml"># profiles.yml
-default:
-  outputs:
-    dev:
-      type: 'bigquery'
-      method: 'oauth'
-      project: 'my_project'
-      dataset: 'my_dataset'
-      threads: 1
-      timeout_seconds: 300
+<pre class="code-block language-yaml"><code class=" language-yaml"><span class="token comment"># dbt_project.yml</span>
+<span class="token key atrule">name</span><span class="token punctuation">:</span> <span class="token string">'my_dbt_project'</span>
+<span class="token key atrule">version</span><span class="token punctuation">:</span> <span class="token string">'1.0.0'</span>
+<span class="token key atrule">profile</span><span class="token punctuation">:</span> <span class="token string">'default'</span>
+</code></pre><pre class="code-block language-yaml"><code class=" language-yaml"><span class="token comment"># profiles.yml</span>
+<span class="token key atrule">default</span><span class="token punctuation">:</span>
+  <span class="token key atrule">outputs</span><span class="token punctuation">:</span>
+    <span class="token key atrule">dev</span><span class="token punctuation">:</span>
+      <span class="token key atrule">type</span><span class="token punctuation">:</span> <span class="token string">'bigquery'</span>
+      <span class="token key atrule">method</span><span class="token punctuation">:</span> <span class="token string">'oauth'</span>
+      <span class="token key atrule">project</span><span class="token punctuation">:</span> <span class="token string">'my_project'</span>
+      <span class="token key atrule">dataset</span><span class="token punctuation">:</span> <span class="token string">'my_dataset'</span>
+      <span class="token key atrule">threads</span><span class="token punctuation">:</span> <span class="token number">1</span>
+      <span class="token key atrule">timeout_seconds</span><span class="token punctuation">:</span> <span class="token number">300</span>
 </code></pre><h3 id="building-models" tabindex="-1">Building Models <a class="direct-link" href="#building-models" aria-hidden="true"></a></h3>
 <p>In dbt, data transformation models are built using SQL and are organized in a project directory structure:</p>
-<pre class="code-block language-bash"><code class=" language-bash"># Directory structure
+<pre class="code-block language-bash"><code class=" language-bash"><span class="token comment"># Directory structure</span>
 models/
   my_model.sql
-  ...
-</code></pre><pre class="code-block language-sql"><code class=" language-sql">-- my_model.sql
-SELECT
-  column1,
-  column2,
-  COUNT(*) as count
-FROM
+  <span class="token punctuation">..</span>.
+</code></pre><pre class="code-block language-sql"><code class=" language-sql"><span class="token comment">-- my_model.sql</span>
+<span class="token keyword">SELECT</span>
+  column1<span class="token punctuation">,</span>
+  column2<span class="token punctuation">,</span>
+  <span class="token function">COUNT</span><span class="token punctuation">(</span><span class="token operator">*</span><span class="token punctuation">)</span> <span class="token keyword">as</span> count
+<span class="token keyword">FROM</span>
   
-  {{ ref('source_table') }}
+  {{ ref<span class="token punctuation">(</span><span class="token string">'source_table'</span><span class="token punctuation">)</span> }}
   
-GROUP BY
-  column1,
-  column2;
+<span class="token keyword">GROUP</span> <span class="token keyword">BY</span>
+  column1<span class="token punctuation">,</span>
+  column2<span class="token punctuation">;</span>
 </code></pre><h3 id="running-and-testing-models" tabindex="-1">Running and Testing Models <a class="direct-link" href="#running-and-testing-models" aria-hidden="true"></a></h3>
 <p>dbt provides a variety of commands to run, test, and document your models:</p>
-<pre class="code-block language-bash"><code class=" language-bash"># Run models
+<pre class="code-block language-bash"><code class=" language-bash"><span class="token comment"># Run models</span>
 $ dbt run
 
-# Test models
-$ dbt test
+<span class="token comment"># Test models</span>
+$ dbt <span class="token builtin class-name">test</span>
 </code></pre><h3 id="materializing-models" tabindex="-1">Materializing Models <a class="direct-link" href="#materializing-models" aria-hidden="true"></a></h3>
 <p>dbt supports different materializations (views, tables, incremental models, etc.) to optimize the performance of your analytics workflow:</p>
-<pre class="code-block language-sql"><code class=" language-sql">-- config block
+<pre class="code-block language-sql"><code class=" language-sql"><span class="token comment">-- config block</span>
 
-{{ config(materialized='incremental') }}
+{{ config<span class="token punctuation">(</span>materialized<span class="token operator">=</span><span class="token string">'incremental'</span><span class="token punctuation">)</span> }}
 
 
--- model SQL
-SELECT
-  column1,
-  column2,
-  COUNT(*) as count
-FROM
+<span class="token comment">-- model SQL</span>
+<span class="token keyword">SELECT</span>
+  column1<span class="token punctuation">,</span>
+  column2<span class="token punctuation">,</span>
+  <span class="token function">COUNT</span><span class="token punctuation">(</span><span class="token operator">*</span><span class="token punctuation">)</span> <span class="token keyword">as</span> count
+<span class="token keyword">FROM</span>
   
-  {{ ref('source_table') }}
+  {{ ref<span class="token punctuation">(</span><span class="token string">'source_table'</span><span class="token punctuation">)</span> }}
   
-GROUP BY
-  column1,
-  column2;
+<span class="token keyword">GROUP</span> <span class="token keyword">BY</span>
+  column1<span class="token punctuation">,</span>
+  column2<span class="token punctuation">;</span>
 </code></pre><h3 id="version-control-and-documentation" tabindex="-1">Version Control and Documentation <a class="direct-link" href="#version-control-and-documentation" aria-hidden="true"></a></h3>
 <p>With dbt, all your data models are version controlled and can be thoroughly documented, fostering a well-organized and reliable data architecture:</p>
-<pre class="code-block language-bash"><code class=" language-bash"># Generate documentation
+<pre class="code-block language-bash"><code class=" language-bash"><span class="token comment"># Generate documentation</span>
 $ dbt docs generate
 
-# Serve documentation
+<span class="token comment"># Serve documentation</span>
 $ dbt docs serve
 </code></pre><h3 id="conclusion" tabindex="-1">Conclusion <a class="direct-link" href="#conclusion" aria-hidden="true"></a></h3>
 <p>dbt is a pivotal tool for modern analytics engineering, allowing for streamlined, version-controlled, and well-documented data transformation workflows entirely in SQL. By harnessing the power of dbt, data teams can build a robust analytics foundation, enabling insightful data-driven decisions across the organization. The ease of use, combined with powerful features like materializations and testing, make dbt an invaluable asset in any data engineer’s toolkit.</p>

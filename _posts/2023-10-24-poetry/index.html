@@ -98,8 +98,8 @@
         </header>
 
         
-        <div class="article-image mb-4">
-          <img src="/img/poetry.png" alt="Mastering Dependencies with Poetry: An Expert&#39;s Guide" class="img-fluid w-100">
+        <div class="article-image mb-4 is-cover">
+          <img src="/img/covers/dependencies.svg" alt="" class="img-fluid w-100">
         </div>
         
 
@@ -109,20 +109,20 @@
 <h3 id="getting-started" tabindex="-1">Getting Started <a class="direct-link" href="#getting-started" aria-hidden="true"></a></h3>
 <h4 id="installation" tabindex="-1">Installation <a class="direct-link" href="#installation" aria-hidden="true"></a></h4>
 <p>Poetry can be easily installed using pip:</p>
-<pre class="code-block language-bash"><code class=" language-bash">pip install --user poetry
+<pre class="code-block language-bash"><code class=" language-bash">pip <span class="token function">install</span> <span class="token parameter variable">--user</span> poetry
 </code></pre><h3 id="initializing-a-project" tabindex="-1">Initializing a Project <a class="direct-link" href="#initializing-a-project" aria-hidden="true"></a></h3>
 <p>Initialize a new project with Poetry:</p>
 <pre class="code-block language-bash"><code class=" language-bash">poetry new my_project
-cd my_project
+<span class="token builtin class-name">cd</span> my_project
 </code></pre><h3 id="dependency-management" tabindex="-1">Dependency Management <a class="direct-link" href="#dependency-management" aria-hidden="true"></a></h3>
 <p>####Adding Dependencies<br>
 Add a new dependency to your project:</p>
-<pre class="code-block language-bash"><code class=" language-bash">poetry add numpy
+<pre class="code-block language-bash"><code class=" language-bash">poetry <span class="token function">add</span> numpy
 </code></pre><h4 id="specifying-dependency-versions" tabindex="-1">Specifying Dependency Versions <a class="direct-link" href="#specifying-dependency-versions" aria-hidden="true"></a></h4>
 <p>Specify versions or version ranges for your dependencies:</p>
 <pre class="code-block language-plaintext"><code class=" language-plaintext">[tool.poetry.dependencies]
-python = &quot;^3.8&quot;
-numpy = &quot;^1.19&quot;
+python = "^3.8"
+numpy = "^1.19"
 </code></pre><h4 id="updating-dependencies" tabindex="-1">Updating Dependencies <a class="direct-link" href="#updating-dependencies" aria-hidden="true"></a></h4>
 <p>Update a specific dependency or all dependencies:</p>
 <pre class="code-block language-bash"><code class=" language-bash">poetry update numpy
@@ -132,30 +132,30 @@ poetry update
 <h4 id="activating-the-virtual-environment" tabindex="-1">Activating the Virtual Environment <a class="direct-link" href="#activating-the-virtual-environment" aria-hidden="true"></a></h4>
 <pre class="code-block language-bash"><code class=" language-bash">poetry shell
 </code></pre><h4 id="deactivating-the-virtual-environment" tabindex="-1">Deactivating the Virtual Environment <a class="direct-link" href="#deactivating-the-virtual-environment" aria-hidden="true"></a></h4>
-<pre class="code-block language-bash"><code class=" language-bash">exit
+<pre class="code-block language-bash"><code class=" language-bash"><span class="token builtin class-name">exit</span>
 </code></pre><h3 id="packaging-and-publishing" tabindex="-1">Packaging and Publishing <a class="direct-link" href="#packaging-and-publishing" aria-hidden="true"></a></h3>
 <h4 id="building-your-package" tabindex="-1">Building Your Package <a class="direct-link" href="#building-your-package" aria-hidden="true"></a></h4>
 <p>Build your package with:</p>
 <pre class="code-block language-bash"><code class=" language-bash">poetry build
 </code></pre><h3 id="publishing-your-package" tabindex="-1">Publishing Your Package <a class="direct-link" href="#publishing-your-package" aria-hidden="true"></a></h3>
 <h4 id="publish-your-package-to-pypi" tabindex="-1">Publish your package to PyPi: <a class="direct-link" href="#publish-your-package-to-pypi" aria-hidden="true"></a></h4>
-<pre class="code-block language-bash"><code class=" language-bash">poetry publish --build
+<pre class="code-block language-bash"><code class=" language-bash">poetry publish <span class="token parameter variable">--build</span>
 </code></pre><h3 id="advanced-usage" tabindex="-1">Advanced Usage <a class="direct-link" href="#advanced-usage" aria-hidden="true"></a></h3>
 <h4 id="custom-repository-sources" tabindex="-1">Custom Repository Sources <a class="direct-link" href="#custom-repository-sources" aria-hidden="true"></a></h4>
 <p>Add custom repository sources for dependency resolution:</p>
 <pre class="code-block language-plaintext"><code class=" language-plaintext">[[tool.poetry.source]]
-name = &quot;private-repo&quot;
-url = &quot;https://private-repo.example.com/simple/&quot;
+name = "private-repo"
+url = "https://private-repo.example.com/simple/"
 </code></pre><h4 id="dependency-groups" tabindex="-1">Dependency Groups <a class="direct-link" href="#dependency-groups" aria-hidden="true"></a></h4>
 <p>Create groups for optional dependencies:</p>
 <pre class="code-block language-plaintext"><code class=" language-plaintext">[tool.poetry.group.dev.dependencies]
-pytest = &quot;^6.0&quot;
+pytest = "^6.0"
 </code></pre><h4 id="scripting-with-poetry" tabindex="-1">Scripting with Poetry <a class="direct-link" href="#scripting-with-poetry" aria-hidden="true"></a></h4>
 <p>Create custom scripts in your pyproject.toml:</p>
 <pre class="code-block language-plaintext"><code class=" language-plaintext">[tool.poetry.scripts]
-test = &quot;pytest&quot;
+test = "pytest"
 </code></pre><p>Run your custom script with:</p>
-<pre class="code-block language-bash"><code class=" language-bash">poetry run test
+<pre class="code-block language-bash"><code class=" language-bash">poetry run <span class="token builtin class-name">test</span>
 </code></pre><h3 id="conclusion" tabindex="-1">Conclusion <a class="direct-link" href="#conclusion" aria-hidden="true"></a></h3>
 <p>Poetry provides an intuitive and robust way to manage dependencies, package, and publish your Python projects. Its ability to handle complex dependencies, provide isolated environments, and simplify package publishing makes it an indispensable tool for Python developers aiming to maintain clean and manageable projects.</p>
 

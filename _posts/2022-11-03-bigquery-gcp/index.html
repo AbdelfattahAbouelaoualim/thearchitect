@@ -98,8 +98,8 @@
         </header>
 
         
-        <div class="article-image mb-4">
-          <img src="/img/bigquery-gcp.png" alt="Unlocking Data Insights with BigQuery: A GCP Gem" class="img-fluid w-100">
+        <div class="article-image mb-4 is-cover">
+          <img src="/img/covers/warehouse.svg" alt="" class="img-fluid w-100">
         </div>
         
 
@@ -109,42 +109,42 @@
 <h3 id="getting-started-with-bigquery" tabindex="-1">Getting Started with BigQuery <a class="direct-link" href="#getting-started-with-bigquery" aria-hidden="true"></a></h3>
 <h4 id="1-setting-up-bigquery" tabindex="-1">1. Setting up BigQuery <a class="direct-link" href="#1-setting-up-bigquery" aria-hidden="true"></a></h4>
 <p>Access BigQuery through the GCP Console, command-line tool, or by making calls to the BigQuery REST API using client libraries.</p>
-<pre class="code-block language-bash"><code class=" language-bash"># Access BigQuery from command-line
-$ bq ls
+<pre class="code-block language-bash"><code class=" language-bash"><span class="token comment"># Access BigQuery from command-line</span>
+$ bq <span class="token function">ls</span>
 </code></pre><h4 id="2-creating-datasets-and-tables" tabindex="-1">2. Creating Datasets and Tables <a class="direct-link" href="#2-creating-datasets-and-tables" aria-hidden="true"></a></h4>
 <p>Organize your data in BigQuery by creating datasets and tables.</p>
-<pre class="code-block language-sql"><code class=" language-sql">-- Create a dataset
-CREATE SCHEMA my_dataset;
+<pre class="code-block language-sql"><code class=" language-sql"><span class="token comment">-- Create a dataset</span>
+<span class="token keyword">CREATE</span> <span class="token keyword">SCHEMA</span> my_dataset<span class="token punctuation">;</span>
 
--- Create a table
-CREATE TABLE my_dataset.my_table (
-    column1 STRING,
+<span class="token comment">-- Create a table</span>
+<span class="token keyword">CREATE</span> <span class="token keyword">TABLE</span> my_dataset<span class="token punctuation">.</span>my_table <span class="token punctuation">(</span>
+    column1 STRING<span class="token punctuation">,</span>
     column2 INT64
-);
+<span class="token punctuation">)</span><span class="token punctuation">;</span>
 </code></pre><h3 id="querying-data" tabindex="-1">Querying Data <a class="direct-link" href="#querying-data" aria-hidden="true"></a></h3>
 <p>BigQuery’s SQL dialect allows for familiar querying of data, with additional functions for handling nested and repeated data.</p>
-<pre class="code-block language-sql"><code class=" language-sql">-- Example query
-SELECT column1, COUNT(*) as count
-FROM my_dataset.my_table
-GROUP BY column1;
+<pre class="code-block language-sql"><code class=" language-sql"><span class="token comment">-- Example query</span>
+<span class="token keyword">SELECT</span> column1<span class="token punctuation">,</span> <span class="token function">COUNT</span><span class="token punctuation">(</span><span class="token operator">*</span><span class="token punctuation">)</span> <span class="token keyword">as</span> count
+<span class="token keyword">FROM</span> my_dataset<span class="token punctuation">.</span>my_table
+<span class="token keyword">GROUP</span> <span class="token keyword">BY</span> column1<span class="token punctuation">;</span>
 </code></pre><h3 id="loading-and-exporting-data" tabindex="-1">Loading and Exporting Data <a class="direct-link" href="#loading-and-exporting-data" aria-hidden="true"></a></h3>
 <p>Load data into BigQuery from various sources like Google Sheets, Cloud Storage, or streaming data.</p>
-<pre class="code-block language-bash"><code class=" language-bash"># Load data from Cloud Storage
-$ bq load --source_format=CSV my_dataset.my_table gs://my_bucket/my_data.csv
+<pre class="code-block language-bash"><code class=" language-bash"><span class="token comment"># Load data from Cloud Storage</span>
+$ bq load <span class="token parameter variable">--source_format</span><span class="token operator">=</span>CSV my_dataset.my_table gs://my_bucket/my_data.csv
 </code></pre><p>Export data from BigQuery to Cloud Storage for further analysis or backup.</p>
-<pre class="code-block language-bash"><code class=" language-bash"># Export data to Cloud Storage
+<pre class="code-block language-bash"><code class=" language-bash"><span class="token comment"># Export data to Cloud Storage</span>
 $ bq extract my_dataset.my_table gs://my_bucket/my_data_export.csv
 </code></pre><h3 id="materialized-views" tabindex="-1">Materialized Views <a class="direct-link" href="#materialized-views" aria-hidden="true"></a></h3>
 <p>Materialized views in BigQuery provide a way to compute and store query results for improved performance and efficiency.</p>
-<pre class="code-block language-sql"><code class=" language-sql">-- Create a materialized view
-CREATE MATERIALIZED VIEW my_dataset.my_materialized_view AS
-SELECT column1, COUNT(*) as count
-FROM my_dataset.my_table
-GROUP BY column1;
+<pre class="code-block language-sql"><code class=" language-sql"><span class="token comment">-- Create a materialized view</span>
+<span class="token keyword">CREATE</span> MATERIALIZED <span class="token keyword">VIEW</span> my_dataset<span class="token punctuation">.</span>my_materialized_view <span class="token keyword">AS</span>
+<span class="token keyword">SELECT</span> column1<span class="token punctuation">,</span> <span class="token function">COUNT</span><span class="token punctuation">(</span><span class="token operator">*</span><span class="token punctuation">)</span> <span class="token keyword">as</span> count
+<span class="token keyword">FROM</span> my_dataset<span class="token punctuation">.</span>my_table
+<span class="token keyword">GROUP</span> <span class="token keyword">BY</span> column1<span class="token punctuation">;</span>
 </code></pre><h3 id="access-control-and-security" tabindex="-1">Access Control and Security <a class="direct-link" href="#access-control-and-security" aria-hidden="true"></a></h3>
 <p>Control access to your data by setting IAM roles and permissions, ensuring that only authorized individuals can access sensitive data.</p>
-<pre class="code-block language-bash"><code class=" language-bash"># Set IAM roles
-$ gcloud projects add-iam-policy-binding my_project --member=user:example@example.com --role=roles/bigquery.user
+<pre class="code-block language-bash"><code class=" language-bash"><span class="token comment"># Set IAM roles</span>
+$ gcloud projects add-iam-policy-binding my_project <span class="token parameter variable">--member</span><span class="token operator">=</span>user:example@example.com <span class="token parameter variable">--role</span><span class="token operator">=</span>roles/bigquery.user
 </code></pre><h3 id="conclusion" tabindex="-1">Conclusion <a class="direct-link" href="#conclusion" aria-hidden="true"></a></h3>
 <p>BigQuery offers a robust platform for data analytics, enabling businesses to unlock insights from their data swiftly and efficiently. Its serverless model, powerful SQL capabilities, and seamless integration with other GCP services make it an indispensable tool for data engineers and analysts. By leveraging BigQuery, organizations can foster a data-driven culture, empowering them to make informed decisions and stay ahead in today’s competitive landscape.</p>
 

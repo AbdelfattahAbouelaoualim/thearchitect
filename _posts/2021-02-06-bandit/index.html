@@ -9,7 +9,7 @@
       
       The Architect</title>
     <meta
-    name="description" content="A complete post."> <!-- CSS -->
+    name="description" content="A hands-on lab comparing classic multi-armed bandit algorithms, including UCB and Thompson sampling, on Bernoulli and normal rewards, measured by regret."> <!-- CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,7 +28,7 @@
     <link rel="alternate" type="application/atom+xml" href="/feed.xml" title="The Architect">
     <meta property="og:site_name" content="The Architect">
     <meta property="og:title" content="Multi-armed bandits">
-    <meta property="og:description" content="A complete post.">
+    <meta property="og:description" content="A hands-on lab comparing classic multi-armed bandit algorithms, including UCB and Thompson sampling, on Bernoulli and normal rewards, measured by regret.">
     <meta property="og:url" content="https://www.thearchitect.page/_posts/2021-02-06-bandit/">
     <meta property="og:type" content="article">
     <meta property="og:image" content="https://www.thearchitect.page/img/multi_armed_bandit.jpg">
@@ -103,16 +103,16 @@
         </header>
 
         
-        <div class="article-image mb-4">
-          <img src="/img/multi_armed_bandit.jpg" alt="Multi-armed bandits" class="img-fluid w-100">
+        <div class="article-image mb-4 is-cover">
+          <img src="/img/covers/bandit.svg" alt="" class="img-fluid w-100">
         </div>
         
 
         <div class="article-content">
           <h3 id="introduction" tabindex="-1">Introduction <a class="direct-link" href="#introduction" aria-hidden="true"></a></h3>
 <p>The objective of this lab session is to test the performance of some usual bandit algorithms.</p>
-<pre class="code-block language-python"><code class=" language-python">import numpy as np
-import matplotlib.pyplot as plt
+<pre class="code-block language-python"><code class=" language-python"><span class="token keyword">import</span> numpy <span class="token keyword">as</span> np
+<span class="token keyword">import</span> matplotlib<span class="token punctuation">.</span>pyplot <span class="token keyword">as</span> plt
 </code></pre><h3 id="algorithms" tabindex="-1">Algorithms <a class="direct-link" href="#algorithms" aria-hidden="true"></a></h3>
 <p>There are $$k$$ possible actions, $$a \in \{ 0, 1,…,k - 1\}$$.</p>
 <p>We consider the following algorithms:</p>
@@ -152,81 +152,81 @@ import matplotlib.pyplot as plt
 <hr>
 <p><strong>Note:</strong> Use the <code>simple_test</code> function to test the behaviour of the algorithms for binary rewards.</p>
 <hr>
-<pre class="code-block language-python"><code class=" language-python">def eps_greedy(nb_tries, cum_rewards, param):
-    if param == None:
-        eps = 0.1
-    else:
-        eps = float(param)
-    k = np.shape(nb_tries)[0]
-    if np.sum(nb_tries) == 0 or np.random.random() &lt; eps:
-        return np.random.randint(k)
-    else:
-        index = np.where(nb_tries &gt; 0)[0]
-        return index[np.argmax(cum_rewards[index] / nb_tries[index])]
-</code></pre><pre class="code-block language-python"><code class=" language-python">def adaptive_greedy(nb_tries, cum_rewards, param):
-    if param == None:
-        c = 1.
-    else:
-        c = float(param)
-    k = np.shape(nb_tries)[0]
-    t = np.sum(nb_tries)
-    if np.sum(nb_tries) == 0 or np.random.random() &lt; c / (c + t):
-        return np.random.randint(k)
-    else:
-        index = np.where(nb_tries &gt; 0)[0]
-        return index[np.argmax(cum_rewards[index] / nb_tries[index])]
-</code></pre><pre class="code-block language-python"><code class=" language-python">def ucb(nb_tries, cum_rewards, param):
-    if param == None:
-        c = 1. 
-    else:
-        c = float(param)
-    if np.sum(nb_tries == 0) &gt; 0:
-        index = np.where(nb_tries == 0)[0]
-        return np.random.choice(index)
-    else:
-        t = np.sum(nb_tries)
-        upper_bounds = cum_rewards / nb_tries + c * np.sqrt(np.log(t) / nb_tries)
-        return np.argmax(upper_bounds)
-</code></pre><pre class="code-block language-python"><code class=" language-python">def thompson(nb_tries, cum_rewards, param):
-    k = np.shape(nb_tries)[0]
-    if param == &quot;beta&quot;:
-        # Beta prior
-        try:
-            samples = np.random.beta(cum_rewards + 1, nb_tries - cum_rewards + 1)
-        except:
-            samples = np.random.random(k)
-    else:
-        # Normal prior
-        samples = np.random.normal(cum_rewards / (nb_tries + 1), 1. / (nb_tries + 1))
-    return np.argmax(samples)
-</code></pre><pre class="code-block language-python"><code class=" language-python">def get_action(algo, nb_tries, cum_rewards, param = None):
-    if algo == &quot;eps_greedy&quot;:
-        return eps_greedy(nb_tries, cum_rewards, param)
-    elif algo == &quot;adaptive_greedy&quot;:
-        return adaptive_greedy(nb_tries, cum_rewards, param)
-    elif algo == &quot;ucb&quot;:
-        return ucb(nb_tries, cum_rewards, param)
-    elif algo == &quot;thompson&quot;:
-        return thompson(nb_tries, cum_rewards, param)
-</code></pre><pre class="code-block language-python"><code class=" language-python">def get_bernoulli_reward(a, model_param):
-    return float(np.random.random() &lt; model_param[a])
-</code></pre><pre class="code-block language-python"><code class=" language-python">def simple_test(algo, model_param = [0.1, 0.6, 0.3], time_horizon = 20, param = None):
-    k = len(model_param)
-    nb_tries = np.zeros(k, int)
-    cum_rewards = np.zeros(k, float)
-    print (&quot;action -&gt; reward&quot;)
-    for t in range(time_horizon):
-        a = get_action(algo, nb_tries, cum_rewards, param)
-        r = get_bernoulli_reward(a, model_param)
-        print(str(a) + &quot; -&gt; &quot; + str(int(r)))
-        nb_tries[a] += 1
-        cum_rewards[a] += r
-    index = np.where(nb_tries &gt; 0)[0]
-    best_action = index[np.argmax(cum_rewards[index] / nb_tries[index])]
-    print(&quot;Best action (estimation) = &quot;, best_action)
-</code></pre><pre class="code-block language-python"><code class=" language-python">algos = [&quot;eps_greedy&quot;, &quot;adaptive_greedy&quot;, &quot;ucb&quot;, &quot;thompson&quot;]
-</code></pre><pre class="code-block language-python"><code class=" language-python">algo = algos[3]
-simple_test(algo)
+<pre class="code-block language-python"><code class=" language-python"><span class="token keyword">def</span> <span class="token function">eps_greedy</span><span class="token punctuation">(</span>nb_tries<span class="token punctuation">,</span> cum_rewards<span class="token punctuation">,</span> param<span class="token punctuation">)</span><span class="token punctuation">:</span>
+    <span class="token keyword">if</span> param <span class="token operator">==</span> <span class="token boolean">None</span><span class="token punctuation">:</span>
+        eps <span class="token operator">=</span> <span class="token number">0.1</span>
+    <span class="token keyword">else</span><span class="token punctuation">:</span>
+        eps <span class="token operator">=</span> <span class="token builtin">float</span><span class="token punctuation">(</span>param<span class="token punctuation">)</span>
+    k <span class="token operator">=</span> np<span class="token punctuation">.</span>shape<span class="token punctuation">(</span>nb_tries<span class="token punctuation">)</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span>
+    <span class="token keyword">if</span> np<span class="token punctuation">.</span><span class="token builtin">sum</span><span class="token punctuation">(</span>nb_tries<span class="token punctuation">)</span> <span class="token operator">==</span> <span class="token number">0</span> <span class="token keyword">or</span> np<span class="token punctuation">.</span>random<span class="token punctuation">.</span>random<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">&lt;</span> eps<span class="token punctuation">:</span>
+        <span class="token keyword">return</span> np<span class="token punctuation">.</span>random<span class="token punctuation">.</span>randint<span class="token punctuation">(</span>k<span class="token punctuation">)</span>
+    <span class="token keyword">else</span><span class="token punctuation">:</span>
+        index <span class="token operator">=</span> np<span class="token punctuation">.</span>where<span class="token punctuation">(</span>nb_tries <span class="token operator">></span> <span class="token number">0</span><span class="token punctuation">)</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span>
+        <span class="token keyword">return</span> index<span class="token punctuation">[</span>np<span class="token punctuation">.</span>argmax<span class="token punctuation">(</span>cum_rewards<span class="token punctuation">[</span>index<span class="token punctuation">]</span> <span class="token operator">/</span> nb_tries<span class="token punctuation">[</span>index<span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">]</span>
+</code></pre><pre class="code-block language-python"><code class=" language-python"><span class="token keyword">def</span> <span class="token function">adaptive_greedy</span><span class="token punctuation">(</span>nb_tries<span class="token punctuation">,</span> cum_rewards<span class="token punctuation">,</span> param<span class="token punctuation">)</span><span class="token punctuation">:</span>
+    <span class="token keyword">if</span> param <span class="token operator">==</span> <span class="token boolean">None</span><span class="token punctuation">:</span>
+        c <span class="token operator">=</span> <span class="token number">1.</span>
+    <span class="token keyword">else</span><span class="token punctuation">:</span>
+        c <span class="token operator">=</span> <span class="token builtin">float</span><span class="token punctuation">(</span>param<span class="token punctuation">)</span>
+    k <span class="token operator">=</span> np<span class="token punctuation">.</span>shape<span class="token punctuation">(</span>nb_tries<span class="token punctuation">)</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span>
+    t <span class="token operator">=</span> np<span class="token punctuation">.</span><span class="token builtin">sum</span><span class="token punctuation">(</span>nb_tries<span class="token punctuation">)</span>
+    <span class="token keyword">if</span> np<span class="token punctuation">.</span><span class="token builtin">sum</span><span class="token punctuation">(</span>nb_tries<span class="token punctuation">)</span> <span class="token operator">==</span> <span class="token number">0</span> <span class="token keyword">or</span> np<span class="token punctuation">.</span>random<span class="token punctuation">.</span>random<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">&lt;</span> c <span class="token operator">/</span> <span class="token punctuation">(</span>c <span class="token operator">+</span> t<span class="token punctuation">)</span><span class="token punctuation">:</span>
+        <span class="token keyword">return</span> np<span class="token punctuation">.</span>random<span class="token punctuation">.</span>randint<span class="token punctuation">(</span>k<span class="token punctuation">)</span>
+    <span class="token keyword">else</span><span class="token punctuation">:</span>
+        index <span class="token operator">=</span> np<span class="token punctuation">.</span>where<span class="token punctuation">(</span>nb_tries <span class="token operator">></span> <span class="token number">0</span><span class="token punctuation">)</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span>
+        <span class="token keyword">return</span> index<span class="token punctuation">[</span>np<span class="token punctuation">.</span>argmax<span class="token punctuation">(</span>cum_rewards<span class="token punctuation">[</span>index<span class="token punctuation">]</span> <span class="token operator">/</span> nb_tries<span class="token punctuation">[</span>index<span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">]</span>
+</code></pre><pre class="code-block language-python"><code class=" language-python"><span class="token keyword">def</span> <span class="token function">ucb</span><span class="token punctuation">(</span>nb_tries<span class="token punctuation">,</span> cum_rewards<span class="token punctuation">,</span> param<span class="token punctuation">)</span><span class="token punctuation">:</span>
+    <span class="token keyword">if</span> param <span class="token operator">==</span> <span class="token boolean">None</span><span class="token punctuation">:</span>
+        c <span class="token operator">=</span> <span class="token number">1.</span> 
+    <span class="token keyword">else</span><span class="token punctuation">:</span>
+        c <span class="token operator">=</span> <span class="token builtin">float</span><span class="token punctuation">(</span>param<span class="token punctuation">)</span>
+    <span class="token keyword">if</span> np<span class="token punctuation">.</span><span class="token builtin">sum</span><span class="token punctuation">(</span>nb_tries <span class="token operator">==</span> <span class="token number">0</span><span class="token punctuation">)</span> <span class="token operator">></span> <span class="token number">0</span><span class="token punctuation">:</span>
+        index <span class="token operator">=</span> np<span class="token punctuation">.</span>where<span class="token punctuation">(</span>nb_tries <span class="token operator">==</span> <span class="token number">0</span><span class="token punctuation">)</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span>
+        <span class="token keyword">return</span> np<span class="token punctuation">.</span>random<span class="token punctuation">.</span>choice<span class="token punctuation">(</span>index<span class="token punctuation">)</span>
+    <span class="token keyword">else</span><span class="token punctuation">:</span>
+        t <span class="token operator">=</span> np<span class="token punctuation">.</span><span class="token builtin">sum</span><span class="token punctuation">(</span>nb_tries<span class="token punctuation">)</span>
+        upper_bounds <span class="token operator">=</span> cum_rewards <span class="token operator">/</span> nb_tries <span class="token operator">+</span> c <span class="token operator">*</span> np<span class="token punctuation">.</span>sqrt<span class="token punctuation">(</span>np<span class="token punctuation">.</span>log<span class="token punctuation">(</span>t<span class="token punctuation">)</span> <span class="token operator">/</span> nb_tries<span class="token punctuation">)</span>
+        <span class="token keyword">return</span> np<span class="token punctuation">.</span>argmax<span class="token punctuation">(</span>upper_bounds<span class="token punctuation">)</span>
+</code></pre><pre class="code-block language-python"><code class=" language-python"><span class="token keyword">def</span> <span class="token function">thompson</span><span class="token punctuation">(</span>nb_tries<span class="token punctuation">,</span> cum_rewards<span class="token punctuation">,</span> param<span class="token punctuation">)</span><span class="token punctuation">:</span>
+    k <span class="token operator">=</span> np<span class="token punctuation">.</span>shape<span class="token punctuation">(</span>nb_tries<span class="token punctuation">)</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span>
+    <span class="token keyword">if</span> param <span class="token operator">==</span> <span class="token string">"beta"</span><span class="token punctuation">:</span>
+        <span class="token comment"># Beta prior</span>
+        <span class="token keyword">try</span><span class="token punctuation">:</span>
+            samples <span class="token operator">=</span> np<span class="token punctuation">.</span>random<span class="token punctuation">.</span>beta<span class="token punctuation">(</span>cum_rewards <span class="token operator">+</span> <span class="token number">1</span><span class="token punctuation">,</span> nb_tries <span class="token operator">-</span> cum_rewards <span class="token operator">+</span> <span class="token number">1</span><span class="token punctuation">)</span>
+        <span class="token keyword">except</span><span class="token punctuation">:</span>
+            samples <span class="token operator">=</span> np<span class="token punctuation">.</span>random<span class="token punctuation">.</span>random<span class="token punctuation">(</span>k<span class="token punctuation">)</span>
+    <span class="token keyword">else</span><span class="token punctuation">:</span>
+        <span class="token comment"># Normal prior</span>
+        samples <span class="token operator">=</span> np<span class="token punctuation">.</span>random<span class="token punctuation">.</span>normal<span class="token punctuation">(</span>cum_rewards <span class="token operator">/</span> <span class="token punctuation">(</span>nb_tries <span class="token operator">+</span> <span class="token number">1</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token number">1.</span> <span class="token operator">/</span> <span class="token punctuation">(</span>nb_tries <span class="token operator">+</span> <span class="token number">1</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+    <span class="token keyword">return</span> np<span class="token punctuation">.</span>argmax<span class="token punctuation">(</span>samples<span class="token punctuation">)</span>
+</code></pre><pre class="code-block language-python"><code class=" language-python"><span class="token keyword">def</span> <span class="token function">get_action</span><span class="token punctuation">(</span>algo<span class="token punctuation">,</span> nb_tries<span class="token punctuation">,</span> cum_rewards<span class="token punctuation">,</span> param <span class="token operator">=</span> <span class="token boolean">None</span><span class="token punctuation">)</span><span class="token punctuation">:</span>
+    <span class="token keyword">if</span> algo <span class="token operator">==</span> <span class="token string">"eps_greedy"</span><span class="token punctuation">:</span>
+        <span class="token keyword">return</span> eps_greedy<span class="token punctuation">(</span>nb_tries<span class="token punctuation">,</span> cum_rewards<span class="token punctuation">,</span> param<span class="token punctuation">)</span>
+    <span class="token keyword">elif</span> algo <span class="token operator">==</span> <span class="token string">"adaptive_greedy"</span><span class="token punctuation">:</span>
+        <span class="token keyword">return</span> adaptive_greedy<span class="token punctuation">(</span>nb_tries<span class="token punctuation">,</span> cum_rewards<span class="token punctuation">,</span> param<span class="token punctuation">)</span>
+    <span class="token keyword">elif</span> algo <span class="token operator">==</span> <span class="token string">"ucb"</span><span class="token punctuation">:</span>
+        <span class="token keyword">return</span> ucb<span class="token punctuation">(</span>nb_tries<span class="token punctuation">,</span> cum_rewards<span class="token punctuation">,</span> param<span class="token punctuation">)</span>
+    <span class="token keyword">elif</span> algo <span class="token operator">==</span> <span class="token string">"thompson"</span><span class="token punctuation">:</span>
+        <span class="token keyword">return</span> thompson<span class="token punctuation">(</span>nb_tries<span class="token punctuation">,</span> cum_rewards<span class="token punctuation">,</span> param<span class="token punctuation">)</span>
+</code></pre><pre class="code-block language-python"><code class=" language-python"><span class="token keyword">def</span> <span class="token function">get_bernoulli_reward</span><span class="token punctuation">(</span>a<span class="token punctuation">,</span> model_param<span class="token punctuation">)</span><span class="token punctuation">:</span>
+    <span class="token keyword">return</span> <span class="token builtin">float</span><span class="token punctuation">(</span>np<span class="token punctuation">.</span>random<span class="token punctuation">.</span>random<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">&lt;</span> model_param<span class="token punctuation">[</span>a<span class="token punctuation">]</span><span class="token punctuation">)</span>
+</code></pre><pre class="code-block language-python"><code class=" language-python"><span class="token keyword">def</span> <span class="token function">simple_test</span><span class="token punctuation">(</span>algo<span class="token punctuation">,</span> model_param <span class="token operator">=</span> <span class="token punctuation">[</span><span class="token number">0.1</span><span class="token punctuation">,</span> <span class="token number">0.6</span><span class="token punctuation">,</span> <span class="token number">0.3</span><span class="token punctuation">]</span><span class="token punctuation">,</span> time_horizon <span class="token operator">=</span> <span class="token number">20</span><span class="token punctuation">,</span> param <span class="token operator">=</span> <span class="token boolean">None</span><span class="token punctuation">)</span><span class="token punctuation">:</span>
+    k <span class="token operator">=</span> <span class="token builtin">len</span><span class="token punctuation">(</span>model_param<span class="token punctuation">)</span>
+    nb_tries <span class="token operator">=</span> np<span class="token punctuation">.</span>zeros<span class="token punctuation">(</span>k<span class="token punctuation">,</span> <span class="token builtin">int</span><span class="token punctuation">)</span>
+    cum_rewards <span class="token operator">=</span> np<span class="token punctuation">.</span>zeros<span class="token punctuation">(</span>k<span class="token punctuation">,</span> <span class="token builtin">float</span><span class="token punctuation">)</span>
+    <span class="token keyword">print</span> <span class="token punctuation">(</span><span class="token string">"action -> reward"</span><span class="token punctuation">)</span>
+    <span class="token keyword">for</span> t <span class="token keyword">in</span> <span class="token builtin">range</span><span class="token punctuation">(</span>time_horizon<span class="token punctuation">)</span><span class="token punctuation">:</span>
+        a <span class="token operator">=</span> get_action<span class="token punctuation">(</span>algo<span class="token punctuation">,</span> nb_tries<span class="token punctuation">,</span> cum_rewards<span class="token punctuation">,</span> param<span class="token punctuation">)</span>
+        r <span class="token operator">=</span> get_bernoulli_reward<span class="token punctuation">(</span>a<span class="token punctuation">,</span> model_param<span class="token punctuation">)</span>
+        <span class="token keyword">print</span><span class="token punctuation">(</span><span class="token builtin">str</span><span class="token punctuation">(</span>a<span class="token punctuation">)</span> <span class="token operator">+</span> <span class="token string">" -> "</span> <span class="token operator">+</span> <span class="token builtin">str</span><span class="token punctuation">(</span><span class="token builtin">int</span><span class="token punctuation">(</span>r<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+        nb_tries<span class="token punctuation">[</span>a<span class="token punctuation">]</span> <span class="token operator">+=</span> <span class="token number">1</span>
+        cum_rewards<span class="token punctuation">[</span>a<span class="token punctuation">]</span> <span class="token operator">+=</span> r
+    index <span class="token operator">=</span> np<span class="token punctuation">.</span>where<span class="token punctuation">(</span>nb_tries <span class="token operator">></span> <span class="token number">0</span><span class="token punctuation">)</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span>
+    best_action <span class="token operator">=</span> index<span class="token punctuation">[</span>np<span class="token punctuation">.</span>argmax<span class="token punctuation">(</span>cum_rewards<span class="token punctuation">[</span>index<span class="token punctuation">]</span> <span class="token operator">/</span> nb_tries<span class="token punctuation">[</span>index<span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">]</span>
+    <span class="token keyword">print</span><span class="token punctuation">(</span><span class="token string">"Best action (estimation) = "</span><span class="token punctuation">,</span> best_action<span class="token punctuation">)</span>
+</code></pre><pre class="code-block language-python"><code class=" language-python">algos <span class="token operator">=</span> <span class="token punctuation">[</span><span class="token string">"eps_greedy"</span><span class="token punctuation">,</span> <span class="token string">"adaptive_greedy"</span><span class="token punctuation">,</span> <span class="token string">"ucb"</span><span class="token punctuation">,</span> <span class="token string">"thompson"</span><span class="token punctuation">]</span>
+</code></pre><pre class="code-block language-python"><code class=" language-python">algo <span class="token operator">=</span> algos<span class="token punctuation">[</span><span class="token number">3</span><span class="token punctuation">]</span>
+simple_test<span class="token punctuation">(</span>algo<span class="token punctuation">)</span>
 </code></pre><p>action -&gt; reward<br>
 2 -&gt; 0<br>
 2 -&gt; 0<br>
@@ -252,116 +252,116 @@ Best action (estimation) =  1</p>
 <h3 id="regret-and-precision" tabindex="-1">Regret and precision <a class="direct-link" href="#regret-and-precision" aria-hidden="true"></a></h3>
 <p>We now compare the performance of the algorithms in terms of <strong>regret</strong> and <strong>precision</strong>.</p>
 <p>We consider two models: Bernoulli rewards and normal rewards.</p>
-<pre class="code-block language-python"><code class=" language-python">def get_reward(a, model, model_param):
-    if model == &quot;bernoulli&quot;:
-        return float(np.random.random() &lt; model_param[a])
-    elif model == &quot;normal&quot;:
-        return np.random.normal(*model_param[a])
-</code></pre><pre class="code-block language-python"><code class=" language-python">def simulate(model, model_param, time_horizon, algo, param = None):
-    k = len(model_param)
-    nb_tries = np.zeros(k, int)
-    cum_rewards = np.zeros(k, float)
-    action_seq = []
-    reward_seq = []
-    for t in range(time_horizon):
-        a = get_action(algo, nb_tries, cum_rewards, param)
-        r = get_reward(a, model, model_param)
-        nb_tries[a] += 1
-        cum_rewards[a] += r
-        action_seq.append(a)
-        reward_seq.append(r)
-    return action_seq, reward_seq
-</code></pre><pre class="code-block language-python"><code class=" language-python"># Bernoulli rewards
-model = &quot;bernoulli&quot;
-model_param = [0.1, 0.6, 0.3]
-time_horizon = 20
-algo = algos[1]
-action_seq, reward_seq = simulate(model, model_param, time_horizon, algo)
-print(action_seq)
-print(reward_seq)
+<pre class="code-block language-python"><code class=" language-python"><span class="token keyword">def</span> <span class="token function">get_reward</span><span class="token punctuation">(</span>a<span class="token punctuation">,</span> model<span class="token punctuation">,</span> model_param<span class="token punctuation">)</span><span class="token punctuation">:</span>
+    <span class="token keyword">if</span> model <span class="token operator">==</span> <span class="token string">"bernoulli"</span><span class="token punctuation">:</span>
+        <span class="token keyword">return</span> <span class="token builtin">float</span><span class="token punctuation">(</span>np<span class="token punctuation">.</span>random<span class="token punctuation">.</span>random<span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token operator">&lt;</span> model_param<span class="token punctuation">[</span>a<span class="token punctuation">]</span><span class="token punctuation">)</span>
+    <span class="token keyword">elif</span> model <span class="token operator">==</span> <span class="token string">"normal"</span><span class="token punctuation">:</span>
+        <span class="token keyword">return</span> np<span class="token punctuation">.</span>random<span class="token punctuation">.</span>normal<span class="token punctuation">(</span><span class="token operator">*</span>model_param<span class="token punctuation">[</span>a<span class="token punctuation">]</span><span class="token punctuation">)</span>
+</code></pre><pre class="code-block language-python"><code class=" language-python"><span class="token keyword">def</span> <span class="token function">simulate</span><span class="token punctuation">(</span>model<span class="token punctuation">,</span> model_param<span class="token punctuation">,</span> time_horizon<span class="token punctuation">,</span> algo<span class="token punctuation">,</span> param <span class="token operator">=</span> <span class="token boolean">None</span><span class="token punctuation">)</span><span class="token punctuation">:</span>
+    k <span class="token operator">=</span> <span class="token builtin">len</span><span class="token punctuation">(</span>model_param<span class="token punctuation">)</span>
+    nb_tries <span class="token operator">=</span> np<span class="token punctuation">.</span>zeros<span class="token punctuation">(</span>k<span class="token punctuation">,</span> <span class="token builtin">int</span><span class="token punctuation">)</span>
+    cum_rewards <span class="token operator">=</span> np<span class="token punctuation">.</span>zeros<span class="token punctuation">(</span>k<span class="token punctuation">,</span> <span class="token builtin">float</span><span class="token punctuation">)</span>
+    action_seq <span class="token operator">=</span> <span class="token punctuation">[</span><span class="token punctuation">]</span>
+    reward_seq <span class="token operator">=</span> <span class="token punctuation">[</span><span class="token punctuation">]</span>
+    <span class="token keyword">for</span> t <span class="token keyword">in</span> <span class="token builtin">range</span><span class="token punctuation">(</span>time_horizon<span class="token punctuation">)</span><span class="token punctuation">:</span>
+        a <span class="token operator">=</span> get_action<span class="token punctuation">(</span>algo<span class="token punctuation">,</span> nb_tries<span class="token punctuation">,</span> cum_rewards<span class="token punctuation">,</span> param<span class="token punctuation">)</span>
+        r <span class="token operator">=</span> get_reward<span class="token punctuation">(</span>a<span class="token punctuation">,</span> model<span class="token punctuation">,</span> model_param<span class="token punctuation">)</span>
+        nb_tries<span class="token punctuation">[</span>a<span class="token punctuation">]</span> <span class="token operator">+=</span> <span class="token number">1</span>
+        cum_rewards<span class="token punctuation">[</span>a<span class="token punctuation">]</span> <span class="token operator">+=</span> r
+        action_seq<span class="token punctuation">.</span>append<span class="token punctuation">(</span>a<span class="token punctuation">)</span>
+        reward_seq<span class="token punctuation">.</span>append<span class="token punctuation">(</span>r<span class="token punctuation">)</span>
+    <span class="token keyword">return</span> action_seq<span class="token punctuation">,</span> reward_seq
+</code></pre><pre class="code-block language-python"><code class=" language-python"><span class="token comment"># Bernoulli rewards</span>
+model <span class="token operator">=</span> <span class="token string">"bernoulli"</span>
+model_param <span class="token operator">=</span> <span class="token punctuation">[</span><span class="token number">0.1</span><span class="token punctuation">,</span> <span class="token number">0.6</span><span class="token punctuation">,</span> <span class="token number">0.3</span><span class="token punctuation">]</span>
+time_horizon <span class="token operator">=</span> <span class="token number">20</span>
+algo <span class="token operator">=</span> algos<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span>
+action_seq<span class="token punctuation">,</span> reward_seq <span class="token operator">=</span> simulate<span class="token punctuation">(</span>model<span class="token punctuation">,</span> model_param<span class="token punctuation">,</span> time_horizon<span class="token punctuation">,</span> algo<span class="token punctuation">)</span>
+<span class="token keyword">print</span><span class="token punctuation">(</span>action_seq<span class="token punctuation">)</span>
+<span class="token keyword">print</span><span class="token punctuation">(</span>reward_seq<span class="token punctuation">)</span>
 </code></pre><p>[0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]<br>
 [0.0, 1.0, 1.0, 1.0, 0.0, 1.0, 0.0, 1.0, 1.0, 0.0, 1.0, 1.0, 0.0, 0.0, 1.0, 1.0, 1.0, 0.0, 0.0, 0.0]</p>
-<pre class="code-block language-python"><code class=" language-python"># Normal rewards
-model = &quot;normal&quot;
-model_param = [(2,1), (2.5,1)]
-action_seq, reward_seq = simulate(model, model_param, time_horizon, algo)
-print(action_seq)
-print(reward_seq)
+<pre class="code-block language-python"><code class=" language-python"><span class="token comment"># Normal rewards</span>
+model <span class="token operator">=</span> <span class="token string">"normal"</span>
+model_param <span class="token operator">=</span> <span class="token punctuation">[</span><span class="token punctuation">(</span><span class="token number">2</span><span class="token punctuation">,</span><span class="token number">1</span><span class="token punctuation">)</span><span class="token punctuation">,</span> <span class="token punctuation">(</span><span class="token number">2.5</span><span class="token punctuation">,</span><span class="token number">1</span><span class="token punctuation">)</span><span class="token punctuation">]</span>
+action_seq<span class="token punctuation">,</span> reward_seq <span class="token operator">=</span> simulate<span class="token punctuation">(</span>model<span class="token punctuation">,</span> model_param<span class="token punctuation">,</span> time_horizon<span class="token punctuation">,</span> algo<span class="token punctuation">)</span>
+<span class="token keyword">print</span><span class="token punctuation">(</span>action_seq<span class="token punctuation">)</span>
+<span class="token keyword">print</span><span class="token punctuation">(</span>reward_seq<span class="token punctuation">)</span>
 </code></pre><p>[0, 1, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]<br>
 [1.179115746836822, -1.7287995218220553, 2.9824932372612576, 4.70929759324456, 2.680146152730028, 1.4290308142715937, 1.8901714668658633, 2.400874122036182, 2.343488568046762, 2.945493694373399, 1.5180819830660592, 0.6047846869116558, 2.3886517354112042, 1.121706354860382, 2.2243707175008653, 2.0388350243462257, 2.1270553228483826, 1.3483034375420133, 0.8298318872576476, 1.1361810591475932]</p>
 <hr>
 <p><strong>Note:</strong> The <code>get_best_action</code> function returns the list of best actions and the corresponding expected reward.</p>
 <hr>
-<pre class="code-block language-python"><code class=" language-python">def get_best_action(model, model_param):
-    if model == &quot;bernoulli&quot;:
-        best_reward = np.max(model_param)
-        best_actions = list(np.where(model_param == best_reward)[0])
-    elif model == &quot;normal&quot;:
-        means = [model_param[a][0] for a in range(len(model_param))]
-        best_reward = np.max(model_param)
-        best_actions = list(np.where(means == best_reward)[0])
-    return best_actions, best_reward
-</code></pre><pre class="code-block language-python"><code class=" language-python">def get_metrics(action_seq, reward_seq, best_actions, best_reward):
-    time_horizon = len(action_seq)
-    regret = best_reward * np.arange(time_horizon) - np.cumsum(reward_seq)
-    precision = np.cumsum([int(a in best_actions) for a in action_seq]) / (np.arange(time_horizon) + 1)
-    return regret, precision
-</code></pre><pre class="code-block language-python"><code class=" language-python">def show_metrics(metrics):
-    fig, (ax1, ax2) = plt.subplots(1,2,figsize=(12, 4))
-    ax1.set_xlabel('Time')
-    ax1.set_ylabel('Regret')
-    ax1.plot(range(time_horizon),metrics[0], color = 'b')
-    ax2.set_xlabel('Time')
-    ax2.set_ylabel('Precision')
-    ax2.set_ylim(-0.02,1.02)
-    ax2.plot(range(time_horizon),metrics[1], color = 'b')
-    plt.show()
-</code></pre><pre class="code-block language-python"><code class=" language-python">time_horizon = 10000
-model = &quot;bernoulli&quot;
-model_param = [0.2, 0.5]
-</code></pre><pre class="code-block language-python"><code class=" language-python">algo = algos[2]
-results = simulate(model, model_param, time_horizon,  algo)
-metrics = get_metrics(*results, *get_best_action(model, model_param))
-show_metrics(metrics)
+<pre class="code-block language-python"><code class=" language-python"><span class="token keyword">def</span> <span class="token function">get_best_action</span><span class="token punctuation">(</span>model<span class="token punctuation">,</span> model_param<span class="token punctuation">)</span><span class="token punctuation">:</span>
+    <span class="token keyword">if</span> model <span class="token operator">==</span> <span class="token string">"bernoulli"</span><span class="token punctuation">:</span>
+        best_reward <span class="token operator">=</span> np<span class="token punctuation">.</span><span class="token builtin">max</span><span class="token punctuation">(</span>model_param<span class="token punctuation">)</span>
+        best_actions <span class="token operator">=</span> <span class="token builtin">list</span><span class="token punctuation">(</span>np<span class="token punctuation">.</span>where<span class="token punctuation">(</span>model_param <span class="token operator">==</span> best_reward<span class="token punctuation">)</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">)</span>
+    <span class="token keyword">elif</span> model <span class="token operator">==</span> <span class="token string">"normal"</span><span class="token punctuation">:</span>
+        means <span class="token operator">=</span> <span class="token punctuation">[</span>model_param<span class="token punctuation">[</span>a<span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span> <span class="token keyword">for</span> a <span class="token keyword">in</span> <span class="token builtin">range</span><span class="token punctuation">(</span><span class="token builtin">len</span><span class="token punctuation">(</span>model_param<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">]</span>
+        best_reward <span class="token operator">=</span> np<span class="token punctuation">.</span><span class="token builtin">max</span><span class="token punctuation">(</span>model_param<span class="token punctuation">)</span>
+        best_actions <span class="token operator">=</span> <span class="token builtin">list</span><span class="token punctuation">(</span>np<span class="token punctuation">.</span>where<span class="token punctuation">(</span>means <span class="token operator">==</span> best_reward<span class="token punctuation">)</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">)</span>
+    <span class="token keyword">return</span> best_actions<span class="token punctuation">,</span> best_reward
+</code></pre><pre class="code-block language-python"><code class=" language-python"><span class="token keyword">def</span> <span class="token function">get_metrics</span><span class="token punctuation">(</span>action_seq<span class="token punctuation">,</span> reward_seq<span class="token punctuation">,</span> best_actions<span class="token punctuation">,</span> best_reward<span class="token punctuation">)</span><span class="token punctuation">:</span>
+    time_horizon <span class="token operator">=</span> <span class="token builtin">len</span><span class="token punctuation">(</span>action_seq<span class="token punctuation">)</span>
+    regret <span class="token operator">=</span> best_reward <span class="token operator">*</span> np<span class="token punctuation">.</span>arange<span class="token punctuation">(</span>time_horizon<span class="token punctuation">)</span> <span class="token operator">-</span> np<span class="token punctuation">.</span>cumsum<span class="token punctuation">(</span>reward_seq<span class="token punctuation">)</span>
+    precision <span class="token operator">=</span> np<span class="token punctuation">.</span>cumsum<span class="token punctuation">(</span><span class="token punctuation">[</span><span class="token builtin">int</span><span class="token punctuation">(</span>a <span class="token keyword">in</span> best_actions<span class="token punctuation">)</span> <span class="token keyword">for</span> a <span class="token keyword">in</span> action_seq<span class="token punctuation">]</span><span class="token punctuation">)</span> <span class="token operator">/</span> <span class="token punctuation">(</span>np<span class="token punctuation">.</span>arange<span class="token punctuation">(</span>time_horizon<span class="token punctuation">)</span> <span class="token operator">+</span> <span class="token number">1</span><span class="token punctuation">)</span>
+    <span class="token keyword">return</span> regret<span class="token punctuation">,</span> precision
+</code></pre><pre class="code-block language-python"><code class=" language-python"><span class="token keyword">def</span> <span class="token function">show_metrics</span><span class="token punctuation">(</span>metrics<span class="token punctuation">)</span><span class="token punctuation">:</span>
+    fig<span class="token punctuation">,</span> <span class="token punctuation">(</span>ax1<span class="token punctuation">,</span> ax2<span class="token punctuation">)</span> <span class="token operator">=</span> plt<span class="token punctuation">.</span>subplots<span class="token punctuation">(</span><span class="token number">1</span><span class="token punctuation">,</span><span class="token number">2</span><span class="token punctuation">,</span>figsize<span class="token operator">=</span><span class="token punctuation">(</span><span class="token number">12</span><span class="token punctuation">,</span> <span class="token number">4</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+    ax1<span class="token punctuation">.</span>set_xlabel<span class="token punctuation">(</span><span class="token string">'Time'</span><span class="token punctuation">)</span>
+    ax1<span class="token punctuation">.</span>set_ylabel<span class="token punctuation">(</span><span class="token string">'Regret'</span><span class="token punctuation">)</span>
+    ax1<span class="token punctuation">.</span>plot<span class="token punctuation">(</span><span class="token builtin">range</span><span class="token punctuation">(</span>time_horizon<span class="token punctuation">)</span><span class="token punctuation">,</span>metrics<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">,</span> color <span class="token operator">=</span> <span class="token string">'b'</span><span class="token punctuation">)</span>
+    ax2<span class="token punctuation">.</span>set_xlabel<span class="token punctuation">(</span><span class="token string">'Time'</span><span class="token punctuation">)</span>
+    ax2<span class="token punctuation">.</span>set_ylabel<span class="token punctuation">(</span><span class="token string">'Precision'</span><span class="token punctuation">)</span>
+    ax2<span class="token punctuation">.</span>set_ylim<span class="token punctuation">(</span><span class="token operator">-</span><span class="token number">0.02</span><span class="token punctuation">,</span><span class="token number">1.02</span><span class="token punctuation">)</span>
+    ax2<span class="token punctuation">.</span>plot<span class="token punctuation">(</span><span class="token builtin">range</span><span class="token punctuation">(</span>time_horizon<span class="token punctuation">)</span><span class="token punctuation">,</span>metrics<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">,</span> color <span class="token operator">=</span> <span class="token string">'b'</span><span class="token punctuation">)</span>
+    plt<span class="token punctuation">.</span>show<span class="token punctuation">(</span><span class="token punctuation">)</span>
+</code></pre><pre class="code-block language-python"><code class=" language-python">time_horizon <span class="token operator">=</span> <span class="token number">10000</span>
+model <span class="token operator">=</span> <span class="token string">"bernoulli"</span>
+model_param <span class="token operator">=</span> <span class="token punctuation">[</span><span class="token number">0.2</span><span class="token punctuation">,</span> <span class="token number">0.5</span><span class="token punctuation">]</span>
+</code></pre><pre class="code-block language-python"><code class=" language-python">algo <span class="token operator">=</span> algos<span class="token punctuation">[</span><span class="token number">2</span><span class="token punctuation">]</span>
+results <span class="token operator">=</span> simulate<span class="token punctuation">(</span>model<span class="token punctuation">,</span> model_param<span class="token punctuation">,</span> time_horizon<span class="token punctuation">,</span>  algo<span class="token punctuation">)</span>
+metrics <span class="token operator">=</span> get_metrics<span class="token punctuation">(</span><span class="token operator">*</span>results<span class="token punctuation">,</span> <span class="token operator">*</span>get_best_action<span class="token punctuation">(</span>model<span class="token punctuation">,</span> model_param<span class="token punctuation">)</span><span class="token punctuation">)</span>
+show_metrics<span class="token punctuation">(</span>metrics<span class="token punctuation">)</span>
 </code></pre><p><img src="/img/bandit/output_25_0.png" alt="png"></p>
 <h3 id="statistics" tabindex="-1">Statistics <a class="direct-link" href="#statistics" aria-hidden="true"></a></h3>
 <p>Finally, we provide some statistics on the performance of each algorithm for different time horizons.</p>
 <hr>
 <hr>
-<pre class="code-block language-python"><code class=" language-python">def get_stats(nb_samples, time_periods, model, model_param, algo, param = None):
-    time_horizon = max(time_periods)
-    norm_regret_samples = [[] for t in time_periods]
-    precision_samples = [[] for t in time_periods]
-    for s in range(nb_samples):
-        results = simulate(model, model_param, time_horizon, algo, param)
-        regret, precision = get_metrics(*results, *get_best_action(model, model_param))
-        for i,t in enumerate(time_periods):
-            norm_regret_samples[i].append(regret[t - 1] / t)
-            precision_samples[i].append(precision[t - 1])
-    return norm_regret_samples, precision_samples
-</code></pre><pre class="code-block language-python"><code class=" language-python">def show_stats(time_periods, stats):
-    meanprops = dict(marker='o', markeredgecolor='black', markerfacecolor='r')
-    medianprops = dict(linestyle='-', linewidth=2.5, color = 'b')
-    fig, (ax1, ax2) = plt.subplots(1,2,figsize=(12, 4))
-    ax1.boxplot(stats[0], positions = range(len(time_periods)), showfliers = False, showmeans = True, meanprops = meanprops, medianprops = medianprops)
-    ax1.axhline(linestyle = '--', color = 'r')
-    ax1.set_xticklabels(time_periods)
-    ax1.set_xlabel('Time horizon')
-    ax1.set_ylabel('Normalized regret')
-    ax2.boxplot(stats[1], positions = range(len(time_periods)), showfliers = False, showmeans = True, meanprops = meanprops, medianprops = medianprops)
-    ax2.set_ylim(-0.02,1.02)
-    ax2.axhline(y = 1, linestyle = '--', color = 'r')
-    ax2.set_xticklabels(time_periods)
-    ax2.set_xlabel('Time horizon')
-    ax2.set_ylabel('Precision')
-    plt.show()
-</code></pre><pre class="code-block language-python"><code class=" language-python">time_periods = [100,1000,5000]
-nb_samples = 100
-model = &quot;bernoulli&quot;
-model_param = [0.1, 0.2]
-algo = algos[3]
-stats = get_stats(nb_samples, time_periods, model, model_param, algo)
-</code></pre><pre class="code-block language-python"><code class=" language-python">show_stats(time_periods, stats)
+<pre class="code-block language-python"><code class=" language-python"><span class="token keyword">def</span> <span class="token function">get_stats</span><span class="token punctuation">(</span>nb_samples<span class="token punctuation">,</span> time_periods<span class="token punctuation">,</span> model<span class="token punctuation">,</span> model_param<span class="token punctuation">,</span> algo<span class="token punctuation">,</span> param <span class="token operator">=</span> <span class="token boolean">None</span><span class="token punctuation">)</span><span class="token punctuation">:</span>
+    time_horizon <span class="token operator">=</span> <span class="token builtin">max</span><span class="token punctuation">(</span>time_periods<span class="token punctuation">)</span>
+    norm_regret_samples <span class="token operator">=</span> <span class="token punctuation">[</span><span class="token punctuation">[</span><span class="token punctuation">]</span> <span class="token keyword">for</span> t <span class="token keyword">in</span> time_periods<span class="token punctuation">]</span>
+    precision_samples <span class="token operator">=</span> <span class="token punctuation">[</span><span class="token punctuation">[</span><span class="token punctuation">]</span> <span class="token keyword">for</span> t <span class="token keyword">in</span> time_periods<span class="token punctuation">]</span>
+    <span class="token keyword">for</span> s <span class="token keyword">in</span> <span class="token builtin">range</span><span class="token punctuation">(</span>nb_samples<span class="token punctuation">)</span><span class="token punctuation">:</span>
+        results <span class="token operator">=</span> simulate<span class="token punctuation">(</span>model<span class="token punctuation">,</span> model_param<span class="token punctuation">,</span> time_horizon<span class="token punctuation">,</span> algo<span class="token punctuation">,</span> param<span class="token punctuation">)</span>
+        regret<span class="token punctuation">,</span> precision <span class="token operator">=</span> get_metrics<span class="token punctuation">(</span><span class="token operator">*</span>results<span class="token punctuation">,</span> <span class="token operator">*</span>get_best_action<span class="token punctuation">(</span>model<span class="token punctuation">,</span> model_param<span class="token punctuation">)</span><span class="token punctuation">)</span>
+        <span class="token keyword">for</span> i<span class="token punctuation">,</span>t <span class="token keyword">in</span> <span class="token builtin">enumerate</span><span class="token punctuation">(</span>time_periods<span class="token punctuation">)</span><span class="token punctuation">:</span>
+            norm_regret_samples<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token punctuation">.</span>append<span class="token punctuation">(</span>regret<span class="token punctuation">[</span>t <span class="token operator">-</span> <span class="token number">1</span><span class="token punctuation">]</span> <span class="token operator">/</span> t<span class="token punctuation">)</span>
+            precision_samples<span class="token punctuation">[</span>i<span class="token punctuation">]</span><span class="token punctuation">.</span>append<span class="token punctuation">(</span>precision<span class="token punctuation">[</span>t <span class="token operator">-</span> <span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">)</span>
+    <span class="token keyword">return</span> norm_regret_samples<span class="token punctuation">,</span> precision_samples
+</code></pre><pre class="code-block language-python"><code class=" language-python"><span class="token keyword">def</span> <span class="token function">show_stats</span><span class="token punctuation">(</span>time_periods<span class="token punctuation">,</span> stats<span class="token punctuation">)</span><span class="token punctuation">:</span>
+    meanprops <span class="token operator">=</span> <span class="token builtin">dict</span><span class="token punctuation">(</span>marker<span class="token operator">=</span><span class="token string">'o'</span><span class="token punctuation">,</span> markeredgecolor<span class="token operator">=</span><span class="token string">'black'</span><span class="token punctuation">,</span> markerfacecolor<span class="token operator">=</span><span class="token string">'r'</span><span class="token punctuation">)</span>
+    medianprops <span class="token operator">=</span> <span class="token builtin">dict</span><span class="token punctuation">(</span>linestyle<span class="token operator">=</span><span class="token string">'-'</span><span class="token punctuation">,</span> linewidth<span class="token operator">=</span><span class="token number">2.5</span><span class="token punctuation">,</span> color <span class="token operator">=</span> <span class="token string">'b'</span><span class="token punctuation">)</span>
+    fig<span class="token punctuation">,</span> <span class="token punctuation">(</span>ax1<span class="token punctuation">,</span> ax2<span class="token punctuation">)</span> <span class="token operator">=</span> plt<span class="token punctuation">.</span>subplots<span class="token punctuation">(</span><span class="token number">1</span><span class="token punctuation">,</span><span class="token number">2</span><span class="token punctuation">,</span>figsize<span class="token operator">=</span><span class="token punctuation">(</span><span class="token number">12</span><span class="token punctuation">,</span> <span class="token number">4</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+    ax1<span class="token punctuation">.</span>boxplot<span class="token punctuation">(</span>stats<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">,</span> positions <span class="token operator">=</span> <span class="token builtin">range</span><span class="token punctuation">(</span><span class="token builtin">len</span><span class="token punctuation">(</span>time_periods<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">,</span> showfliers <span class="token operator">=</span> <span class="token boolean">False</span><span class="token punctuation">,</span> showmeans <span class="token operator">=</span> <span class="token boolean">True</span><span class="token punctuation">,</span> meanprops <span class="token operator">=</span> meanprops<span class="token punctuation">,</span> medianprops <span class="token operator">=</span> medianprops<span class="token punctuation">)</span>
+    ax1<span class="token punctuation">.</span>axhline<span class="token punctuation">(</span>linestyle <span class="token operator">=</span> <span class="token string">'--'</span><span class="token punctuation">,</span> color <span class="token operator">=</span> <span class="token string">'r'</span><span class="token punctuation">)</span>
+    ax1<span class="token punctuation">.</span>set_xticklabels<span class="token punctuation">(</span>time_periods<span class="token punctuation">)</span>
+    ax1<span class="token punctuation">.</span>set_xlabel<span class="token punctuation">(</span><span class="token string">'Time horizon'</span><span class="token punctuation">)</span>
+    ax1<span class="token punctuation">.</span>set_ylabel<span class="token punctuation">(</span><span class="token string">'Normalized regret'</span><span class="token punctuation">)</span>
+    ax2<span class="token punctuation">.</span>boxplot<span class="token punctuation">(</span>stats<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">,</span> positions <span class="token operator">=</span> <span class="token builtin">range</span><span class="token punctuation">(</span><span class="token builtin">len</span><span class="token punctuation">(</span>time_periods<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">,</span> showfliers <span class="token operator">=</span> <span class="token boolean">False</span><span class="token punctuation">,</span> showmeans <span class="token operator">=</span> <span class="token boolean">True</span><span class="token punctuation">,</span> meanprops <span class="token operator">=</span> meanprops<span class="token punctuation">,</span> medianprops <span class="token operator">=</span> medianprops<span class="token punctuation">)</span>
+    ax2<span class="token punctuation">.</span>set_ylim<span class="token punctuation">(</span><span class="token operator">-</span><span class="token number">0.02</span><span class="token punctuation">,</span><span class="token number">1.02</span><span class="token punctuation">)</span>
+    ax2<span class="token punctuation">.</span>axhline<span class="token punctuation">(</span>y <span class="token operator">=</span> <span class="token number">1</span><span class="token punctuation">,</span> linestyle <span class="token operator">=</span> <span class="token string">'--'</span><span class="token punctuation">,</span> color <span class="token operator">=</span> <span class="token string">'r'</span><span class="token punctuation">)</span>
+    ax2<span class="token punctuation">.</span>set_xticklabels<span class="token punctuation">(</span>time_periods<span class="token punctuation">)</span>
+    ax2<span class="token punctuation">.</span>set_xlabel<span class="token punctuation">(</span><span class="token string">'Time horizon'</span><span class="token punctuation">)</span>
+    ax2<span class="token punctuation">.</span>set_ylabel<span class="token punctuation">(</span><span class="token string">'Precision'</span><span class="token punctuation">)</span>
+    plt<span class="token punctuation">.</span>show<span class="token punctuation">(</span><span class="token punctuation">)</span>
+</code></pre><pre class="code-block language-python"><code class=" language-python">time_periods <span class="token operator">=</span> <span class="token punctuation">[</span><span class="token number">100</span><span class="token punctuation">,</span><span class="token number">1000</span><span class="token punctuation">,</span><span class="token number">5000</span><span class="token punctuation">]</span>
+nb_samples <span class="token operator">=</span> <span class="token number">100</span>
+model <span class="token operator">=</span> <span class="token string">"bernoulli"</span>
+model_param <span class="token operator">=</span> <span class="token punctuation">[</span><span class="token number">0.1</span><span class="token punctuation">,</span> <span class="token number">0.2</span><span class="token punctuation">]</span>
+algo <span class="token operator">=</span> algos<span class="token punctuation">[</span><span class="token number">3</span><span class="token punctuation">]</span>
+stats <span class="token operator">=</span> get_stats<span class="token punctuation">(</span>nb_samples<span class="token punctuation">,</span> time_periods<span class="token punctuation">,</span> model<span class="token punctuation">,</span> model_param<span class="token punctuation">,</span> algo<span class="token punctuation">)</span>
+</code></pre><pre class="code-block language-python"><code class=" language-python">show_stats<span class="token punctuation">(</span>time_periods<span class="token punctuation">,</span> stats<span class="token punctuation">)</span>
 </code></pre><p><img src="/img/bandit/output_30_0.png" alt="png"></p>
 
         </div>

@@ -98,8 +98,8 @@
         </header>
 
         
-        <div class="article-image mb-4">
-          <img src="/img/gcp-network.webp" alt="Navigating GCP Network: A Closer Look at Key Features" class="img-fluid w-100">
+        <div class="article-image mb-4 is-cover">
+          <img src="/img/covers/network.svg" alt="" class="img-fluid w-100">
         </div>
         
 
@@ -111,29 +111,29 @@
 <p>VPC in GCP provides a private network space where resources like VM instances can be deployed. It facilitates control over networking topology, IP address range, and routing rules.</p>
 <h4 id="vpc-firewall-rules" tabindex="-1">VPC Firewall Rules <a class="direct-link" href="#vpc-firewall-rules" aria-hidden="true"></a></h4>
 <p>GCP’s firewall rules enable you to control inbound and outbound traffic within your VPC, ensuring only authorized access to and from your resources.</p>
-<pre class="code-block language-hcl"><code class=" language-hcl">resource &quot;google_compute_firewall&quot; &quot;default&quot; {
-  name    = &quot;default-firewall&quot;
-  network = &quot;default&quot;
+<pre class="code-block language-hcl"><code class=" language-hcl"><span class="token keyword">resource <span class="token type variable">"google_compute_firewall"</span></span> <span class="token string">"default"</span> <span class="token punctuation">{</span>
+  <span class="token property">name</span>    <span class="token punctuation">=</span> <span class="token string">"default-firewall"</span>
+  <span class="token property">network</span> <span class="token punctuation">=</span> <span class="token string">"default"</span>
 
-  allow {
-    protocol = &quot;icmp&quot;
-  }
-  allow {
-    protocol = &quot;tcp&quot;
-    ports    = [&quot;80&quot;, &quot;443&quot;]
-  }
-}
+  <span class="token keyword">allow</span> <span class="token punctuation">{</span>
+    <span class="token property">protocol</span> <span class="token punctuation">=</span> <span class="token string">"icmp"</span>
+  <span class="token punctuation">}</span>
+  <span class="token keyword">allow</span> <span class="token punctuation">{</span>
+    <span class="token property">protocol</span> <span class="token punctuation">=</span> <span class="token string">"tcp"</span>
+    <span class="token property">ports</span>    <span class="token punctuation">=</span> <span class="token punctuation">[</span><span class="token string">"80"</span>, <span class="token string">"443"</span><span class="token punctuation">]</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
 </code></pre><h3 id="cloud-firewall" tabindex="-1">Cloud Firewall <a class="direct-link" href="#cloud-firewall" aria-hidden="true"></a></h3>
 <p>Cloud Firewall allows for the management of firewall rules across multiple projects and networks, streamlining the enforcement of security policies.</p>
 <h3 id="google-cloud-nat" tabindex="-1">Google Cloud NAT <a class="direct-link" href="#google-cloud-nat" aria-hidden="true"></a></h3>
 <p>Google Cloud NAT (Network Address Translation) enables private instances within a VPC to access the internet securely.</p>
-<pre class="code-block language-hcl"><code class=" language-hcl">resource &quot;google_compute_router_nat&quot; &quot;default&quot; {
-  name   = &quot;cloud-nat&quot;
-  router = google_compute_router.default.name
+<pre class="code-block language-hcl"><code class=" language-hcl"><span class="token keyword">resource <span class="token type variable">"google_compute_router_nat"</span></span> <span class="token string">"default"</span> <span class="token punctuation">{</span>
+  <span class="token property">name</span>   <span class="token punctuation">=</span> <span class="token string">"cloud-nat"</span>
+  <span class="token property">router</span> <span class="token punctuation">=</span> google_compute_router.default.name
 
-  nat_ip_allocate_option             = &quot;AUTO_ONLY&quot;
-  source_subnetwork_ip_ranges_to_nat = &quot;ALL_SUBNETWORKS_ALL_IP_RANGES&quot;
-}
+  <span class="token property">nat_ip_allocate_option</span>             <span class="token punctuation">=</span> <span class="token string">"AUTO_ONLY"</span>
+  <span class="token property">source_subnetwork_ip_ranges_to_nat</span> <span class="token punctuation">=</span> <span class="token string">"ALL_SUBNETWORKS_ALL_IP_RANGES"</span>
+<span class="token punctuation">}</span>
 </code></pre><h3 id="load-balancing-google-lb7-and-lb4" tabindex="-1">Load Balancing: Google LB7 and LB4 <a class="direct-link" href="#load-balancing-google-lb7-and-lb4" aria-hidden="true"></a></h3>
 <h4 id="google-lb7" tabindex="-1">Google LB7 <a class="direct-link" href="#google-lb7" aria-hidden="true"></a></h4>
 <p>Google LB7 (HTTP(S) Load Balancing) operates at the application layer (Layer 7) and distributes HTTP(S) traffic across multiple servers to ensure no single server becomes overwhelmed with too much traffic.</p>
@@ -143,24 +143,24 @@
 <p>Cloud Armor works alongside the HTTP(S) Load Balancing, providing defense against DDoS attacks, and enabling application-aware HTTP(S) firewall capabilities.</p>
 <h3 id="cloud-router" tabindex="-1">Cloud Router <a class="direct-link" href="#cloud-router" aria-hidden="true"></a></h3>
 <p>Cloud Router enables dynamic route updates between a VPC and on-premises network using BGP (Border Gateway Protocol).</p>
-<pre class="code-block language-hcl"><code class=" language-hcl">resource &quot;google_compute_router&quot; &quot;default&quot; {
-  name    = &quot;cloud-router&quot;
-  network = &quot;default&quot;
+<pre class="code-block language-hcl"><code class=" language-hcl"><span class="token keyword">resource <span class="token type variable">"google_compute_router"</span></span> <span class="token string">"default"</span> <span class="token punctuation">{</span>
+  <span class="token property">name</span>    <span class="token punctuation">=</span> <span class="token string">"cloud-router"</span>
+  <span class="token property">network</span> <span class="token punctuation">=</span> <span class="token string">"default"</span>
 
-  bgp {
-    asn = 64514
-  }
-}
+  <span class="token keyword">bgp</span> <span class="token punctuation">{</span>
+    <span class="token property">asn</span> <span class="token punctuation">=</span> <span class="token number">64514</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
 </code></pre><h3 id="vpc-connector-and-private-service-connect" tabindex="-1">VPC Connector and Private Service Connect <a class="direct-link" href="#vpc-connector-and-private-service-connect" aria-hidden="true"></a></h3>
 <h4 id="vpc-connector" tabindex="-1">VPC Connector <a class="direct-link" href="#vpc-connector" aria-hidden="true"></a></h4>
 <p>VPC Connector facilitates the connection between serverless GCP services and a VPC network, enabling access to resources within the VPC.</p>
 <h4 id="private-service-connect" tabindex="-1">Private Service Connect <a class="direct-link" href="#private-service-connect" aria-hidden="true"></a></h4>
 <p>Private Service Connect allows for secure and private connections to Google Cloud services, third-party services, or your own services.</p>
-<pre class="code-block language-hcl"><code class=" language-hcl">resource &quot;google_service_networking_connection&quot; &quot;private_vpc_connection&quot; {
-  network                 = &quot;default&quot;
-  service                 = &quot;servicenetworking.googleapis.com&quot;
-  reserved_peering_ranges = [&quot;reserved-range&quot;]
-}
+<pre class="code-block language-hcl"><code class=" language-hcl"><span class="token keyword">resource <span class="token type variable">"google_service_networking_connection"</span></span> <span class="token string">"private_vpc_connection"</span> <span class="token punctuation">{</span>
+  <span class="token property">network</span>                 <span class="token punctuation">=</span> <span class="token string">"default"</span>
+  <span class="token property">service</span>                 <span class="token punctuation">=</span> <span class="token string">"servicenetworking.googleapis.com"</span>
+  <span class="token property">reserved_peering_ranges</span> <span class="token punctuation">=</span> <span class="token punctuation">[</span><span class="token string">"reserved-range"</span><span class="token punctuation">]</span>
+<span class="token punctuation">}</span>
 </code></pre><h3 id="conclusion" tabindex="-1">Conclusion <a class="direct-link" href="#conclusion" aria-hidden="true"></a></h3>
 <p>The array of networking services provided by GCP furnishes developers and data engineers with robust tools to architect, secure, and optimize their network infrastructure. Each service is tailored to address specific networking requirements, thereby enabling fine-grained control over network traffic and security policies. Through a thorough understanding and apt utilization of these services, one can significantly enhance the efficiency and security of applications hosted on GCP.</p>
 
