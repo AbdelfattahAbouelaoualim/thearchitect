@@ -1,0 +1,24 @@
+{#- Article card. Expects `post`; optional `featured` (bool). -#}
+<article class="post-preview post-card{% if featured %} post-card--featured{% endif %}">
+  {% if post.data.image %}
+  <a class="post-preview-image post-card-media" href="{{ post.url | url }}" tabindex="-1" aria-hidden="true">
+    <img src="{{ '/img/' + post.data.image | url }}" alt="" loading="lazy">
+  </a>
+  {% endif %}
+  <div class="post-card-body">
+    <div class="post-preview-meta">
+      <span>{{ post.date | readableDate }}</span>
+      <span class="meta-sep" aria-hidden="true">·</span>
+      <span>{{ post.templateContent | readingTime }} min read</span>
+    </div>
+    <h2 class="post-preview-title"><a href="{{ post.url | url }}">{{ post.data.title }}</a></h2>
+    <div class="post-preview-excerpt">
+      <p>{{ post.data.description if (post.data.description and post.data.description != "A complete post.") else (post.templateContent | cleanExcerpt | truncate(featured and 240 or 150)) }}</p>
+    </div>
+    {% if post.data.categories %}
+    <div class="post-card-cats">
+      {%- for cat in post.data.categories | limit(3) %}<a href="{{ '/categories/' | url }}#{{ cat | slug }}">{{ cat }}</a>{%- endfor %}
+    </div>
+    {% endif %}
+  </div>
+</article>

@@ -25,44 +25,10 @@ description: Modern cloud, data, and AI architecture
         <a href="{{ '/blog/' | url }}" class="link-chevron">All articles</a>
       </div>
       
-      {%- set recentPosts = collections.posts | limit(4) -%}
+      {%- set recentPosts = collections.posts | limit(5) -%}
       {%- for post in recentPosts %}
-      <article class="post-preview">
-        {% if post.data.image %}
-        <div class="post-preview-image mb-3">
-          <a href="{{ post.url | url }}">
-            <img 
-              src="{{ '/img/' + post.data.image | url }}" 
-              alt="{{ post.data.title }}"
-              loading="lazy"
-              class="img-fluid w-100">
-          </a>
-        </div>
-        {% endif %}
-        
-        <h2 class="post-preview-title">
-          <a href="{{ post.url | url }}">{{ post.data.title }}</a>
-        </h2>
-        
-        <div class="post-preview-meta">
-          <span><i class="far fa-calendar-alt mr-1"></i> {{ post.date | readableDate }}</span>
-          {% if post.data.categories %}
-          <span class="ml-3">
-            <i class="far fa-folder-open mr-1"></i>
-            {%- for cat in post.data.categories -%}
-              <a href="{{ '/categories/' | url }}#{{ cat | slug }}">{{ cat }}</a>
-              {%- if not loop.last %}, {% endif -%}
-            {%- endfor -%}
-          </span>
-          {% endif %}
-        </div>
-        
-        <div class="post-preview-excerpt">
-          <p>{{ post.data.description if (post.data.description and post.data.description != "A complete post.") else (post.templateContent | cleanExcerpt | truncate(200)) }}</p>
-        </div>
-        
-        <a href="{{ post.url | url }}" class="link-chevron">Read article</a>
-      </article>
+      {%- set featured = loop.first %}
+      {% include "post-card.njk" %}
       {%- endfor -%}
       
       <div class="mt-5">
@@ -81,7 +47,7 @@ description: Modern cloud, data, and AI architecture
           
           <div class="sidebar-box">
             <h3 class="sidebar-title">Categories</h3>
-            <ul class="categories-list">
+            <ul class="categories-list categories-chips">
               {%- for cat, posts in collections.categories %}
               <li>
                 <a href="{{ '/categories/' | url }}#{{ cat | slug }}">
