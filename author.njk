@@ -3,20 +3,25 @@ layout: base.njk
 title: Author
 description: "About the author of The Architect: background, education and interests."
 permalink: /author/
-image: "photo_web_site.png"
+image: "author-portrait.jpg"
 ---
+
+<section class="hero hero-small mb-5">
+  <div class="container">
+    <span class="section-label">Author</span>
+    <h1>Abdelfattah Abouelaoualim</h1>
+    <p class="lead mb-0">Ph.D. in Computer Science · Cloud, data and AI architect</p>
+  </div>
+</section>
 
 <div class="container">
   <div class="row">
-    <div class="col-md-9">
+    <div class="col-lg-8">
       <article class="card mb-4">
         <div class="card-body">
-          <div class="author-box">
-            <div class="author-avatar text-center mb-4">
-              <img src="{{ '/img/' + image | url }}" alt="The Architect" class="img-fluid w-100">
-            </div>
+          <div class="author-profile">
+            <img class="author-portrait" src="{{ '/img/' + image | url }}?v={{ buildId }}" alt="Portrait of Abdelfattah Abouelaoualim" width="400" height="400">
             <div class="author-description">
-              <h1 class="h2 mb-4">About the author</h1>
               <p>Abdelfattah Abouelaoualim is a seasoned expert in cloud architecture, data engineering, machine learning, and DevOps,
                 boasting over 17 years of extensive experience across multiple industries. Holding a Ph.D. in Computer Science from
                 Université Paris-Saclay, a Master's degree in Mathematics and Computer Science from ENSIMAG, and a Specialized Master's
@@ -31,11 +36,11 @@ image: "photo_web_site.png"
               <p>Abdelfattah is passionate about data, cloud, and advanced analytics, always staying ahead with continuous learning
                 and innovation.</p>
               <div class="author-social cta-pair mt-4">
-                <a href="https://github.com/AbdelfattahAbouelaoualim" target="_blank" class="btn btn-outline-primary">
+                <a href="https://github.com/AbdelfattahAbouelaoualim" target="_blank" rel="noopener" class="btn btn-outline-primary">
                   <i class="fab fa-github"></i>
                   GitHub
                 </a>
-                <a href="https://www.linkedin.com/in/ia-ds-bg/" target="_blank" class="btn btn-outline-primary">
+                <a href="https://www.linkedin.com/in/ia-ds-bg/" target="_blank" rel="noopener" class="btn btn-outline-primary">
                   <i class="fab fa-linkedin"></i>
                   LinkedIn
                 </a>
@@ -45,9 +50,22 @@ image: "photo_web_site.png"
         </div>
       </article>
     </div>
-    <div class="col-md-3">
-      <aside
-        class="sidebar sidebar-sticky"><!-- La section Categories a été supprimée -->
+    <div class="col-lg-4">
+      <aside class="sidebar">
+        <div class="sidebar-sticky">
+          <div class="sidebar-box">
+            <h3 class="sidebar-title">The blog</h3>
+            <p>{{ metadata.description }}</p>
+            <a href="{{ '/blog/' | url }}" class="btn btn-outline-primary btn-sm">Read the articles</a>
+          </div>
+          <div class="sidebar-box">
+            <h3 class="sidebar-title">Follow Me</h3>
+            <div class="social-media">
+              <a href="https://github.com/AbdelfattahAbouelaoualim" target="_blank" rel="noopener" title="GitHub"><i class="fab fa-github"></i></a>
+              <a href="https://www.linkedin.com/in/ia-ds-bg/" target="_blank" rel="noopener" title="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+            </div>
+          </div>
+        </div>
       </aside>
     </div>
   </div>

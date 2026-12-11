@@ -3,22 +3,23 @@ layout: base.njk
 title: About
 description: "What The Architect covers: notes on architecture, machine learning and graph data."
 permalink: /about/
-image: "about.webp"
 ---
+
+<section class="hero hero-small mb-5">
+  <div class="container">
+    <span class="section-label">About</span>
+    <h1>Welcome to The Architect</h1>
+    <p class="lead mb-0">This blog is dedicated to exploring modern architectures for cloud, data, and artificial intelligence.</p>
+  </div>
+</section>
 
 <div class="container">
   <div class="row">
-    <div class="col-md-9">
+    <div class="col-lg-8">
       <article class="card mb-4">
         <div class="card-body">
           <div class="author-box">
-            <div class="author-avatar text-center mb-4">
-              <img src="{{ '/img/' + image | url }}" alt="Author photo" class="img-fluid w-100">
-            </div>
-            
             <div class="author-description">
-              <h1 class="h2 mb-4">Welcome to The Architect</h1>
-              <p class="lead mb-4">This blog is dedicated to exploring modern architectures for cloud, data, and artificial intelligence.</p>
               
               <p>Our mission is to provide in-depth analysis and practical perspectives on emerging technologies that are shaping the future of the field. Through our articles, we share concrete experiences, tutorials, and thoughts on best practices in systems architecture.</p>
               
@@ -93,7 +94,7 @@ image: "about.webp"
       </article>
     </div>
     
-    <div class="col-md-3">
+    <div class="col-lg-4">
       <aside class="sidebar sidebar-sticky">
         <div class="sidebar-box">
           <h3 class="sidebar-title">Follow Me</h3>

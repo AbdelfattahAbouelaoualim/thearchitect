@@ -1135,3 +1135,25 @@ h3, .h3, h4, .h4 { letter-spacing: -0.004em; }
 /* footer */
 .footer h5 { color: var(--copper-light); }
 .footer-bottom p { color: #8b8c91; }
+
+
+/* ---------- Page headers and author profile ---------- */
+.author-profile { display: flex; gap: 36px; align-items: flex-start; }
+.author-portrait {
+  flex: 0 0 148px; width: 148px; height: 148px; border-radius: 50%; object-fit: cover;
+  box-shadow: 0 0 0 1px var(--line), 0 0 0 6px var(--paper), 0 0 0 7px rgba(143, 109, 44, 0.45);
+}
+/* a page header band already provides the top spacing */
+.hero-small + .container .card { margin-top: 0; }
+.hero-small + .container .row:has(> [class*="col-"] > .card) > [class*="col-"] > .sidebar { margin-top: 0; }
+@media (max-width: 767.98px) {
+  .author-profile { flex-direction: column; gap: 28px; }
+  .author-portrait { flex-basis: auto; width: 120px; height: 120px; }
+}
+.sidebar-more {
+  display: inline-block; margin-top: 16px; font-size: 14px; font-weight: 500;
+  color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--copper);
+}
+.sidebar-more:hover { color: var(--copper); text-decoration: none; }
+.category-section .post-card { margin-bottom: 20px; }
+.category-section { scroll-margin-top: 96px; }

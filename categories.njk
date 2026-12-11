@@ -8,6 +8,7 @@ permalink: /categories/
 <!-- Hero Section -->
 <section class="hero hero-small mb-5">
   <div class="container">
+    <span class="section-label">Index</span>
     <h1>Categories</h1>
     <p class="lead mb-0">Explore articles by category</p>
   </div>
@@ -22,44 +23,7 @@ permalink: /categories/
         
         <div class="category-posts">
           {%- for post in posts %}
-          <article class="post-preview post-preview-small">
-            {% if post.data.cover or post.data.image %}
-            <div class="row">
-              <div class="col-md-4">
-                <div class="post-preview-image{% if post.data.cover %} is-cover{% endif %}">
-                  <a href="{{ post.url | url }}">
-                    <img 
-                      src="{{ '/img/' + (post.data.cover or post.data.image) | url }}?v={{ buildId }}" 
-                      alt="{{ post.data.title }}"
-                      loading="lazy"
-                      class="img-fluid rounded">
-                  </a>
-                </div>
-              </div>
-              <div class="col-md-8">
-                <h3 class="post-preview-title">
-                  <a href="{{ post.url | url }}">{{ post.data.title }}</a>
-                </h3>
-                <div class="post-preview-meta">
-                  <span><i class="far fa-calendar-alt mr-1"></i> {{ post.date | readableDate }}</span>
-                </div>
-                <div class="post-preview-excerpt">
-                  <p>{{ post.data.description if (post.data.description and post.data.description != "A complete post.") else (post.templateContent | cleanExcerpt | truncate(150)) }}</p>
-                </div>
-              </div>
-            </div>
-            {% else %}
-            <h3 class="post-preview-title">
-              <a href="{{ post.url | url }}">{{ post.data.title }}</a>
-            </h3>
-            <div class="post-preview-meta">
-              <span><i class="far fa-calendar-alt mr-1"></i> {{ post.date | readableDate }}</span>
-            </div>
-            <div class="post-preview-excerpt">
-              <p>{{ post.data.description if (post.data.description and post.data.description != "A complete post.") else (post.templateContent | cleanExcerpt | truncate(150)) }}</p>
-            </div>
-            {% endif %}
-          </article>
+          {% include "post-card.njk" %}
           {%- endfor %}
         </div>
       </section>
@@ -91,7 +55,10 @@ permalink: /categories/
           
           <div class="sidebar-box">
             <h3 class="sidebar-title">Follow Me</h3>
-            <!-- ... existing code ... -->
+            <div class="social-media">
+              <a href="https://github.com/AbdelfattahAbouelaoualim" target="_blank" rel="noopener" title="GitHub"><i class="fab fa-github"></i></a>
+              <a href="https://www.linkedin.com/in/ia-ds-bg/" target="_blank" rel="noopener" title="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+            </div>
           </div>
         </div>
       </aside>
