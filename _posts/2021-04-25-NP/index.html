@@ -11,10 +11,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
-    <link rel="stylesheet" href="/css/theme-architect.css?v=mxiomgxd">
+    <link rel="stylesheet" href="/css/theme-architect.css?v=mxioy2na">
      <!-- Prism CSS for code syntax highlighting -->
     <link
-    rel="stylesheet" href="/css/prism.css?v=mxiomgxd"> <!-- Favicons -->
+    rel="stylesheet" href="/css/prism.css?v=mxioy2na"> <!-- Favicons -->
     <link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon-16x16.png">
@@ -84,7 +84,7 @@
           <h1 class="article-title">How to transfer a Neo4j graph to a Python graph</h1>
           <div class="article-meta">
             <span><i class="far fa-calendar-alt mr-1"></i> 25 Apr 2021</span>
-            <span class="ml-3"><i class="far fa-clock mr-1"></i> 1 min read</span>
+            <span class="ml-3"><i class="far fa-clock mr-1"></i> 4 min read</span>
             
             <span class="ml-3">
               <i class="far fa-folder-open mr-1"></i><a href="/categories/#data-science">Data Science</a></span>
@@ -94,22 +94,34 @@
 
         
         <div class="article-image mb-4 is-cover">
-          <img src="/img/covers/graph-db-to-python.svg?v=mxiomgxd" alt="" class="img-fluid w-100">
+          <img src="/img/covers/graph-db-to-python.svg?v=mxioy2na" alt="" class="img-fluid w-100">
         </div>
         
 
         <div class="article-content">
           <p>Neo4j contains libraries such as GDS and APOC which allow the use of already existing advanced methods and algorithms. But if that’s not enough, in this jupyter notebook, I want to show that we can get the results of Cypher queries on a Python environment and using specialized graph libraries such as networkx we can use advanced algorithms, make measurements and machine learning over graphs.</p>
+<p>The graph used here is a publication graph, with authors and their articles; its data comes from a public dataset of scientific publications, prepared in <a href="/_posts/2021-04-26-PN/">a companion article</a>. The steps are always the same, whatever the graph:</p>
+<ol>
+<li>connect to Neo4j and run a Cypher query;</li>
+<li>copy the nodes and relationships of the result into a networkx graph;</li>
+<li>work on that graph with the Python ecosystem.</li>
+</ol>
+<h2 id="connecting-to-neo4j" tabindex="-1">Connecting to Neo4j <a class="direct-link" href="#connecting-to-neo4j" aria-hidden="true"></a></h2>
+<p>The official driver is the only package needed on the Neo4j side.</p>
 <pre class="code-block language-python"><code class=" language-python">! pip install neo4j
-</code></pre><pre class="code-block language-python"><code class=" language-python">! pip install py2neo
 </code></pre><pre class="code-block language-python"><code class=" language-python"><span class="token keyword">from</span> neo4j <span class="token keyword">import</span> GraphDatabase
-</code></pre><pre class="code-block language-python"><code class=" language-python">uri <span class="token operator">=</span> <span class="token string">"neo4j://localhost:7687"</span>
+</code></pre><p>The driver takes the address of the database and the credentials. A session is then opened to run queries.</p>
+<pre class="code-block language-python"><code class=" language-python">uri <span class="token operator">=</span> <span class="token string">"neo4j://localhost:7687"</span>
 </code></pre><pre class="code-block language-python"><code class=" language-python">connect <span class="token operator">=</span> GraphDatabase<span class="token punctuation">.</span>driver<span class="token punctuation">(</span>uri<span class="token punctuation">,</span> auth<span class="token operator">=</span><span class="token punctuation">(</span><span class="token string">"neo4j"</span><span class="token punctuation">,</span> <span class="token string">"************"</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
 </code></pre><pre class="code-block language-python"><code class=" language-python">session <span class="token operator">=</span> connect<span class="token punctuation">.</span>session<span class="token punctuation">(</span><span class="token punctuation">)</span>
-</code></pre><pre class="code-block language-python"><code class=" language-python">query <span class="token operator">=</span> <span class="token string">"match (n)-[p]->(m), (m)-[r]->(j) return *"</span>
+</code></pre><h2 id="running-the-query" tabindex="-1">Running the query <a class="direct-link" href="#running-the-query" aria-hidden="true"></a></h2>
+<p>The Cypher query selects every path made of two consecutive relationships, and returns all the nodes and relationships on these paths. It is a simple way to extract a connected piece of the graph. On a large database, restrict the pattern with labels or add a <code>LIMIT</code>, because everything returned is loaded in the memory of the Python process.</p>
+<pre class="code-block language-python"><code class=" language-python">query <span class="token operator">=</span> <span class="token string">"match (n)-[p]->(m), (m)-[r]->(j) return *"</span>
 </code></pre><pre class="code-block language-python"><code class=" language-python">results <span class="token operator">=</span> session<span class="token punctuation">.</span>run<span class="token punctuation">(</span>query<span class="token punctuation">)</span>
-</code></pre><pre class="code-block language-python"><code class=" language-python"><span class="token keyword">import</span> networkx <span class="token keyword">as</span> nx
-</code></pre><pre class="code-block language-python"><code class=" language-python">G <span class="token operator">=</span> nx<span class="token punctuation">.</span>Graph<span class="token punctuation">(</span><span class="token punctuation">)</span>
+</code></pre><h2 id="building-the-networkx-graph" tabindex="-1">Building the networkx graph <a class="direct-link" href="#building-the-networkx-graph" aria-hidden="true"></a></h2>
+<pre class="code-block language-python"><code class=" language-python"><span class="token keyword">import</span> networkx <span class="token keyword">as</span> nx
+</code></pre><p>The result of a query can be seen as a table of records, but also as a graph: <code>results.graph()</code> gathers every distinct node and relationship of the result. Each node is added to the networkx graph with its labels and properties as attributes, and each relationship becomes an edge that keeps its type and properties.</p>
+<pre class="code-block language-python"><code class=" language-python">G <span class="token operator">=</span> nx<span class="token punctuation">.</span>Graph<span class="token punctuation">(</span><span class="token punctuation">)</span>
 
 nodes <span class="token operator">=</span> <span class="token builtin">list</span><span class="token punctuation">(</span>results<span class="token punctuation">.</span>graph<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">.</span>_nodes<span class="token punctuation">.</span>values<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
 <span class="token keyword">for</span> node <span class="token keyword">in</span> nodes<span class="token punctuation">:</span>
@@ -118,7 +130,9 @@ nodes <span class="token operator">=</span> <span class="token builtin">list</sp
 rels <span class="token operator">=</span> <span class="token builtin">list</span><span class="token punctuation">(</span>results<span class="token punctuation">.</span>graph<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">.</span>_relationships<span class="token punctuation">.</span>values<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
 <span class="token keyword">for</span> rel <span class="token keyword">in</span> rels<span class="token punctuation">:</span>
     G<span class="token punctuation">.</span>add_edge<span class="token punctuation">(</span>rel<span class="token punctuation">.</span>start_node<span class="token punctuation">.</span><span class="token builtin">id</span><span class="token punctuation">,</span> rel<span class="token punctuation">.</span>end_node<span class="token punctuation">.</span><span class="token builtin">id</span><span class="token punctuation">,</span> key<span class="token operator">=</span>rel<span class="token punctuation">.</span><span class="token builtin">id</span><span class="token punctuation">,</span> <span class="token builtin">type</span><span class="token operator">=</span>rel<span class="token punctuation">.</span><span class="token builtin">type</span><span class="token punctuation">,</span> properties<span class="token operator">=</span>rel<span class="token punctuation">.</span>_properties<span class="token punctuation">)</span>
-</code></pre><pre class="code-block language-python"><code class=" language-python"><span class="token keyword">import</span> matplotlib<span class="token punctuation">.</span>pyplot <span class="token keyword">as</span> plt
+</code></pre><p><code>nx.Graph()</code> is an undirected graph with at most one edge between two nodes. This is enough for the measures below. To keep the direction of the relationships, or several relationships between the same two nodes, use <code>nx.DiGraph()</code> or <code>nx.MultiDiGraph()</code> instead.</p>
+<h2 id="drawing-the-graph" tabindex="-1">Drawing the graph <a class="direct-link" href="#drawing-the-graph" aria-hidden="true"></a></h2>
+<pre class="code-block language-python"><code class=" language-python"><span class="token keyword">import</span> matplotlib<span class="token punctuation">.</span>pyplot <span class="token keyword">as</span> plt
 <span class="token operator">%</span>matplotlib inline
 plt<span class="token punctuation">.</span>style<span class="token punctuation">.</span>use<span class="token punctuation">(</span><span class="token string">'ggplot'</span><span class="token punctuation">)</span>
 </code></pre><pre class="code-block language-python"><code class=" language-python">options <span class="token operator">=</span> <span class="token punctuation">{</span>
@@ -131,12 +145,15 @@ plt<span class="token punctuation">.</span>figure<span class="token punctuation"
 nx<span class="token punctuation">.</span>draw<span class="token punctuation">(</span>G<span class="token punctuation">,</span> with_labels <span class="token operator">=</span> <span class="token boolean">False</span><span class="token punctuation">,</span> <span class="token operator">**</span>options<span class="token punctuation">)</span>
 plt<span class="token punctuation">.</span>show<span class="token punctuation">(</span><span class="token punctuation">)</span>
 </code></pre><p><img src="/img/Neo4j_to_Python/output_12_1.png" alt="png"></p>
+<p>The drawing shows the general shape: a few large hubs surrounded by many small nodes. Beyond a thousand nodes, a picture says little more than that, and numbers become more useful.</p>
+<h2 id="size-and-degree-distribution" tabindex="-1">Size and degree distribution <a class="direct-link" href="#size-and-degree-distribution" aria-hidden="true"></a></h2>
 <pre class="code-block language-python"><code class=" language-python"><span class="token keyword">print</span><span class="token punctuation">(</span>nx<span class="token punctuation">.</span>info<span class="token punctuation">(</span>G<span class="token punctuation">)</span><span class="token punctuation">)</span>
 </code></pre><p>Name:<br>
 Type: Graph<br>
 Number of nodes: 1411<br>
 Number of edges: 1679<br>
 Average degree:   2.3799</p>
+<p>The graph has 1,411 nodes and 1,679 edges, an average of 2.4 connections per node. The average hides large differences, which the degree distribution reveals. The degree of a node is its number of connections; <code>nx.degree_histogram</code> counts how many nodes have each degree.</p>
 <pre class="code-block language-python"><code class=" language-python">degree_freq <span class="token operator">=</span> nx<span class="token punctuation">.</span>degree_histogram<span class="token punctuation">(</span>G<span class="token punctuation">)</span>
 y <span class="token operator">=</span> degree_freq
 plt<span class="token punctuation">.</span>figure<span class="token punctuation">(</span>figsize<span class="token operator">=</span><span class="token punctuation">(</span><span class="token number">8</span><span class="token punctuation">,</span> <span class="token number">8</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
@@ -144,6 +161,7 @@ plt<span class="token punctuation">.</span>stem<span class="token punctuation">(
 plt<span class="token punctuation">.</span>ylabel<span class="token punctuation">(</span><span class="token string">"Frequence"</span><span class="token punctuation">)</span>
 plt<span class="token punctuation">.</span>xlabel<span class="token punctuation">(</span><span class="token string">"Degre"</span><span class="token punctuation">)</span>
 </code></pre><p><img src="/img/Neo4j_to_Python/output_14_2.png" alt="png"></p>
+<p>Most nodes have a very small degree and a few have a very large one. On logarithmic axes, such a distribution looks roughly like a descending line, the signature of many real networks.</p>
 <pre class="code-block language-python"><code class=" language-python">plt<span class="token punctuation">.</span>figure<span class="token punctuation">(</span>figsize<span class="token operator">=</span><span class="token punctuation">(</span><span class="token number">8</span><span class="token punctuation">,</span> <span class="token number">8</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
 plt<span class="token punctuation">.</span>loglog<span class="token punctuation">(</span>y<span class="token punctuation">,</span> <span class="token string">'b-'</span><span class="token punctuation">)</span>
 plt<span class="token punctuation">.</span>ylabel<span class="token punctuation">(</span><span class="token string">"log-Frequence"</span><span class="token punctuation">)</span>
@@ -154,6 +172,9 @@ plt<span class="token punctuation">.</span>xlabel<span class="token punctuation"
 <span class="token keyword">print</span><span class="token punctuation">(</span><span class="token string-interpolation"><span class="token string">f'Minimum degree: </span><span class="token interpolation"><span class="token punctuation">{</span>degrees<span class="token punctuation">[</span><span class="token operator">-</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">}</span></span><span class="token string">'</span></span><span class="token punctuation">)</span>
 </code></pre><p>Maximum degree: 97<br>
 Minimum degree: 1</p>
+<p>The best connected node has 97 neighbours, the least connected only one.</p>
+<h2 id="degree-centrality" tabindex="-1">Degree centrality <a class="direct-link" href="#degree-centrality" aria-hidden="true"></a></h2>
+<p>Degree centrality is the degree of a node divided by the largest possible degree, that is the number of other nodes. It ranges from 0 to 1 and is the simplest measure of the importance of a node.</p>
 <pre class="code-block language-python"><code class=" language-python"><span class="token keyword">def</span> <span class="token function">get_second_elem</span><span class="token punctuation">(</span>iterable<span class="token punctuation">)</span><span class="token punctuation">:</span>
     <span class="token keyword">return</span> iterable<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span>
 </code></pre><pre class="code-block language-python"><code class=" language-python">all_deg <span class="token operator">=</span> <span class="token builtin">sorted</span><span class="token punctuation">(</span>nx<span class="token punctuation">.</span>degree_centrality<span class="token punctuation">(</span>G<span class="token punctuation">)</span><span class="token punctuation">.</span>items<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>key<span class="token operator">=</span>get_second_elem<span class="token punctuation">,</span> reverse<span class="token operator">=</span><span class="token boolean">True</span><span class="token punctuation">)</span>
@@ -171,6 +192,7 @@ Minimum degree: 1</p>
 (4198, 0.02340425531914894)<br>
 (4140, 0.02269503546099291)<br>
 (4199, 0.02269503546099291)</p>
+<p>The identifiers alone do not say much. Since each node kept its labels and properties, the ranking can be read again with the business meaning: the loop below walks down the ranking until it meets a node with the label <code>author</code>, and prints its name and topic.</p>
 <pre class="code-block language-python"><code class=" language-python"><span class="token keyword">for</span> d <span class="token keyword">in</span> all_deg<span class="token punctuation">:</span>
     found_first_author_max_degree <span class="token operator">=</span> <span class="token boolean">False</span>
     <span class="token keyword">for</span> node <span class="token keyword">in</span> nodes<span class="token punctuation">:</span>
@@ -186,6 +208,17 @@ Minimum degree: 1</p>
 </code></pre><p>The author 4001 has the max degree centrality 0.005673758865248227<br>
 His name:   Attwood, Kristopher M<br>
 His topic:  sarcopenia</p>
+<p>The ten most central nodes of the graph are therefore not authors: the hubs carry other labels. The first author appears further down the ranking, with a much lower centrality.</p>
+<h2 id="going-further" tabindex="-1">Going further <a class="direct-link" href="#going-further" aria-hidden="true"></a></h2>
+<p>Once the graph is in networkx, the rest of the library is available with the same few lines: other centrality measures such as betweenness or PageRank, community detection, shortest paths, or the export of features for a machine learning model.</p>
+<p>Two limits are worth keeping in mind. networkx keeps the whole graph in memory and runs on one machine, so it suits graphs of up to a few million edges. For larger graphs, it is better to run the algorithms inside the database, with the GDS library, and to bring only the results to Python.</p>
+<h2 id="notes-on-library-versions" tabindex="-1">Notes on library versions <a class="direct-link" href="#notes-on-library-versions" aria-hidden="true"></a></h2>
+<p>This notebook was written in 2021. With current versions of the libraries, three details change:</p>
+<ul>
+<li><code>nx.info</code> was removed in networkx 3.0. <code>print(G)</code> gives the same summary.</li>
+<li>The code reads private attributes of the driver objects (<code>_nodes</code>, <code>_labels</code>, <code>_properties</code>). The public equivalents are <code>graph.nodes</code>, <code>graph.relationships</code>, <code>node.labels</code> and <code>dict(node)</code>.</li>
+<li>In version 5 of the driver, <code>node.id</code> is deprecated in favour of <code>node.element_id</code>.</li>
+</ul>
 
         </div>
 

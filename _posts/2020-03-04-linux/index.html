@@ -4,17 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Performance Tuning in Linux for Data Engineers | The Architect</title>
-    <meta name="description" content="Understanding the memory usage is paramount for performance tuning. The free and vmstat commands are instrumental in this regard. Swappiness is a property…"> <!-- CSS -->
+    <meta name="description" content="Where to look and what to adjust when a data workload is slow on Linux: memory and swap, file system mount options, network buffers and monitoring tools."> <!-- CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
-    <link rel="stylesheet" href="/css/theme-architect.css?v=mxiomgxd">
+    <link rel="stylesheet" href="/css/theme-architect.css?v=mxioy2na">
      <!-- Prism CSS for code syntax highlighting -->
     <link
-    rel="stylesheet" href="/css/prism.css?v=mxiomgxd"> <!-- Favicons -->
+    rel="stylesheet" href="/css/prism.css?v=mxioy2na"> <!-- Favicons -->
     <link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon-16x16.png">
@@ -23,7 +23,7 @@
     <link rel="alternate" type="application/atom+xml" href="/feed.xml" title="The Architect">
     <meta property="og:site_name" content="The Architect">
     <meta property="og:title" content="Performance Tuning in Linux for Data Engineers">
-    <meta property="og:description" content="Understanding the memory usage is paramount for performance tuning. The free and vmstat commands are instrumental in this regard. Swappiness is a property…">
+    <meta property="og:description" content="Where to look and what to adjust when a data workload is slow on Linux: memory and swap, file system mount options, network buffers and monitoring tools.">
     <meta property="og:url" content="https://www.thearchitect.page/_posts/2020-03-04-linux/">
     <meta property="og:type" content="article">
     <meta property="og:image" content="https://www.thearchitect.page/img/linux.webp">
@@ -84,7 +84,7 @@
           <h1 class="article-title">Performance Tuning in Linux for Data Engineers</h1>
           <div class="article-meta">
             <span><i class="far fa-calendar-alt mr-1"></i> 04 Mar 2020</span>
-            <span class="ml-3"><i class="far fa-clock mr-1"></i> 1 min read</span>
+            <span class="ml-3"><i class="far fa-clock mr-1"></i> 3 min read</span>
             
             <span class="ml-3">
               <i class="far fa-folder-open mr-1"></i><a href="/categories/#computer-science">Computer Science</a>, <a href="/categories/#data-engineering">Data Engineering</a></span>
@@ -94,37 +94,63 @@
 
         
         <div class="article-image mb-4 is-cover">
-          <img src="/img/covers/linux.svg?v=mxiomgxd" alt="" class="img-fluid w-100">
+          <img src="/img/covers/linux.svg?v=mxioy2na" alt="" class="img-fluid w-100">
         </div>
         
 
         <div class="article-content">
-          <h3 id="memory-management" tabindex="-1">Memory Management <a class="direct-link" href="#memory-management" aria-hidden="true"></a></h3>
-<h4 id="monitoring-memory-usage" tabindex="-1">Monitoring Memory Usage <a class="direct-link" href="#monitoring-memory-usage" aria-hidden="true"></a></h4>
-<p>Understanding the memory usage is paramount for performance tuning. The free and vmstat commands are instrumental in this regard.</p>
+          <p>Data workloads stress a machine in predictable ways: they fill memory, read and write large files, and move a lot of data over the network. This article goes through these three areas and, for each, shows how to observe what the system is doing and which settings are worth knowing.</p>
+<p>One rule comes before all the others: measure first, then change one setting at a time, then measure again. A setting that helps one workload can hurt another, and the defaults of a modern kernel are good for most cases.</p>
+<h2 id="memory" tabindex="-1">Memory <a class="direct-link" href="#memory" aria-hidden="true"></a></h2>
+<h3 id="reading-memory-usage" tabindex="-1">Reading memory usage <a class="direct-link" href="#reading-memory-usage" aria-hidden="true"></a></h3>
 <pre class="code-block language-bash"><code class=" language-bash">$ <span class="token function">free</span> <span class="token parameter variable">-m</span>
-$ <span class="token function">vmstat</span> <span class="token parameter variable">-s</span>
-</code></pre><h4 id="adjusting-swappiness" tabindex="-1">Adjusting Swappiness <a class="direct-link" href="#adjusting-swappiness" aria-hidden="true"></a></h4>
-<p>Swappiness is a property that affects how often your system swaps data out of RAM to the swap space. Lowering the swappiness value can potentially improve system performance.</p>
-<pre class="code-block language-bash"><code class=" language-bash">$ <span class="token function">sysctl</span> <span class="token assign-left variable">vm.swappiness</span><span class="token operator">=</span><span class="token number">10</span>
-</code></pre><h3 id="file-system-optimization" tabindex="-1">File System Optimization <a class="direct-link" href="#file-system-optimization" aria-hidden="true"></a></h3>
-<h4 id="choosing-the-right-file-system" tabindex="-1">Choosing the Right File System <a class="direct-link" href="#choosing-the-right-file-system" aria-hidden="true"></a></h4>
-<p>File systems like ext4 and XFS are known for their robustness and performance. ext4 often strikes a good balance between performance and features.</p>
-<h3 id="mount-options" tabindex="-1">Mount Options <a class="direct-link" href="#mount-options" aria-hidden="true"></a></h3>
-<p>Utilizing mount options like noatime and nodiratime can reduce filesystem overhead.</p>
-<pre class="code-block language-bash"><code class=" language-bash">$ <span class="token function">mount</span> <span class="token parameter variable">-o</span> remount,noatime,nodiratime /dev/sda1 /
-</code></pre><h3 id="network-optimization" tabindex="-1">Network Optimization <a class="direct-link" href="#network-optimization" aria-hidden="true"></a></h3>
-<h4 id="kernel-parameter-tuning" tabindex="-1">Kernel Parameter Tuning <a class="direct-link" href="#kernel-parameter-tuning" aria-hidden="true"></a></h4>
-<p>Adjusting kernel parameters such as net.core.rmem_max and net.core.wmem_max can enhance network performance.</p>
-<pre class="code-block language-bash"><code class=" language-bash">$ <span class="token function">sysctl</span> <span class="token parameter variable">-w</span> <span class="token assign-left variable">net.core.rmem_max</span><span class="token operator">=</span><span class="token number">16777216</span>
-$ <span class="token function">sysctl</span> <span class="token parameter variable">-w</span> <span class="token assign-left variable">net.core.wmem_max</span><span class="token operator">=</span><span class="token number">16777216</span>
-</code></pre><h3 id="monitoring-and-profiling" tabindex="-1">Monitoring and Profiling <a class="direct-link" href="#monitoring-and-profiling" aria-hidden="true"></a></h3>
-<h4 id="tools-for-the-job" tabindex="-1">Tools for the Job <a class="direct-link" href="#tools-for-the-job" aria-hidden="true"></a></h4>
-<p>dstat and htop are powerful tools for monitoring and profiling system resources.</p>
-<pre class="code-block language-bash"><code class=" language-bash">$ dstat <span class="token parameter variable">-cdngy</span>
-$ <span class="token function">htop</span>
-</code></pre><h3 id="conclusion" tabindex="-1">Conclusion <a class="direct-link" href="#conclusion" aria-hidden="true"></a></h3>
-<p>Performance tuning in Linux is a vast yet crucial domain, especially for data engineers looking to get the most out of their systems. The techniques discussed above are just the tip of the iceberg but can significantly enhance system efficiency when applied judiciously.</p>
+$ <span class="token function">vmstat</span> <span class="token number">1</span>
+</code></pre><p><code>free -m</code> shows memory in megabytes. The column to read is <code>available</code>, not <code>free</code>. Linux uses idle memory to cache file contents, so <code>free</code> is often small on a healthy system. <code>available</code> estimates how much memory applications can still obtain, because the cache can be released when needed.</p>
+<p><code>vmstat 1</code> prints one line per second. Two groups of columns matter here:</p>
+<ul>
+<li><code>si</code> and <code>so</code>, the amount of memory swapped in and out. Values that stay above zero mean the machine is short of memory and is paying for it in disk access.</li>
+<li><code>wa</code>, the share of CPU time spent waiting for input and output.</li>
+</ul>
+<p><code>vmstat -s</code> gives the same counters as totals since boot.</p>
+<h3 id="adjusting-swappiness" tabindex="-1">Adjusting swappiness <a class="direct-link" href="#adjusting-swappiness" aria-hidden="true"></a></h3>
+<p><code>vm.swappiness</code> tells the kernel how to choose, when memory runs short, between two options: moving application memory to swap, or dropping cached file data. The default is 60. A lower value makes the kernel prefer dropping cache and keeping application memory in RAM.</p>
+<pre class="code-block language-bash"><code class=" language-bash">$ <span class="token function">sysctl</span> vm.swappiness            <span class="token comment"># read the current value</span>
+$ <span class="token function">sudo</span> <span class="token function">sysctl</span> <span class="token assign-left variable">vm.swappiness</span><span class="token operator">=</span><span class="token number">10</span>    <span class="token comment"># change it until the next reboot</span>
+</code></pre><p>A low value suits processes that hold a large heap, such as a database or a JVM, which become very slow once part of their memory is on disk. It is not a cure for a machine that simply has too little memory.</p>
+<p>To keep a setting after a reboot, write it in a file under <code>/etc/sysctl.d/</code>:</p>
+<pre class="code-block language-bash"><code class=" language-bash">$ <span class="token builtin class-name">echo</span> <span class="token string">"vm.swappiness=10"</span> <span class="token operator">|</span> <span class="token function">sudo</span> <span class="token function">tee</span> /etc/sysctl.d/99-tuning.conf
+$ <span class="token function">sudo</span> <span class="token function">sysctl</span> <span class="token parameter variable">--system</span>
+</code></pre><h2 id="file-systems" tabindex="-1">File systems <a class="direct-link" href="#file-systems" aria-hidden="true"></a></h2>
+<h3 id="choosing-a-file-system" tabindex="-1">Choosing a file system <a class="direct-link" href="#choosing-a-file-system" aria-hidden="true"></a></h3>
+<p>ext4 and XFS are the two common choices, and both are robust.</p>
+<ul>
+<li><strong>ext4</strong> is the general-purpose default of many distributions. It behaves well across a wide range of workloads.</li>
+<li><strong>XFS</strong> was designed for large files and parallel input and output, which matches many data workloads. Note that an XFS file system can be grown but not shrunk.</li>
+</ul>
+<p>On most systems the choice matters less than the disk itself and the way the application reads and writes.</p>
+<h3 id="mount-options" tabindex="-1">Mount options <a class="direct-link" href="#mount-options" aria-hidden="true"></a></h3>
+<p>By default, Linux records the last time each file was read. This turns reads into small writes.</p>
+<pre class="code-block language-bash"><code class=" language-bash">$ <span class="token function">sudo</span> <span class="token function">mount</span> <span class="token parameter variable">-o</span> remount,noatime /dev/sda1 /
+</code></pre><p><code>noatime</code> disables this record for files and directories; it includes <code>nodiratime</code>, so there is no need to give both. The gain is real but modest on current systems, because the default option, <code>relatime</code>, already limits these updates. To make the option permanent, add it to the line of the file system in <code>/etc/fstab</code>.</p>
+<p>Check first that nothing on the machine relies on access times. Some mail and backup tools do.</p>
+<h2 id="network" tabindex="-1">Network <a class="direct-link" href="#network" aria-hidden="true"></a></h2>
+<h3 id="socket-buffers" tabindex="-1">Socket buffers <a class="direct-link" href="#socket-buffers" aria-hidden="true"></a></h3>
+<p>Each network connection has a receive buffer and a send buffer. On fast links carrying large transfers, buffers that are too small limit the throughput.</p>
+<pre class="code-block language-bash"><code class=" language-bash">$ <span class="token function">sudo</span> <span class="token function">sysctl</span> <span class="token parameter variable">-w</span> <span class="token assign-left variable">net.core.rmem_max</span><span class="token operator">=</span><span class="token number">16777216</span>
+$ <span class="token function">sudo</span> <span class="token function">sysctl</span> <span class="token parameter variable">-w</span> <span class="token assign-left variable">net.core.wmem_max</span><span class="token operator">=</span><span class="token number">16777216</span>
+</code></pre><p>These two parameters set the largest buffer, in bytes, that an application may request for a socket: here 16 MB. They do not enlarge every connection. For TCP, the kernel sizes buffers automatically within the limits given by two other parameters, each made of three values (minimum, default, maximum):</p>
+<pre class="code-block language-bash"><code class=" language-bash">$ <span class="token function">sysctl</span> net.ipv4.tcp_rmem net.ipv4.tcp_wmem
+</code></pre><p>Raising these limits helps for long-distance or high-bandwidth transfers. On a local network with short round-trip times, the defaults are usually enough.</p>
+<h2 id="monitoring" tabindex="-1">Monitoring <a class="direct-link" href="#monitoring" aria-hidden="true"></a></h2>
+<p>Tuning without monitoring is guesswork. A few tools cover most needs:</p>
+<pre class="code-block language-bash"><code class=" language-bash">$ <span class="token function">htop</span>            <span class="token comment"># processes, CPU and memory, interactively</span>
+$ iostat <span class="token parameter variable">-x</span> <span class="token number">1</span>     <span class="token comment"># per-disk activity and utilisation</span>
+$ sar <span class="token parameter variable">-n</span> DEV <span class="token number">1</span>    <span class="token comment"># network throughput per interface</span>
+$ dstat <span class="token parameter variable">-cdngy</span>    <span class="token comment"># CPU, disk, network, paging and system on one line</span>
+</code></pre><p><code>iostat</code> and <code>sar</code> belong to the <code>sysstat</code> package. <code>dstat</code> is no longer maintained by its original author; recent distributions ship a compatible replacement under the same name, or its successor <code>dool</code>.</p>
+<p>When a job is slow, these tools answer the first question: is the limit the CPU, the memory, the disk or the network? The answer tells you which section of this article to go back to.</p>
+<h2 id="conclusion" tabindex="-1">Conclusion <a class="direct-link" href="#conclusion" aria-hidden="true"></a></h2>
+<p>Most of the gain comes from finding the real bottleneck, not from changing many settings. Observe the system under its real workload, change one thing, and keep the change only if the measurement improves. The settings above are the ones a data engineer meets most often; each has a default that is reasonable, and a good reason is needed to move away from it.</p>
 
         </div>
 
