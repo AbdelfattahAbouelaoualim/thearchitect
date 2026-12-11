@@ -508,6 +508,183 @@ def m_property_graph():
     return "".join(s)
 
 
+# ---------- December 2026 series ----------
+
+def m_ai_sql():
+    s = []
+    x0, y0, cw, rh = 150, 180, 52, 34
+    for r in range(6):
+        hot = r in (1, 4)
+        s.append(rect(x0, y0 + r * rh, 4 * cw, rh - 6, 4, CU if hot else SOFT, 1.4 if hot else 1.1, CU_WASH if hot else "none"))
+        for c in range(1, 4):
+            s.append(line(x0 + c * cw, y0 + r * rh + 4, x0 + c * cw, y0 + r * rh + rh - 10, FAINT, 1))
+    dx, dy = 470, 280
+    s.append(path(f"M{dx} {dy - 46}L{dx + 46} {dy}L{dx} {dy + 46}L{dx - 46} {dy}Z", CU, 1.8, fill="#17191e"))
+    s.append(text(dx, dy + 5, "AI.IF", CU, 12, "middle"))
+    for r in (1, 4):
+        y = y0 + r * rh + (rh - 6) / 2
+        s.append(path(f"M{x0 + 4 * cw + 6} {y}C{390} {y} {390} {dy} {dx - 50} {dy}", CU, 1.3))
+    for i, lab in enumerate(("yes", "no")):
+        y = dy - 40 + i * 80
+        s.append(arrow(dx + 50, dy, 590, y, SOFT, 1.2, 7))
+        s.append(rect(596, y - 13, 70, 26, 6, CU if i == 0 else SOFT, 1.3, INK))
+        s.append(text(631, y + 4, lab, CU if i == 0 else SOFT, 11, "middle"))
+    return "".join(s)
+
+
+def m_iceberg():
+    s = []
+    top = (CX, 165)
+    mid = [(CX - 120, 245), (CX + 120, 245)]
+    files = [(CX - 210, 340), (CX - 105, 340), (CX + 10, 340), (CX + 120, 340), (CX + 220, 340)]
+    par = [0, 0, 1, 1, 1]
+    for p in mid:
+        s.append(line(top[0], top[1] + 18, p[0], p[1] - 18, SOFT, 1.2))
+    for i, p in enumerate(files):
+        s.append(line(mid[par[i]][0], mid[par[i]][1] + 18, p[0], p[1] - 26, CU if i == 3 else SOFT, 1.6 if i == 3 else 1.1))
+    s.append(rect(top[0] - 70, top[1] - 18, 140, 36, 8, CU, 1.8, "#17191e"))
+    s.append(text(top[0], top[1] + 5, "metadata", CU, 12, "middle"))
+    for p in mid:
+        s.append(rect(p[0] - 62, p[1] - 18, 124, 36, 8))
+        s.append(text(p[0], p[1] + 5, "manifest", SOFT, 11, "middle"))
+    for i, (x, y) in enumerate(files):
+        s.append(rect(x - 32, y - 26, 64, 52, 4, LINE, 1.3, INK))
+        for k in range(3):
+            s.append(line(x - 22, y - 12 + k * 12, x + 22, y - 12 + k * 12, FAINT, 1))
+        if i == 3:
+            s.append(rect(x - 14, y + 34, 28, 22, 3, CU, 1.4, CU_WASH))
+            s.append(text(x, y + 74, "deletion vector", CU, 10, "middle"))
+    s.append(line(CX - 250, 400, CX + 250, 400, FAINT, 1, "3 6"))
+    return "".join(s)
+
+
+def m_fork():
+    s = []
+    y = 290
+    s.append(line(140, y, 360, y, LINE, 1.6))
+    for x in (180, 250, 320):
+        s.append(circle(x, y, 8, LINE, 1.4, INK))
+    s.append(path(f"M360 {y}C420 {y} 420 200 480 200L660 200", CU, 1.8))
+    s.append(path(f"M360 {y}C420 {y} 420 380 480 380L660 380", LINE, 1.6))
+    for x in (520, 590, 650):
+        s.append(node(x, 200, True, 6))
+        s.append(circle(x, 380, 8, LINE, 1.4, INK))
+    s.append(circle(360, y, 12, CU, 1.8, INK))
+    s.append(text(560, 175, "terraform", CU, 12, "middle"))
+    s.append(text(560, 415, "opentofu", SOFT, 12, "middle"))
+    s.append(line(660, 215, 660, 365, FAINT, 1, "3 6"))
+    return "".join(s)
+
+
+def m_replication():
+    s = [cylinder(170, 220, 130, 140, CU)]
+    for k, y in enumerate((170, 330)):
+        s.append(cylinder(520, y, 100, 80))
+        s.append(arrow(310, 290, 505, y + 40, CU if k == 0 else SOFT, 1.6 if k == 0 else 1.2, 9))
+    s.append(text(400, 220, "WAL", SOFT, 11, "middle"))
+    s.append(text(400, 375, "LSN", CU, 11, "middle"))
+    s.append(line(330, 395, 470, 395, FAINT, 1, "3 6"))
+    return "".join(s)
+
+
+def m_protocol():
+    s = []
+    s.append(rect(130, 250, 120, 80, 10, CU, 1.8, "#17191e"))
+    s.append(text(190, 295, "client", CU, 12, "middle"))
+    s.append(circle(CX, 290, 26, LINE, 1.4, INK))
+    s.append(path(f"M{CX - 10} 280L{CX + 10} 280M{CX - 10} 290L{CX + 10} 290M{CX - 10} 300L{CX + 10} 300", SOFT, 1.3))
+    s.append(arrow(254, 280, 368, 280, CU, 1.6, 8))
+    s.append(arrow(368, 302, 254, 302, SOFT, 1.2, 8))
+    for k, y in enumerate((180, 290, 400)):
+        s.append(line(CX + 28, 290, 540, y, SOFT if k != 1 else CU, 1.2 if k != 1 else 1.6))
+        s.append(rect(545, y - 28, 110, 56, 8, CU if k == 1 else LINE, 1.6 if k == 1 else 1.3, INK))
+        s.append(rect(560, y - 6, 60, 8, 4, CU if k == 1 else SOFT, 1, "none"))
+    return "".join(s)
+
+
+def m_inference():
+    s = [circle(CX, 160, 24, CU, 1.8, INK), circle(CX, 160, 7, CU, 0, CU)]
+    xs = [CX - 210, CX - 70, CX + 70, CX + 210]
+    loads = [0.75, 0.3, 0.9, 0.5]
+    for k, x in enumerate(xs):
+        hot = k == 1
+        s.append(path(f"M{CX} 184C{CX} 220 {x} 215 {x} 250", CU if hot else SOFT, 1.8 if hot else 1.1))
+        s.append(rect(x - 50, 252, 100, 150, 10, CU if hot else LINE, 1.8 if hot else 1.4, "#17191e" if hot else INK))
+        s.append(rect(x - 32, 272, 64, 90, 4, SOFT, 1, "none"))
+        h = 90 * loads[k]
+        s.append(rect(x - 32, 362 - h, 64, h, 4, CU if hot else SOFT, 0, CU_WASH if hot else "rgba(255,255,255,0.10)"))
+        s.append(text(x, 386, "KV", CU if hot else SOFT, 11, "middle"))
+    return "".join(s)
+
+
+def m_threads():
+    s = []
+    lanes = [200, 250, 300, 350]
+    for i, y in enumerate(lanes):
+        s.append(line(170, y, 640, y, FAINT, 1))
+        segs = [(180 + 30 * i, 330 + 20 * i), (370 + 10 * i, 520 - 15 * i), (550, 630)]
+        for k, (a, b) in enumerate(segs):
+            hot = k == 1
+            s.append(rect(a, y - 11, b - a, 22, 11, CU if hot else LINE, 1.6 if hot else 1.3, CU_WASH if hot else INK))
+    s.append(text(170, 160, "free-threaded", CU, 12))
+    s.append(line(170, 400, 640, 400, SOFT, 1))
+    return "".join(s)
+
+
+def m_columns():
+    s = []
+    tabs = [(160, 190), (160, 330), (420, 255)]
+    rows = 4
+    for t, (x, y) in enumerate(tabs):
+        hot = t == 2
+        s.append(rect(x, y, 170, 28 + rows * 22, 8, CU if hot else LINE, 1.6 if hot else 1.3, "#17191e" if hot else INK))
+        s.append(line(x, y + 28, x + 170, y + 28, SOFT, 1))
+        for r in range(rows):
+            s.append(rect(x + 14, y + 38 + r * 22, 90 - 10 * r, 7, 3, CU if (hot and r == 1) else SOFT, 1, "none"))
+    links = [((330, 252), (420, 315)), ((330, 392), (420, 337)), ((330, 274), (420, 359))]
+    for k, ((x1, y1), (x2, y2)) in enumerate(links):
+        m = (x1 + x2) / 2
+        s.append(path(f"M{x1} {y1}C{m} {y1} {m} {y2} {x2} {y2}", CU if k < 2 else SOFT, 1.5 if k < 2 else 1.1))
+    s.append(path("M640 220L622 262H644L626 304", CU, 2))
+    return "".join(s)
+
+
+def m_agent_loop():
+    s = [circle(CX, CY, 110, FAINT, 1, "none", "3 6")]
+    pts = [(CX + 110 * math.cos(math.radians(a)), CY + 110 * math.sin(math.radians(a))) for a in (-90, 30, 150)]
+    labs = ["plan", "act", "observe"]
+    for i in range(3):
+        a, b = pts[i], pts[(i + 1) % 3]
+        s.append(path(f"M{a[0]:.1f} {a[1]:.1f}A110 110 0 0 1 {b[0]:.1f} {b[1]:.1f}", CU, 1.6))
+    for i, (x, y) in enumerate(pts):
+        s.append(circle(x, y, 32, CU if i == 1 else LINE, 1.8 if i == 1 else 1.4, "#17191e" if i == 1 else INK))
+        s.append(text(x, y + 4, labs[i], CU if i == 1 else SOFT, 9, "middle", 0))
+    tools = [(pts[1][0] + 120, pts[1][1] - 60), (pts[1][0] + 140, pts[1][1] + 10), (pts[1][0] + 110, pts[1][1] + 80)]
+    for x, y in tools:
+        s.append(line(pts[1][0] + 32, pts[1][1], x - 18, y, SOFT, 1.1))
+        s.append(rect(x - 18, y - 14, 36, 28, 6))
+    s.append(node(CX, CY, True, 7))
+    return "".join(s)
+
+
+def m_graph_tables():
+    s = []
+    for k, x in enumerate((180, 340, 500)):
+        s.append(rect(x, 330, 130, 80, 6, LINE, 1.3, INK))
+        for r in range(1, 4):
+            s.append(line(x, 330 + r * 20, x + 130, 330 + r * 20, FAINT, 1))
+    g = [(220, 200), (330, 160), (420, 220), (520, 170), (600, 230), (300, 250)]
+    es = [(0, 1), (1, 2), (2, 3), (3, 4), (0, 5), (5, 2), (2, 4)]
+    hot = {(1, 2), (2, 3)}
+    for i, j in es:
+        s.append(line(*g[i], *g[j], CU if (i, j) in hot else SOFT, 1.8 if (i, j) in hot else 1.2))
+    for i, (x, y) in enumerate(g):
+        s.append(node(x, y, i in (1, 2, 3), 6))
+    for x in (245, 405, 565):
+        s.append(line(x, 320, x, 270, FAINT, 1, "3 5"))
+    return "".join(s)
+
+
 # ---------- one cover per article ----------
 
 COVERS = {
@@ -532,6 +709,16 @@ COVERS = {
     "property-graph": (m_property_graph, "FIG. 19 — PROPERTY GRAPH"),
     "warehouse-advanced": (lambda: m_table(True), "FIG. 20 — PARTITIONED TABLES"),
     "graph-learning-2026": (lambda: m_classes(False), "FIG. 21 — GRAPH LEARNING"),
+    "bigquery-ai-functions-sql": (m_ai_sql, "FIG. 22 — AI FUNCTIONS IN SQL"),
+    "iceberg-v3-google-cloud-lakehouse": (m_iceberg, "FIG. 23 — OPEN TABLE FORMAT"),
+    "terraform-1-16-opentofu-1-13": (m_fork, "FIG. 24 — DIVERGING FORKS"),
+    "postgresql-19": (m_replication, "FIG. 25 — REPLICATION"),
+    "mcp-stateless-specification-2026": (m_protocol, "FIG. 26 — STATELESS PROTOCOL"),
+    "llm-inference-kubernetes-llm-d": (m_inference, "FIG. 27 — CACHE-AWARE ROUTING"),
+    "python-3-15-data-engineers": (m_threads, "FIG. 28 — PARALLEL THREADS"),
+    "dbt-fusion-engine-2026": (m_columns, "FIG. 29 — COLUMN LINEAGE"),
+    "ai-agents-architecture-2026": (m_agent_loop, "FIG. 30 — AGENT LOOP"),
+    "graph-databases-gql-2026": (m_graph_tables, "FIG. 31 — GRAPH OVER TABLES"),
 }
 
 if __name__ == "__main__":
