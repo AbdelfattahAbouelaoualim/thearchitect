@@ -1,5 +1,5 @@
 /* =========================================================================
-   The Architect — signature theme
+   The Architect: signature theme
    A synthesis of the trialled styles, tuned for a long-form technical blog:
    - dark midnight bands (nav, hero, footer) framing a warm paper reading zone
    - blueprint grid in the hero, gilded hairline beneath it
@@ -1052,7 +1052,7 @@ h3, .h3, h4, .h4 { letter-spacing: -0.004em; }
 .post-card .post-card-media img { display: block; width: 100%; height: auto; }
 
 /* =========================================================================
-   Premium palette pass — onyx, ivory, champagne gold
+   Premium palette pass: onyx, ivory, champagne gold
    (the --copper* variables now hold the gold accent)
    ========================================================================= */
 
@@ -1162,3 +1162,66 @@ h3, .h3, h4, .h4 { letter-spacing: -0.004em; }
 .sidebar-more:hover { color: var(--copper); text-decoration: none; }
 .category-section .post-card { margin-bottom: 20px; }
 .category-section { scroll-margin-top: 96px; }
+
+/* ---------- Author page ---------- */
+.author-hero { padding: 80px 0 56px; }
+.author-hero-grid { display: flex; align-items: center; gap: 48px; }
+.author-hero-portrait {
+  flex: 0 0 184px; width: 184px; height: 184px; border-radius: 50%; object-fit: cover;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 0 0 8px var(--ink), 0 0 0 9px rgba(217, 186, 120, 0.55);
+}
+.author-hero h1 { margin-bottom: 12px; }
+.author-hero .lead { margin-bottom: 28px; }
+.author-hero .btn i { margin-right: 6px; }
+.author-stats {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin: 56px 0 0;
+  border-top: 1px solid var(--ink-line);
+}
+.author-stats > div { padding: 24px 24px 0 0; }
+.author-stats > div + div { padding-left: 24px; border-left: 1px solid var(--ink-line); }
+.author-stats dt {
+  font-family: var(--font-serif); font-weight: 400; font-size: 40px; line-height: 1;
+  color: var(--copper-light); margin-bottom: 10px;
+}
+.author-stats dd { margin: 0; font-size: 14px; line-height: 1.45; color: var(--on-dark-2); }
+.author-h2 { font-family: var(--font-serif); font-size: 28px; font-weight: 400; margin-bottom: 18px; }
+.author-intro { font-size: 19px; line-height: 1.6; color: var(--text); }
+.author-page .card-body p { color: var(--text-2); }
+.author-page .card-body p.author-intro { color: var(--text); }
+.expertise-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.expertise-item { border: 1px solid var(--line); border-radius: var(--r-md); padding: 22px 22px 18px; background: var(--paper); }
+.expertise-num { font-family: var(--font-mono); font-size: 12px; color: var(--copper); letter-spacing: 0.08em; }
+.expertise-item h3 { font-family: var(--font-serif); font-size: 21px; font-weight: 400; margin: 8px 0 8px; }
+.expertise-item p { font-size: 15px; line-height: 1.55; margin: 0; }
+.author-posts { list-style: none; padding: 0; margin: 0; }
+.author-posts li { display: flex; justify-content: space-between; gap: 24px; padding: 14px 0; border-top: 1px solid var(--line); }
+.author-posts li:first-child { border-top: 0; }
+.author-posts a { color: var(--ink); font-weight: 500; text-decoration: none; line-height: 1.45; }
+.author-posts a:hover { color: var(--copper); }
+.author-posts span { flex: 0 0 auto; font-family: var(--font-mono); font-size: 12px; color: var(--text-3); padding-top: 3px; }
+.author-timeline { list-style: none; padding: 0 0 0 18px; margin: 0; border-left: 1px solid var(--line-2); }
+.author-timeline li { position: relative; padding: 0 0 18px; }
+.author-timeline li:last-child { padding-bottom: 0; }
+.author-timeline li::before {
+  content: ""; position: absolute; left: -23px; top: 6px; width: 9px; height: 9px; border-radius: 50%;
+  background: var(--paper); border: 1.5px solid var(--copper);
+}
+.author-timeline strong { display: block; font-size: 15px; font-weight: 600; color: var(--ink); line-height: 1.4; }
+.author-timeline span { display: block; font-size: 14px; color: var(--text-3); margin-top: 2px; }
+.author-certs { list-style: none; padding: 0; margin: 0; }
+.author-certs li { position: relative; padding: 9px 0 9px 22px; font-size: 14.5px; line-height: 1.4; border-top: 1px solid var(--line); }
+.author-certs li:first-child { border-top: 0; padding-top: 0; }
+.author-certs li::before { content: ""; position: absolute; left: 2px; top: 15px; width: 8px; height: 8px; transform: rotate(45deg); border: 1.5px solid var(--copper); }
+.author-certs li:first-child::before { top: 6px; }
+@media (max-width: 991.98px) {
+  .author-stats { grid-template-columns: 1fr 1fr; }
+  .author-stats > div:nth-child(3) { padding-left: 0; border-left: 0; }
+}
+@media (max-width: 767.98px) {
+  .author-hero { padding: 56px 0 40px; }
+  .author-hero-grid { flex-direction: column; align-items: flex-start; gap: 28px; }
+  .author-hero-portrait { flex-basis: auto; width: 128px; height: 128px; }
+  .author-stats dt { font-size: 30px; }
+  .expertise-grid { grid-template-columns: 1fr; }
+  .author-posts li { flex-direction: column; gap: 4px; }
+}
