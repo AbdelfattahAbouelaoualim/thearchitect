@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Distributed LLM Inference on Kubernetes at the End of 2026: Inference Gateways, llm-d 1.0 and GKE | The Architect</title>
+    <meta name="description" content="Why round-robin load balancing fails for LLMs, how the Gateway API Inference Extension and llm-d 1.0 route on KV cache and queue state, and what GKE Inference Gateway manages for you."> <!-- CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+    <link rel="stylesheet" href="/css/theme-architect.css?v=mxj2w0zs">
+     <!-- Prism CSS for code syntax highlighting -->
+    <link
+    rel="stylesheet" href="/css/prism.css?v=mxj2w0zs"> <!-- Favicons -->
+    <link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon-16x16.png">
+    <link rel="manifest" href="/site.webmanifest">
+    <link rel="canonical" href="https://www.thearchitect.page/_posts/2026-12-11-llm-inference-kubernetes-llm-d/">
+    <link rel="alternate" type="application/atom+xml" href="/feed.xml" title="The Architect">
+    <meta property="og:site_name" content="The Architect">
+    <meta property="og:title" content="Distributed LLM Inference on Kubernetes at the End of 2026: Inference Gateways, llm-d 1.0 and GKE">
+    <meta property="og:description" content="Why round-robin load balancing fails for LLMs, how the Gateway API Inference Extension and llm-d 1.0 route on KV cache and queue state, and what GKE Inference Gateway manages for you.">
+    <meta property="og:url" content="https://www.thearchitect.page/_posts/2026-12-11-llm-inference-kubernetes-llm-d/">
+    <meta property="og:type" content="article">
+    <meta property="og:image" content="https://www.thearchitect.page/img/ntop.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    
+    <link rel="mask-icon" href="/img/safari-pinned-tab.svg" color="#5bbad5">
+    <link rel="shortcut icon" href="/favicon.ico?v=2" type="image/x-icon">
+    <meta name="msapplication-TileColor" content="#da532c">
+    <meta name="msapplication-config" content="/img/browserconfig.xml">
+    <meta name="theme-color" content="#0c0d10">
+  </head>
+  <body>
+    
+    
+    <a class="announcement-bar" href="/_posts/2026-12-11-ai-agents-architecture-2026/"><span class="announcement-tag">New</span> Architecture of Production AI Agents at the End of 2026: Loops, Protocols, Evaluation and Security <span aria-hidden="true">→</span></a>
+    
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light sticky-top">
+      <div class="container">
+        <a class="navbar-brand" href="/">The Architect</a>
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-toggle="collapse"
+          data-target="#navbarNav"
+          aria-controls="navbarNav"
+          aria-expanded="false"
+          aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ml-auto">
+              <li class="nav-item ">
+                <a class="nav-link" href="/">Home</a>
+              </li>
+              <li class="nav-item ">
+                <a class="nav-link" href="/about/">About</a>
+              </li>
+              <li class="nav-item ">
+                <a class="nav-link" href="/author/">Author</a>
+              </li>
+              <li class="nav-item ">
+                <a class="nav-link" href="/contact/">Contact</a>
+              </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+    <!-- Main Content -->
+    <main>
+      <div class="reading-progress" aria-hidden="true"><span></span></div>
+
+<div class="container">
+  <div class="row">
+    <div class="col-lg-8">
+      <article class="post">
+        <header class="article-header">
+          <h1 class="article-title">Distributed LLM Inference on Kubernetes at the End of 2026: Inference Gateways, llm-d 1.0 and GKE</h1>
+          <div class="article-meta">
+            <span><i class="far fa-calendar-alt mr-1"></i> 11 Dec 2026</span>
+            <span class="ml-3"><i class="far fa-clock mr-1"></i> 12 min read</span>
+            
+            <span class="ml-3">
+              <i class="far fa-folder-open mr-1"></i><a href="/categories/#artificial-intelligence">Artificial Intelligence</a>, <a href="/categories/#cloud-computing">Cloud Computing</a>, <a href="/categories/#devops">DevOps</a></span>
+            
+          </div>
+        </header>
+
+        
+        <div class="article-image mb-4 is-cover">
+          <img src="/img/covers/llm-inference-kubernetes-llm-d.svg?v=mxj2w0zs" alt="" class="img-fluid w-100">
+        </div>
+        
+
+        <div class="article-content">
+          <p>Serving a large language model (LLM) on Kubernetes looks, at first, like serving any other HTTP backend: put model server pods behind a Service, add a Gateway, scale on CPU or GPU usage. Under real traffic this wastes accelerators: a Service spreads requests evenly, while LLM requests are anything but even. One prompt is 50 tokens, the next 50,000; one replica already holds a conversation’s cached context, the others do not.</p>
+<p>Over 2025 and 2026, the community built a stack for this: the <strong>Gateway API Inference Extension</strong>, which adds inference-aware routing to standard gateways; <strong>llm-d</strong>, a distributed inference framework that reached version 1.0 in October 2026 and is a CNCF sandbox project; and supporting pieces such as <strong>LeaderWorkerSet</strong> and <strong>Dynamic Resource Allocation</strong>. On Google Cloud, <strong>GKE Inference Gateway</strong> packages the same ideas as a managed service, in single-cluster and multi-cluster forms.</p>
+<p>This post explains why the classic approach fails, how each layer works, and when the added complexity is worth it. All sources are public and linked at the end. I did not deploy or benchmark any of this; the YAML snippets are illustrative, based on the official docs, and were not run on a live system. Every performance figure is the vendor’s own claim and is attributed as such.</p>
+<h2 id="1-why-round-robin-fails-for-llm-inference" tabindex="-1">1. Why round-robin fails for LLM inference <a class="direct-link" href="#1-why-round-robin-fails-for-llm-inference" aria-hidden="true"></a></h2>
+<p>A Kubernetes Service, or a typical L7 load balancer, distributes requests with round-robin, random choice or least-connections. These algorithms assume requests cost roughly the same and that any replica can serve any request equally well. Neither holds for LLMs. The CNCF write-up of the inference extension puts it simply: “Traditional load balancing algorithms may not be well-suited for AI/LLM model backends.”</p>
+<p>Three properties of LLM serving explain why.</p>
+<p><strong>The KV cache.</strong> A transformer generating text keeps, for every token already processed, intermediate attention tensors called keys and values. This <strong>KV cache</strong> lives in accelerator memory and grows with the length of the prompt plus the generated output. Its size, not compute, often limits how many requests a replica can run at once. Two replicas with the same number of open connections can be in very different states.</p>
+<p><strong>Prefix caching.</strong> Many requests share a beginning: the same system prompt, the same retrieved documents, the earlier turns of a chat, or the same repository context for a coding agent. Model servers such as vLLM can reuse the KV cache for a shared prefix instead of recomputing it. vLLM’s design notes describe hashing “each kv-cache block by the tokens in the block and the tokens in the prefix before the block”, so identical prefixes map to identical cached blocks. That reuse only happens if the request lands on the replica that holds those blocks. Round-robin sends it elsewhere most of the time, and the expensive prompt-processing step is repeated.</p>
+<p><strong>Queue depth and variable cost.</strong> Processing the prompt (the <strong>prefill</strong> phase) is compute-heavy and scales with prompt length. Generating tokens one by one (the <strong>decode</strong> phase) is limited by memory bandwidth and lasts as long as the output. Three long-context requests in a queue can delay the next request more than ten short chats. Only the model server’s own metrics show this.</p>
+<p>Two latency metrics capture the result: <strong>time to first token (TTFT)</strong>, dominated by queueing and prefill, and <strong>time per output token (TPOT)</strong>, dominated by decode. Ignoring cache and queue state hurts both.</p>
+<h2 id="2-the-gateway-api-inference-extension" tabindex="-1">2. The Gateway API Inference Extension <a class="direct-link" href="#2-the-gateway-api-inference-extension" aria-hidden="true"></a></h2>
+<p>The Gateway API Inference Extension is “an official Kubernetes project that optimizes self-hosting Generative Models on Kubernetes”, driven by the WG-Serving working group and SIG-Network. Its key idea is to keep the standard Gateway API (Gateway, HTTPRoute) and plug a routing brain into any gateway that supports Envoy’s External Processing (ext-proc) protocol.</p>
+<h3 id="2-1-inferencepool" tabindex="-1">2.1 InferencePool <a class="direct-link" href="#2-1-inferencepool" aria-hidden="true"></a></h3>
+<p>An <strong>InferencePool</strong> is a “set of endpoints running a model server framework”: a label selector over model server pods, the ports to target, and a reference to the component that chooses among them. It plays the role a Service plays for ordinary backends. It “has been graduated to v1 and is considered stable” (<code>inference.networking.k8s.io/v1</code>):</p>
+<pre class="code-block language-yaml"><code class=" language-yaml"><span class="token comment"># Illustrative, adapted from the InferencePool API reference</span>
+<span class="token key atrule">apiVersion</span><span class="token punctuation">:</span> inference.networking.k8s.io/v1
+<span class="token key atrule">kind</span><span class="token punctuation">:</span> InferencePool
+<span class="token key atrule">metadata</span><span class="token punctuation">:</span>
+  <span class="token key atrule">name</span><span class="token punctuation">:</span> vllm<span class="token punctuation">-</span>qwen3<span class="token punctuation">-</span>32b
+<span class="token key atrule">spec</span><span class="token punctuation">:</span>
+  <span class="token key atrule">selector</span><span class="token punctuation">:</span>
+    <span class="token key atrule">matchLabels</span><span class="token punctuation">:</span>
+      <span class="token key atrule">app</span><span class="token punctuation">:</span> vllm<span class="token punctuation">-</span>qwen3<span class="token punctuation">-</span>32b
+  <span class="token key atrule">targetPorts</span><span class="token punctuation">:</span>
+    <span class="token punctuation">-</span> <span class="token key atrule">number</span><span class="token punctuation">:</span> <span class="token number">8000</span>
+  <span class="token key atrule">endpointPickerRef</span><span class="token punctuation">:</span>
+    <span class="token key atrule">name</span><span class="token punctuation">:</span> vllm<span class="token punctuation">-</span>qwen3<span class="token punctuation">-</span>32b<span class="token punctuation">-</span>epp
+    <span class="token key atrule">port</span><span class="token punctuation">:</span>
+      <span class="token key atrule">number</span><span class="token punctuation">:</span> <span class="token number">9002</span>
+    <span class="token key atrule">failureMode</span><span class="token punctuation">:</span> FailOpen
+</code></pre><p><code>failureMode: FailOpen</code> lets the gateway pick an endpoint itself if the picker fails, trading routing quality for availability. An HTTPRoute then targets the pool instead of a Service:</p>
+<pre class="code-block language-yaml"><code class=" language-yaml"><span class="token comment"># Illustrative, adapted from the GKE Inference Gateway deployment guide</span>
+<span class="token key atrule">apiVersion</span><span class="token punctuation">:</span> gateway.networking.k8s.io/v1
+<span class="token key atrule">kind</span><span class="token punctuation">:</span> HTTPRoute
+<span class="token key atrule">metadata</span><span class="token punctuation">:</span>
+  <span class="token key atrule">name</span><span class="token punctuation">:</span> llm<span class="token punctuation">-</span>route
+<span class="token key atrule">spec</span><span class="token punctuation">:</span>
+  <span class="token key atrule">parentRefs</span><span class="token punctuation">:</span>
+  <span class="token punctuation">-</span> <span class="token key atrule">name</span><span class="token punctuation">:</span> inference<span class="token punctuation">-</span>gateway
+  <span class="token key atrule">rules</span><span class="token punctuation">:</span>
+  <span class="token punctuation">-</span> <span class="token key atrule">matches</span><span class="token punctuation">:</span>
+    <span class="token punctuation">-</span> <span class="token key atrule">path</span><span class="token punctuation">:</span>
+        <span class="token key atrule">type</span><span class="token punctuation">:</span> PathPrefix
+        <span class="token key atrule">value</span><span class="token punctuation">:</span> /
+    <span class="token key atrule">backendRefs</span><span class="token punctuation">:</span>
+    <span class="token punctuation">-</span> <span class="token key atrule">name</span><span class="token punctuation">:</span> vllm<span class="token punctuation">-</span>qwen3<span class="token punctuation">-</span>32b
+      <span class="token key atrule">group</span><span class="token punctuation">:</span> <span class="token string">"inference.networking.k8s.io"</span>
+      <span class="token key atrule">kind</span><span class="token punctuation">:</span> InferencePool
+</code></pre><h3 id="2-2-the-endpoint-picker" tabindex="-1">2.2 The Endpoint Picker <a class="direct-link" href="#2-2-the-endpoint-picker" aria-hidden="true"></a></h3>
+<p>The <strong>Endpoint Picker (EPP)</strong> is consulted by the gateway, through ext-proc, for every request. It reads the request (including the model name in an OpenAI-style body), uses metrics from the model servers, and returns the pod the gateway should forward to.</p>
+<p>An important change happened in 2026. In release v1.6.0 (August 2026), the full-featured EPP, body-based routing and the latency predictor moved out of the extension’s repository into the llm-d project, and the extension kept a “Lightweight EPP” as a reference implementation for conformance testing. The same release made <code>endpointPickerRef</code> optional and removed the extension’s alpha APIs (InferenceObjective, InferenceModelRewrite, EndpointPickerConfig). For production, the project’s site points to existing pickers “such as llm-d-router”. In practice, the extension defines the API contract and llm-d supplies the main implementation.</p>
+<h2 id="3-llm-d-1-0" tabindex="-1">3. llm-d 1.0 <a class="direct-link" href="#3-llm-d-1-0" aria-hidden="true"></a></h2>
+<p>llm-d describes itself as a Kubernetes-native distributed inference stack. It was founded by Google, Red Hat, IBM Research, CoreWeave and NVIDIA, accepted into the CNCF at the <strong>Sandbox</strong> level (announced March 24, 2026), and released <strong>version 1.0 on October 20, 2026</strong> at PyTorch Conference North America. Sandbox is the CNCF’s entry maturity level; the 1.0 label is the more relevant signal of stability.</p>
+<h3 id="3-1-architecture" tabindex="-1">3.1 Architecture <a class="direct-link" href="#3-1-architecture" aria-hidden="true"></a></h3>
+<p>The v1.0 architecture docs define seven areas; the most relevant here:</p>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Router</td>
+<td>Entry point. InferencePool, the Endpoint Picker, flow control, and a latency predictor that estimates TTFT and TPOT with online regression models</td>
+</tr>
+<tr>
+<td>Model servers</td>
+<td>vLLM by default; SGLang and TensorRT-LLM are also supported</td>
+</tr>
+<tr>
+<td>Disaggregation</td>
+<td>Prefill and decode on separate workers; wide expert parallelism for large Mixture-of-Experts models</td>
+</tr>
+<tr>
+<td>KV cache management</td>
+<td>Prefix-cache-aware routing, KV cache indexing, offloading to CPU and SSD tiers, peer-to-peer cache sharing</td>
+</tr>
+<tr>
+<td>Orchestration</td>
+<td>LeaderWorkerSet for multi-node pod groups, DisaggregatedSet for prefill/decode topologies</td>
+</tr>
+<tr>
+<td>Autoscaling</td>
+<td>Driven by EPP metrics through KEDA, plus SLO-aware control</td>
+</tr>
+</tbody>
+</table>
+<h3 id="3-2-how-the-router-scores-endpoints" tabindex="-1">3.2 How the router scores endpoints <a class="direct-link" href="#3-2-how-the-router-scores-endpoints" aria-hidden="true"></a></h3>
+<p>The scheduler runs a <strong>Filter, Score, Pick</strong> pipeline for each request. Filters remove ineligible endpoints. Each scorer returns a value between 0 and 1, multiplied by a weight; the weighted scores are summed, and the default picker takes the highest. Scorers named in the docs include <code>queue-scorer</code> (“Prefers endpoints with shorter request queues”), <code>kv-cache-utilization-scorer</code>, <code>prefix-cache-scorer</code> (“Scores based on the length of the prefix cache match”), <code>running-requests-size-scorer</code> and <code>token-load-scorer</code>. A minimal configuration, condensed from the docs:</p>
+<pre class="code-block language-yaml"><code class=" language-yaml"><span class="token comment"># Illustrative, condensed from the llm-d EPP configuration docs</span>
+<span class="token key atrule">apiVersion</span><span class="token punctuation">:</span> llm<span class="token punctuation">-</span>d.ai/v1
+<span class="token key atrule">kind</span><span class="token punctuation">:</span> EndpointPickerConfig
+<span class="token key atrule">plugins</span><span class="token punctuation">:</span>
+<span class="token punctuation">-</span> <span class="token key atrule">type</span><span class="token punctuation">:</span> prefix<span class="token punctuation">-</span>cache<span class="token punctuation">-</span>scorer
+<span class="token punctuation">-</span> <span class="token key atrule">type</span><span class="token punctuation">:</span> queue<span class="token punctuation">-</span>scorer
+<span class="token key atrule">schedulingProfiles</span><span class="token punctuation">:</span>
+<span class="token punctuation">-</span> <span class="token key atrule">name</span><span class="token punctuation">:</span> default
+  <span class="token key atrule">plugins</span><span class="token punctuation">:</span>
+  <span class="token punctuation">-</span> <span class="token key atrule">pluginRef</span><span class="token punctuation">:</span> prefix<span class="token punctuation">-</span>cache<span class="token punctuation">-</span>scorer
+    <span class="token key atrule">weight</span><span class="token punctuation">:</span> <span class="token number">3.0</span>
+  <span class="token punctuation">-</span> <span class="token key atrule">pluginRef</span><span class="token punctuation">:</span> queue<span class="token punctuation">-</span>scorer
+    <span class="token key atrule">weight</span><span class="token punctuation">:</span> <span class="token number">2.0</span>
+</code></pre><p>The weights express a trade-off: too much cache affinity creates hotspots on the replica holding a popular prefix; too much weight on queue length throws away cache reuse.</p>
+<h3 id="3-3-approximate-versus-precise-prefix-cache-routing" tabindex="-1">3.3 Approximate versus precise prefix-cache routing <a class="direct-link" href="#3-3-approximate-versus-precise-prefix-cache-routing" aria-hidden="true"></a></h3>
+<p>llm-d offers two ways to know which replica holds which prefix:</p>
+<ul>
+<li><strong>Approximate.</strong> The EPP has no tokenizer. It estimates tokens from characters, splits the prompt into blocks (64 tokens by default), and remembers in an LRU index where it recently sent each prefix. No model server integration is needed, but the index can drift from reality, for example when a pod evicts a prefix under memory pressure.</li>
+<li><strong>Precise.</strong> Model servers such as vLLM emit events over ZeroMQ when KV blocks are added or evicted. A KV-Cache Indexer in the EPP subscribes to them and keeps a global view of which token blocks are on which pods, and exact token IDs come from vLLM’s render endpoint. It costs more resources and requires model servers that emit KV events; the docs position it for “complex, high-scale production serving”.</li>
+</ul>
+<h3 id="3-4-what-1-0-adds" tabindex="-1">3.4 What 1.0 adds <a class="direct-link" href="#3-4-what-1-0-adds" aria-hidden="true"></a></h3>
+<p>According to the release announcement, version 1.0 focuses on operating the stack after the first deployment:</p>
+<ul>
+<li><strong>Multi-tenant flow control.</strong> Per-flow queues, dispatch by priority then fair cycling across tenants, requests held in the router instead of overloaded backends, and probabilistic load shedding under saturation. Defaults remain first-come-first-served until operators opt in.</li>
+<li><strong>Zero-downtime operations.</strong> A hot-standby EPP for router high availability, and DisaggregatedSet to roll prefill and decode replicas together with revision-aware routing.</li>
+<li><strong>A stable v1 configuration API.</strong></li>
+<li><strong>Agent-aware serving.</strong> Session-aware routing (“sticky-until-saturated” affinity), turn-priority scheduling and native state for the Responses API (<code>previous_response_id</code>).</li>
+<li><strong>Topology-aware accelerator scheduling</strong> through Dynamic Resource Allocation.</li>
+</ul>
+<p>The announcement lists results reported by adopters. These are their claims, not independent measurements: AWS reports “up to a 70% increase in tokens per second” compared with standard vLLM; Tesla and Red Hat report a “3x increase in output tokens per second” and a 2x TTFT reduction from prefix-cache-aware routing for Llama 3.1 70B on AMD MI300X; Google reports, for its Vertex AI production traffic, a TTFT reduction of more than 35% and a prefix cache hit rate going from 35% to 70%.</p>
+<h2 id="4-prefill-decode-disaggregation" tabindex="-1">4. Prefill/decode disaggregation <a class="direct-link" href="#4-prefill-decode-disaggregation" aria-hidden="true"></a></h2>
+<p>The llm-d docs summarize the motivation: prefill is “compute- and FLOPs-bound”, decode is “memory-bandwidth-bound”, and running both on the same accelerator “leads to pipeline interference and head-of-line blocking”.</p>
+<p><strong>Disaggregation</strong> runs prefill and decode in separate pods (labelled <code>role=prefill</code> and <code>role=decode</code>). The EPP routes a request to a prefill worker, which computes the KV cache and transfers it to a decode worker, which then generates the output. The two pools can be sized and scaled independently.</p>
+<p>The transfer is the cost. KV blocks move through NIXL, a transfer library, and the docs are direct about the network: NIXL “works over TCP, but RDMA networking (InfiniBand, RoCE, EFA) is highly recommended for production”, and prefill and decode pods should sit “on nodes connected by a high-bandwidth fabric”. The well-lit path guide notes that “Performance benchmarks for this configuration are not part of this guide”, and its router setting for prefill throughput is calibrated for one model on one accelerator type, to be re-measured for anything else. Disaggregation is a tuning exercise, not a switch. The docs give no thresholds, but the reasoning points to long prompts on large models and clusters that already have an RDMA fabric; on short prompts over commodity networking, transfer overhead may cancel the gain. Measure before adopting.</p>
+<p>On the Google side, the GA announcement of GKE Inference Gateway (September 2025) mentioned a 60% throughput improvement from disaggregated serving, without naming the baseline in the post.</p>
+<h2 id="5-the-kubernetes-building-blocks-underneath" tabindex="-1">5. The Kubernetes building blocks underneath <a class="direct-link" href="#5-the-kubernetes-building-blocks-underneath" aria-hidden="true"></a></h2>
+<h3 id="5-1-leaderworkerset" tabindex="-1">5.1 LeaderWorkerSet <a class="direct-link" href="#5-1-leaderworkerset" aria-hidden="true"></a></h3>
+<p>Models too large for one node are sharded across several pods that must be managed as one unit. <strong>LeaderWorkerSet (LWS)</strong> treats “a group of a single leader and a set of workers” as a replica: a “super pod” that is scaled, placed and rolled out as a whole, with optional all-or-nothing restart if any member fails. The LWS site lists v1.1.0 as the current stable version. llm-d’s prefill/decode guide requires LWS v0.11.1 or newer with the DisaggregatedSet API enabled. For multi-node engines, only the leader (rank 0) pod serves the API, so routing must target leaders, a detail the GKE multi-cluster benchmark post calls out.</p>
+<h3 id="5-2-dynamic-resource-allocation" tabindex="-1">5.2 Dynamic Resource Allocation <a class="direct-link" href="#5-2-dynamic-resource-allocation" aria-hidden="true"></a></h3>
+<p>Classic device plugins expose accelerators as opaque counters (<code>nvidia.com/gpu: 4</code>). <strong>Dynamic Resource Allocation (DRA)</strong> lets drivers publish devices with attributes through ResourceSlices, administrators define DeviceClasses, and workloads request devices through ResourceClaims or ResourceClaimTemplates. The scheduler then places the pod on a node that can reach the allocated devices. The Kubernetes documentation marks DRA “Stable since Kubernetes v1.35” (first available in v1.30). One limitation worth knowing: the scheduler does not support preemption for DRA resources. For inference, DRA matters because GPU and NIC placement affects KV transfer performance; llm-d’s guides use DRA-based network drivers (DRANET) for this.</p>
+<h2 id="6-the-managed-option-gke-inference-gateway" tabindex="-1">6. The managed option: GKE Inference Gateway <a class="direct-link" href="#6-the-managed-option-gke-inference-gateway" aria-hidden="true"></a></h2>
+<p>GKE Inference Gateway is Google’s managed implementation. Its documentation states that it “is powered by the <code>llm-d</code> Router”. Google announced it <strong>generally available on September 11, 2025</strong>.</p>
+<h3 id="6-1-single-cluster" tabindex="-1">6.1 Single cluster <a class="direct-link" href="#6-1-single-cluster" aria-hidden="true"></a></h3>
+<p>Documented features include prefix-cache-aware routing, model-aware routing from the request body, multiplexed LoRA adapters, priority-based serving, Horizontal Pod Autoscaler scaling on model server metrics (KV cache hits, GPU or TPU utilization, queue length), and Model Armor safety checks. Predicted latency-based routing is labelled <strong>Preview</strong>. There is no additional charge for the gateway itself; you pay for the underlying resources.</p>
+<p>Practical constraints from the docs, as of December 2026:</p>
+<ul>
+<li>Only the <code>gke-l7-regional-external-managed</code> and <code>gke-l7-rilb</code> GatewayClasses are supported.</li>
+<li>GKE 1.32.3 or later; the v1 InferencePool CRD is installed by default from 1.34.0-gke.1626000.</li>
+<li>An InferencePool supports up to eight <code>targetPorts</code>.</li>
+<li>The gateway “does not retry streaming responses”; a failed stream ends with an error.</li>
+</ul>
+<p>Google’s figures, all vendor claims: the GA post says prefix-aware routing “improves TTFT latency by up to 96%” at peak throughput for prefix-heavy workloads compared with other clouds. A March 2026 Google post adds, for Vertex AI, a 52% P95 latency improvement on bursty chat workloads, alongside the 35% TTFT figure quoted above.</p>
+<h3 id="6-2-multi-cluster" tabindex="-1">6.2 Multi-cluster <a class="direct-link" href="#6-2-multi-cluster" aria-hidden="true"></a></h3>
+<p>Multi-cluster GKE Inference Gateway was announced in <strong>Preview on March 18, 2026</strong>. I found no public GA announcement as of December 2026, and the docs pages I read carry no launch-stage label, so treat it as Preview until the release notes say otherwise.</p>
+<p>A <strong>config cluster</strong> holds Gateway and HTTPRoute resources; <strong>target clusters</strong> run the models. Annotating an InferencePool in a target cluster with <code>networking.gke.io/export: &quot;True&quot;</code> creates a <code>GCPInferencePoolImport</code> in the config cluster, which an HTTPRoute references with <code>group: networking.gke.io</code>. The setup guide uses the <code>gke-l7-cross-regional-internal-managed-mc</code> GatewayClass and requires GKE 1.34.1-gke.1127000 or later. Limits: all clusters in the same VPC network, no Model Armor, and a 50-NEG limit per backend service that, in a typical three-zone setup with a multi-port pool, caps aggregation at two clusters.</p>
+<p>Routing across clusters uses the EPP’s metrics, such as KV cache utilization, rather than round-robin. In a September 2026 post, Google reports a three-cluster benchmark (US and Europe, an MoE model served with SGLang) in which the gateway spilled traffic to other regions once the primary cluster passed 40% KV cache utilization, added “less than 1% overhead”, and delivered “99.5% of the throughput of a direct, local cluster call”.</p>
+<h2 id="7-practical-guidance" tabindex="-1">7. Practical guidance <a class="direct-link" href="#7-practical-guidance" aria-hidden="true"></a></h2>
+<p><strong>When the inference gateway layer is worth it</strong></p>
+<ul>
+<li>Several replicas of the same model, with traffic heavy enough that replicas queue.</li>
+<li>Workloads with shared prefixes: long system prompts, RAG over a common corpus, multi-turn chat, coding agents.</li>
+<li>Several tenants or priorities sharing one pool, or many LoRA adapters on one base model.</li>
+</ul>
+<p><strong>When it probably is not</strong></p>
+<ul>
+<li>A single replica, or very low traffic: there is nothing to choose between.</li>
+<li>Workloads with no prefix reuse and uniform request sizes.</li>
+<li>Teams without capacity to operate another component on the request path; the failure mode of the picker becomes an availability decision.</li>
+</ul>
+<p><strong>Adoption checklist</strong></p>
+<ol>
+<li>Measure TTFT, TPOT, queue length and KV cache utilization per replica behind your current Service.</li>
+<li>Introduce an InferencePool with an EPP using queue and KV-utilization scoring, then add prefix-cache scoring; compare against the baseline.</li>
+<li>Start with approximate prefix routing; move to precise routing only if hit rates disappoint.</li>
+<li>Consider prefill/decode disaggregation only for long-context, large-model workloads on an RDMA fabric, and plan calibration time.</li>
+<li>Use LWS for multi-node models and DRA where device and NIC topology matters.</li>
+<li>Check API versions: the alpha InferencePool (<code>inference.networking.x-k8s.io</code>) is deprecated; InferenceObjective now lives outside the core extension.</li>
+</ol>
+<p><strong>Open questions and limits</strong></p>
+<ul>
+<li>Nearly all performance numbers come from vendors and adopters, with little published methodology; gains depend on prefix overlap and traffic shape.</li>
+<li>The split between the inference extension and llm-d changed in 2026; expect more movement.</li>
+<li>Multi-cluster on GKE is still Preview as far as I could confirm.</li>
+</ul>
+<h2 id="sources" tabindex="-1">Sources <a class="direct-link" href="#sources" aria-hidden="true"></a></h2>
+<ul>
+<li><a href="https://gateway-api-inference-extension.sigs.k8s.io/">Gateway API Inference Extension: documentation home</a></li>
+<li><a href="https://gateway-api-inference-extension.sigs.k8s.io/api-types/inferencepool/">Gateway API Inference Extension: InferencePool API type</a></li>
+<li><a href="https://github.com/kubernetes-sigs/gateway-api-inference-extension/releases">Gateway API Inference Extension: GitHub releases</a></li>
+<li><a href="https://llm-d.ai/docs/architecture">llm-d: Architecture (v1.0 docs)</a></li>
+<li><a href="https://llm-d.ai/docs/architecture/router/scheduling">llm-d: Request scheduling</a></li>
+<li><a href="https://llm-d.ai/docs/architecture/router/configuration">llm-d: EPP configuration</a></li>
+<li><a href="https://llm-d.ai/docs/architecture/kv-management/prefix-cache-aware-routing">llm-d: Prefix-cache aware routing</a></li>
+<li><a href="https://llm-d.ai/docs/architecture/disaggregation">llm-d: Disaggregation</a></li>
+<li><a href="https://llm-d.ai/docs/well-lit-paths/foundations/pd-disaggregation">llm-d: Prefill/decode disaggregation well-lit path</a></li>
+<li><a href="https://llm-d.ai/blog/llm-d-v1.0-state-of-the-art-inference-ready-for-day-2">llm-d v1.0: State-of-the-art inference, ready for Day 2 (October 20, 2026)</a></li>
+<li><a href="https://docs.vllm.ai/en/latest/design/prefix_caching.html">vLLM: Automatic prefix caching design</a></li>
+<li><a href="https://lws.sigs.k8s.io/docs/overview/">LeaderWorkerSet: Overview</a></li>
+<li><a href="https://kubernetes.io/docs/concepts/scheduling-eviction/dynamic-resource-allocation/">Kubernetes: Dynamic Resource Allocation</a></li>
+<li><a href="https://docs.cloud.google.com/kubernetes-engine/docs/concepts/about-gke-inference-gateway">Google Cloud: About GKE Inference Gateway</a></li>
+<li><a href="https://docs.cloud.google.com/kubernetes-engine/docs/how-to/deploy-gke-inference-gateway">Google Cloud: Deploy GKE Inference Gateway</a></li>
+<li><a href="https://docs.cloud.google.com/kubernetes-engine/docs/concepts/about-multi-cluster-inference-gateway">Google Cloud: About multi-cluster GKE Inference Gateway</a></li>
+<li><a href="https://docs.cloud.google.com/kubernetes-engine/docs/how-to/setup-multicluster-inference-gateway">Google Cloud: Set up the multi-cluster GKE Inference Gateway</a></li>
+<li><a href="https://cloud.google.com/blog/products/ai-machine-learning/gke-inference-gateway-and-quickstart-are-ga">Google Cloud blog: GKE Inference Gateway and Quickstart are GA (September 11, 2025)</a></li>
+<li><a href="https://cloud.google.com/blog/products/containers-kubernetes/llm-d-officially-a-cncf-sandbox-project">Google Cloud blog: llm-d officially a CNCF Sandbox project (March 24, 2026)</a></li>
+<li><a href="https://cloud.google.com/blog/products/containers-kubernetes/multi-cluster-gke-inference-gateway-helps-scale-ai-workloads">Google Cloud blog: Multi-cluster GKE Inference Gateway preview (March 18, 2026)</a></li>
+<li><a href="https://cloud.google.com/blog/products/containers-kubernetes/gpu-and-tpu-utilization-with-multi-cluster-gke-inference-gateway">Google Cloud blog: Global AI routing with &lt;1% overhead on multi-cluster GKE Inference Gateway (September 22, 2026)</a></li>
+<li><a href="https://www.cncf.io/blog/2026/03/24/welcome-llm-d-to-the-cncf-evolving-kubernetes-into-sota-ai-infrastructure/">CNCF blog: Welcome llm-d to the CNCF (March 24, 2026)</a></li>
+<li><a href="https://www.cncf.io/blog/2025/04/21/deep-dive-into-the-gateway-api-inference-extension/">CNCF blog: Deep dive into the Gateway API Inference Extension (April 2025)</a></li>
+<li><a href="https://www.techtarget.com/it-infrastructure/news/366652343/CNCFs-llm-d-10-tackles-high-AI-inference-costs">TechTarget: CNCF’s llm-d 1.0 tackles high AI inference costs (October 20, 2026)</a></li>
+</ul>
+
+        </div>
+
+        
+
+        <nav class="article-navigation">
+          
+            
+            
+
+            <div class="article-navigation-prev">
+              
+                <span class="article-navigation-label">Previous Article</span>
+                <a href="/_posts/2026-12-11-iceberg-v3-google-cloud-lakehouse/">Apache Iceberg V3 on Google Cloud Lakehouse: What the Spec Adds and What Is Actually Supported</a>
+              
+            </div>
+
+            <div class="article-navigation-next text-right">
+              
+                <span class="article-navigation-label">Next Article</span>
+                <a href="/_posts/2026-12-11-mcp-stateless-specification-2026/">MCP Goes Stateless: What the 2026-07-28 Specification Changes for Server Architecture</a>
+              
+            </div>
+          
+        </nav>
+      </article>
+    </div>
+
+    <div class="col-lg-4">
+      <aside class="sidebar">
+        <div class="sidebar-sticky">
+          <nav class="sidebar-box toc-box" aria-label="Table of contents" hidden>
+            <h3 class="sidebar-title">On this page</h3>
+            <ol class="toc-list"></ol>
+          </nav>
+          <div class="sidebar-box">
+            <h3 class="sidebar-title">About</h3>
+            <p>Modern cloud, data, and AI architecture</p>
+            <a href="/about/" class="btn btn-outline-primary btn-sm">Learn more</a>
+          </div>
+          
+          <div class="sidebar-box">
+            <h3 class="sidebar-title">Stay Connected</h3>
+            <div class="social-media">
+              <a href="https://github.com/AbdelfattahAbouelaoualim" target="_blank" title="GitHub">
+                <i class="fab fa-github"></i>
+              </a>
+              <a href="https://www.linkedin.com/in/ia-ds-bg/" target="_blank" title="LinkedIn">
+                <i class="fab fa-linkedin-in"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div> 
+<script>
+(function () {
+  var content = document.querySelector('.article-content');
+  if (!content) return;
+  // reading progress
+  var bar = document.querySelector('.reading-progress span');
+  function progress() {
+    var r = content.getBoundingClientRect();
+    var total = content.offsetHeight - window.innerHeight;
+    var p = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 1;
+    if (bar) bar.style.transform = 'scaleX(' + p + ')';
+  }
+  window.addEventListener('scroll', progress, { passive: true });
+  window.addEventListener('resize', progress);
+  progress();
+  // table of contents
+  var heads = Array.prototype.slice.call(content.querySelectorAll('h2'));
+  var box = document.querySelector('.toc-box'), list = box && box.querySelector('.toc-list');
+  if (!list || heads.length < 3) return;
+  heads.forEach(function (h, i) {
+    if (!h.id) h.id = 'section-' + (i + 1);
+    var li = document.createElement('li'), a = document.createElement('a');
+    a.href = '#' + h.id;
+    a.textContent = h.textContent.replace(/#\s*$/, '').trim().replace(/^\d+[.)]\s*/, '');
+    li.appendChild(a); list.appendChild(li);
+  });
+  box.hidden = false;
+  var links = list.querySelectorAll('a');
+  function spy() {
+    var idx = 0;
+    heads.forEach(function (h, i) { if (h.getBoundingClientRect().top < 140) idx = i; });
+    links.forEach(function (l, i) { l.classList.toggle('active', i === idx); });
+  }
+  window.addEventListener('scroll', spy, { passive: true });
+  spy();
+})();
+</script>
+
+    </main>
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="container">
+        <div class="row">
+          <div class="col-lg-4 mb-4">
+            <h5>About</h5>
+            <p>Modern cloud, data, and AI architecture</p>
+            <div class="social-media mt-3">
+              <a href="https://github.com/AbdelfattahAbouelaoualim" target="_blank" title="GitHub">
+                <i class="fab fa-github"></i>
+              </a>
+              <a href="https://www.linkedin.com/in/ia-ds-bg/" target="_blank" title="LinkedIn">
+                <i class="fab fa-linkedin-in"></i>
+              </a>
+            </div>
+          </div>
+          <div class="col-lg-4 mb-4">
+            <h5>Quick Links</h5>
+            <ul>
+                <li>
+                  <a href="/">Home</a>
+                </li>
+                <li>
+                  <a href="/about/">About</a>
+                </li>
+                <li>
+                  <a href="/author/">Author</a>
+                </li>
+                <li>
+                  <a href="/contact/">Contact</a>
+                </li>
+            </ul>
+          </div>
+          <div class="col-lg-4">
+            <h5>Categories</h5>
+            <ul>
+                
+                  <li>
+                    <a href="/categories/#computer-science">Computer Science</a>
+                  </li>
+                
+                
+                  <li>
+                    <a href="/categories/#data-engineering">Data Engineering</a>
+                  </li>
+                
+                
+                  <li>
+                    <a href="/categories/#mathematics">Mathematics</a>
+                  </li>
+                
+                
+                  <li>
+                    <a href="/categories/#graph-theory">Graph Theory</a>
+                  </li>
+                
+                
+                  <li>
+                    <a href="/categories/#machine-learning">Machine Learning</a>
+                  </li>
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <p>&copy; 2026 The Architect · Built with Eleventy</p>
+        </div>
+      </div>
+    </footer>
+    <!-- Back to Top Button -->
+    <div id="back-to-top" class="d-none">
+      <a href="#" class="btn btn-primary btn-sm rounded-circle">
+        <i class="fas fa-arrow-up"></i>
+      </a>
+    </div>
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      // Back to top button
+      $(window).scroll(function () {
+        if ($(this).scrollTop() > 300) {
+          $('#back-to-top').removeClass('d-none').addClass('d-block');
+        } else {
+          $('#back-to-top').removeClass('d-block').addClass('d-none');
+        }
+      });
+      $('#back-to-top a').click(function (e) {
+        e.preventDefault();
+        $('html, body').animate({
+          scrollTop: 0
+        }, 300);
+        return false;
+      });
+    </script>
+  </body>
+</html>

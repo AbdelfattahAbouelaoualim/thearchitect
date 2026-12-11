@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery AI Functions in SQL: AI.IF, AI.CLASSIFY, AI.AGG and Friends at the End of 2026 | The Architect</title>
+    <meta name="description" content="What BigQuery&#39;s SQL AI functions do as of December 2026, which are GA, how authentication, quotas and optimized mode work, and the design patterns that keep cost and quality under control."> <!-- CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+    <link rel="stylesheet" href="/css/theme-architect.css?v=mxj2w0zs">
+     <!-- Prism CSS for code syntax highlighting -->
+    <link
+    rel="stylesheet" href="/css/prism.css?v=mxj2w0zs"> <!-- Favicons -->
+    <link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon-16x16.png">
+    <link rel="manifest" href="/site.webmanifest">
+    <link rel="canonical" href="https://www.thearchitect.page/_posts/2026-12-11-bigquery-ai-functions-sql/">
+    <link rel="alternate" type="application/atom+xml" href="/feed.xml" title="The Architect">
+    <meta property="og:site_name" content="The Architect">
+    <meta property="og:title" content="BigQuery AI Functions in SQL: AI.IF, AI.CLASSIFY, AI.AGG and Friends at the End of 2026">
+    <meta property="og:description" content="What BigQuery&#39;s SQL AI functions do as of December 2026, which are GA, how authentication, quotas and optimized mode work, and the design patterns that keep cost and quality under control.">
+    <meta property="og:url" content="https://www.thearchitect.page/_posts/2026-12-11-bigquery-ai-functions-sql/">
+    <meta property="og:type" content="article">
+    <meta property="og:image" content="https://www.thearchitect.page/img/bigquery-gcp-advanced.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    
+    <link rel="mask-icon" href="/img/safari-pinned-tab.svg" color="#5bbad5">
+    <link rel="shortcut icon" href="/favicon.ico?v=2" type="image/x-icon">
+    <meta name="msapplication-TileColor" content="#da532c">
+    <meta name="msapplication-config" content="/img/browserconfig.xml">
+    <meta name="theme-color" content="#0c0d10">
+  </head>
+  <body>
+    
+    
+    <a class="announcement-bar" href="/_posts/2026-12-11-ai-agents-architecture-2026/"><span class="announcement-tag">New</span> Architecture of Production AI Agents at the End of 2026: Loops, Protocols, Evaluation and Security <span aria-hidden="true">→</span></a>
+    
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light sticky-top">
+      <div class="container">
+        <a class="navbar-brand" href="/">The Architect</a>
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-toggle="collapse"
+          data-target="#navbarNav"
+          aria-controls="navbarNav"
+          aria-expanded="false"
+          aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ml-auto">
+              <li class="nav-item ">
+                <a class="nav-link" href="/">Home</a>
+              </li>
+              <li class="nav-item ">
+                <a class="nav-link" href="/about/">About</a>
+              </li>
+              <li class="nav-item ">
+                <a class="nav-link" href="/author/">Author</a>
+              </li>
+              <li class="nav-item ">
+                <a class="nav-link" href="/contact/">Contact</a>
+              </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+    <!-- Main Content -->
+    <main>
+      <div class="reading-progress" aria-hidden="true"><span></span></div>
+
+<div class="container">
+  <div class="row">
+    <div class="col-lg-8">
+      <article class="post">
+        <header class="article-header">
+          <h1 class="article-title">BigQuery AI Functions in SQL: AI.IF, AI.CLASSIFY, AI.AGG and Friends at the End of 2026</h1>
+          <div class="article-meta">
+            <span><i class="far fa-calendar-alt mr-1"></i> 11 Dec 2026</span>
+            <span class="ml-3"><i class="far fa-clock mr-1"></i> 12 min read</span>
+            
+            <span class="ml-3">
+              <i class="far fa-folder-open mr-1"></i><a href="/categories/#data-engineering">Data Engineering</a>, <a href="/categories/#cloud-computing">Cloud Computing</a>, <a href="/categories/#gcp">GCP</a></span>
+            
+          </div>
+        </header>
+
+        
+        <div class="article-image mb-4 is-cover">
+          <img src="/img/covers/bigquery-ai-functions-sql.svg?v=mxj2w0zs" alt="" class="img-fluid w-100">
+        </div>
+        
+
+        <div class="article-content">
+          <p>BigQuery now lets you call a large language model from a <code>WHERE</code> clause. <code>AI.IF</code> filters rows on a condition written in plain English, <code>AI.CLASSIFY</code> assigns labels, <code>AI.SCORE</code> ranks, and <code>AI.AGG</code> summarises a whole group of rows the way <code>STRING_AGG</code> concatenates them. Around these “managed” functions, Google has added document chunking, translation and a statistical root-cause function, all callable from GoogleSQL. During 2026 most of them moved from Preview to general availability (GA), but the path was not linear: two functions were temporarily disabled during Preview, and blog posts written at different moments disagree on what is GA.</p>
+<p>This post sorts that out. It covers what each function does, its status as of December 2026 with the date taken from the official release notes, how authentication works (your own credentials or a connection), how quotas and costs are controlled, and the pitfalls and design patterns that matter once you run these functions on millions of rows.</p>
+<p>All sources are public Google Cloud documentation and release notes, plus one Google Cloud blog post, linked at the end. I did not run any of these functions for this post: the SQL examples follow the syntax in the official reference pages and are illustrative, not tested on a live system.</p>
+<h2 id="1-two-families-of-ai-functions" tabindex="-1">1. Two families of AI functions <a class="direct-link" href="#1-two-families-of-ai-functions" aria-hidden="true"></a></h2>
+<p>The BigQuery generative AI overview splits the functions into two groups.</p>
+<ul>
+<li><strong>General-purpose functions</strong> (<code>AI.GENERATE</code>, <code>AI.GENERATE_TABLE</code>, <code>AI.GENERATE_TEXT</code> and the embedding functions) give you, in the documentation’s words, “full control and transparency on the choice of model, prompt, and parameters”. Their output includes a status and the full model response. <code>AI.GENERATE</code> and <code>AI.GENERATE_TABLE</code> were announced GA on November 18, 2025.</li>
+<li><strong>Managed functions</strong> (<code>AI.IF</code>, <code>AI.SCORE</code>, <code>AI.CLASSIFY</code>, <code>AI.AGG</code>) have a smaller syntax. BigQuery “uses prompt engineering and can select the appropriate model and parameters”, and the function returns a plain scalar (<code>BOOL</code>, <code>FLOAT64</code>, <code>STRING</code>) without a status column.</li>
+</ul>
+<p>Managed functions trade control for convenience: you describe the intent and BigQuery chooses the model and prompt wrapper. General-purpose functions make you own the prompt and parsing, and give per-row diagnostics in return.</p>
+<p>Three other functions covered here are not Gemini calls: <code>AI.CHUNK_DOCUMENT</code> uses Document AI, <code>AI.TRANSLATE</code> the Cloud Translation API, and <code>AI.KEY_DRIVERS</code> is statistical.</p>
+<h2 id="2-status-as-of-december-2026" tabindex="-1">2. Status as of December 2026 <a class="direct-link" href="#2-status-as-of-december-2026" aria-hidden="true"></a></h2>
+<p>The table below comes from the BigQuery release notes. Where third-party articles give different dates, the release notes win.</p>
+<table>
+<thead>
+<tr>
+<th>Function / feature</th>
+<th>First Preview</th>
+<th>GA</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>AI.IF</code>, <code>AI.SCORE</code>, <code>AI.CLASSIFY</code></td>
+<td>Oct 27, 2025</td>
+<td><strong>Apr 13, 2026</strong></td>
+<td>End-user credentials support added Jan 22, 2026; <code>endpoint</code> argument added Jan 23, 2026</td>
+</tr>
+<tr>
+<td><code>AI.CLASSIFY</code> multiple categories</td>
+<td>Feb 12, 2026</td>
+<td>Listed in the Nov 17, 2026 GA note</td>
+<td><code>output_mode =&gt; 'multi'</code></td>
+</tr>
+<tr>
+<td>Optimized mode (<code>AI.IF</code>, <code>AI.CLASSIFY</code>)</td>
+<td>Apr 13, 2026</td>
+<td><strong>Nov 17, 2026</strong></td>
+<td>Requires embeddings</td>
+</tr>
+<tr>
+<td><code>AI.AGG</code></td>
+<td>Apr 6, 2026</td>
+<td><strong>Oct 13, 2026</strong></td>
+<td>Preview disabled Apr 13, re-announced May 20; <code>output_schema</code> GA Oct 14, 2026</td>
+</tr>
+<tr>
+<td><code>AI.KEY_DRIVERS</code></td>
+<td>Apr 16, 2026</td>
+<td><strong>Sep 29, 2026</strong></td>
+<td>Preview disabled May 14, restored Jun 11</td>
+</tr>
+<tr>
+<td><code>AI.CHUNK_DOCUMENT</code></td>
+<td>not found</td>
+<td><strong>Oct 21, 2026</strong></td>
+<td>Table-valued function</td>
+</tr>
+<tr>
+<td><code>AI.TRANSLATE</code></td>
+<td>not found</td>
+<td><strong>Oct 22, 2026</strong></td>
+<td>NMT and Translation LLM</td>
+</tr>
+<tr>
+<td>Google Drive <code>ObjectRef</code> in AI functions</td>
+<td>Dec 1, 2026</td>
+<td>Preview</td>
+<td>Requires allowlisting</td>
+</tr>
+</tbody>
+</table>
+<p>“Not found” means no Preview entry appears in the release notes. The commonly reported dates (April 2026 for the three managed functions, September 2026 for <code>AI.KEY_DRIVERS</code>) match the release notes.</p>
+<h2 id="3-the-managed-functions" tabindex="-1">3. The managed functions <a class="direct-link" href="#3-the-managed-functions" aria-hidden="true"></a></h2>
+<h3 id="3-1-ai-if-a-natural-language-predicate" tabindex="-1">3.1 AI.IF: a natural-language predicate <a class="direct-link" href="#3-1-ai-if-a-natural-language-predicate" aria-hidden="true"></a></h3>
+<p><code>AI.IF</code> returns a <code>BOOL</code>, so it can sit in a <code>WHERE</code> clause or a join condition. The prompt is either a <code>STRING</code> or a <code>STRUCT</code> that mixes text and <code>ObjectRef</code> values (references to images, audio, video or documents in Cloud Storage); BigQuery concatenates the struct fields in order. Optional arguments include <code>examples</code> (sample inputs with their expected <code>BOOL</code>, the reference recommends at most five), <code>connection_id</code>, <code>endpoint</code>, <code>embeddings</code>, <code>optimization_mode</code> and <code>max_error_ratio</code>.</p>
+<pre class="code-block language-sql"><code class=" language-sql"><span class="token comment">-- Illustrative, not run.</span>
+<span class="token keyword">SELECT</span> ticket_id<span class="token punctuation">,</span> ticket_text
+<span class="token keyword">FROM</span> support<span class="token punctuation">.</span>tickets
+<span class="token keyword">WHERE</span> AI<span class="token punctuation">.</span><span class="token keyword">IF</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token string">'This ticket reports a billing problem: '</span><span class="token punctuation">,</span> ticket_text<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre><h3 id="3-2-ai-score-ranking" tabindex="-1">3.2 AI.SCORE: ranking <a class="direct-link" href="#3-2-ai-score-ranking" aria-hidden="true"></a></h3>
+<p><code>AI.SCORE</code> returns a <code>FLOAT64</code> and is typically used with <code>ORDER BY</code>. The reference states that BigQuery rewrites your prompt to generate a scoring rubric, and that “there is no fixed default range for the score”. It recommends putting the scale in the prompt. The documented example looks like this:</p>
+<pre class="code-block language-sql"><code class=" language-sql"><span class="token keyword">SELECT</span>
+  feedback<span class="token punctuation">,</span>
+  AI<span class="token punctuation">.</span>SCORE<span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token string">'On a scale from 1 to 10, rate how urgent this feedback is: '</span><span class="token punctuation">,</span> feedback<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token keyword">AS</span> score
+<span class="token keyword">FROM</span> mydataset<span class="token punctuation">.</span>customer_feedback
+<span class="token keyword">ORDER</span> <span class="token keyword">BY</span> score <span class="token keyword">DESC</span> <span class="token keyword">LIMIT</span> <span class="token number">5</span><span class="token punctuation">;</span>
+</code></pre><p>A practical consequence: scores are relative to the rubric BigQuery generated for that prompt. Comparing scores across different prompts, or across runs where the selected model may differ, is not meaningful unless you pin the model (section 4) and keep the prompt fixed.</p>
+<h3 id="3-3-ai-classify-labels-from-a-closed-list" tabindex="-1">3.3 AI.CLASSIFY: labels from a closed list <a class="direct-link" href="#3-3-ai-classify-labels-from-a-closed-list" aria-hidden="true"></a></h3>
+<p><code>AI.CLASSIFY</code> takes the input and a <code>categories</code> array, either plain labels or <code>(label, description)</code> pairs. It returns a <code>STRING</code> by default. With <code>output_mode =&gt; 'multi'</code> it returns an <code>ARRAY&lt;STRING&gt;</code> of zero or more labels. The reference suggests adding an <code>'Other'</code> category for inputs that fit nothing.</p>
+<pre class="code-block language-sql"><code class=" language-sql"><span class="token comment">-- Illustrative, not run.</span>
+<span class="token keyword">SELECT</span>
+  ticket_id<span class="token punctuation">,</span>
+  AI<span class="token punctuation">.</span>CLASSIFY<span class="token punctuation">(</span>
+    ticket_text<span class="token punctuation">,</span>
+    categories <span class="token operator">=</span><span class="token operator">></span> <span class="token punctuation">[</span><span class="token string">'Login issue'</span><span class="token punctuation">,</span> <span class="token string">'Payment problem'</span><span class="token punctuation">,</span> <span class="token string">'Feature request'</span><span class="token punctuation">,</span> <span class="token string">'Other'</span><span class="token punctuation">]</span>
+  <span class="token punctuation">)</span> <span class="token keyword">AS</span> ticket_type
+<span class="token keyword">FROM</span> mydataset<span class="token punctuation">.</span>support_tickets<span class="token punctuation">;</span>
+</code></pre><h3 id="3-4-ai-agg-an-aggregate-over-meaning" tabindex="-1">3.4 AI.AGG: an aggregate over meaning <a class="direct-link" href="#3-4-ai-agg-an-aggregate-over-meaning" aria-hidden="true"></a></h3>
+<p><code>AI.AGG(input, instruction)</code> is an aggregate function: with <code>GROUP BY</code> it returns one value per group. Inputs can be text, or <code>ObjectRef</code> values for images, audio, video and PDF. Since October 14, 2026 (GA), an <code>output_schema</code> string such as <code>'topic STRING NOT NULL, mentions INT64'</code> makes it return a <code>STRUCT</code> instead of free text; the reference advises <code>NOT NULL</code> on most fields because the model might otherwise return <code>NULL</code>.</p>
+<p>To handle groups larger than a model context window, <code>AI.AGG</code> batches the rows and aggregates the batch results over several levels. Two consequences are documented: the total tokens sent to Gemini exceed the token count of the source data, and output is capped at 10,000 tokens per group. The reference recommends no more than 1,000 distinct groups and gives row guidance per modality (up to 20 million rows for text, 100,000 for PDF, 10,000 for audio, 1,000 for video). Unlike the scalar functions, when some model calls fail <code>AI.AGG</code> returns partial results rather than <code>NULL</code> rows.</p>
+<h2 id="4-model-selection-and-where-data-is-processed" tabindex="-1">4. Model selection and where data is processed <a class="direct-link" href="#4-model-selection-and-where-data-is-processed" aria-hidden="true"></a></h2>
+<p>If you omit <code>endpoint</code>, BigQuery picks a model per query “based on the query”, aiming for a balance of cost and quality. The reference lists the supported models (Gemini 4 and Gemini 3.x Flash variants as of this writing). Short model names resolve to the <code>us</code>, <code>eu</code> or <code>global</code> endpoint depending on the query’s region; <code>asia-south1</code> requires the fully qualified global endpoint.</p>
+<ul>
+<li><strong>Reproducibility.</strong> Automatic model selection is convenient for exploration. For a pipeline whose outputs feed reports or downstream joins, pin <code>endpoint</code> so that a change of underlying model is a deliberate change in your code, not a silent one.</li>
+<li><strong>Data residency.</strong> The reference states that the global endpoint is not suitable if you have data processing location requirements. If residency matters, use a regional (<code>us</code> or <code>eu</code>) endpoint explicitly.</li>
+</ul>
+<h2 id="5-end-user-credentials-or-a-connection" tabindex="-1">5. End-user credentials or a connection <a class="direct-link" href="#5-end-user-credentials-or-a-connection" aria-hidden="true"></a></h2>
+<p>Calling Gemini from BigQuery originally required a Cloud resource <strong>connection</strong>: a BigQuery object backed by a Google-managed service account, which you grant access to Vertex AI. The November 18, 2025 release notes added <strong>end-user credentials (EUC)</strong> to the general-purpose functions, and since January 22, 2026 <code>AI.IF</code>, <code>AI.SCORE</code> and <code>AI.CLASSIFY</code> support them too: if you omit <code>connection_id</code>, the query runs with the caller’s Google Account. The reference pages for <code>AI.AGG</code>, <code>AI.CHUNK_DOCUMENT</code> and <code>AI.TRANSLATE</code> document the same default.</p>
+<p>The permissions guide says that “in most cases” you can use your own credentials and leave the connection out. The caller then needs two roles on the project:</p>
+<pre class="code-block language-sql"><code class=" language-sql"><span class="token keyword">GRANT</span> <span class="token identifier"><span class="token punctuation">`</span>roles/aiplatform.user<span class="token punctuation">`</span></span><span class="token punctuation">,</span> <span class="token identifier"><span class="token punctuation">`</span>roles/bigquery.jobUser<span class="token punctuation">`</span></span>
+<span class="token keyword">ON</span> PROJECT <span class="token identifier"><span class="token punctuation">`</span>PROJECT_ID<span class="token punctuation">`</span></span>
+<span class="token keyword">TO</span> <span class="token string">"USER_OR_GROUP"</span><span class="token punctuation">;</span>
+</code></pre><p>It also gives one explicit reason to use a connection: “If your query job is expected to run for 48 hours or longer, you should use a BigQuery connection.” The connection’s service account needs <code>roles/aiplatform.user</code>, and connections can be created in SQL (<code>CREATE CONNECTION ... OPTIONS (connection_type = &quot;CLOUD_RESOURCE&quot;)</code>, DDL that became GA on April 2, 2026).</p>
+<p>The guide says nothing specific about scheduled queries or orchestrated pipelines. My reading, which is an architectural opinion rather than documented guidance: EUC is a good default for interactive analysis, because access follows the person and per-user token quotas (section 6) apply naturally. For production pipelines, a connection or a dedicated service account gives a stable identity that does not depend on one employee’s account and permissions.</p>
+<h2 id="6-quotas-and-cost-control" tabindex="-1">6. Quotas and cost control <a class="direct-link" href="#6-quotas-and-cost-control" aria-hidden="true"></a></h2>
+<h3 id="6-1-throughput-quotas" tabindex="-1">6.1 Throughput quotas <a class="direct-link" href="#6-1-throughput-quotas" aria-hidden="true"></a></h3>
+<p>For <code>AI.IF</code>, <code>AI.SCORE</code> and <code>AI.CLASSIFY</code> on Gemini 3 and later, the quotas page sets no fixed requests-per-minute limit: throughput comes from <strong>dynamic shared quota (DSQ)</strong>, a shared pool allocated by real-time availability and demand. The documented limit is 10,000,000 rows per job (assuming about 500 input and 50 output tokens per row). For <code>AI.AGG</code> it is 20,000,000 rows per job. Provisioned Throughput, a fixed-term subscription, is the option for reserved capacity.</p>
+<h3 id="6-2-token-quotas" tabindex="-1">6.2 Token quotas <a class="direct-link" href="#6-2-token-quotas" aria-hidden="true"></a></h3>
+<p>Google announced token-based cost management as GA in a blog post dated October 15, 2026. Four daily quotas apply globally across regions and reset at midnight Pacific time:</p>
+<table>
+<thead>
+<tr>
+<th>Quota</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Input tokens per day, per project (<code>GenAiInputTokensPerDay</code>)</td>
+<td>200,000,000,000</td>
+</tr>
+<tr>
+<td>Input tokens per day, per user</td>
+<td>150,000,000,000</td>
+</tr>
+<tr>
+<td>Output tokens per day, per project (includes thought tokens)</td>
+<td>20,000,000,000</td>
+</tr>
+<tr>
+<td>Output tokens per day, per user</td>
+<td>15,000,000,000</td>
+</tr>
+</tbody>
+</table>
+<p>They cover inference functions that call Gemini, not embedding or semantic search functions such as <code>AI.EMBED</code>. Enforcement works in two steps: a query is rejected up front with <code>QuotaExceeded</code> only if a quota it needs is already exhausted; otherwise it starts, and if a quota runs out mid-query, BigQuery stops sending new LLM calls. For managed functions, <code>max_error_ratio</code> then decides between partial results and a failed query. Quotas can be set in the console, with <code>gcloud quotas preferences update</code>, or with the Terraform resource <code>google_cloud_quotas_quota_preference</code>.</p>
+<p>The blog post recommends starting with per-user quotas, using <code>AI.COUNT_TOKENS</code> to size inputs (noting that its count is “a lower bound on input tokens”), and keeping a Cloud Billing spend cap as a project-wide safety net.</p>
+<h3 id="6-3-tracking-spend" tabindex="-1">6.3 Tracking spend <a class="direct-link" href="#6-3-tracking-spend" aria-hidden="true"></a></h3>
+<p>Each call is billed as Gemini usage on top of BigQuery compute. The overview explains how to find a job’s model charges in Cloud Billing reports by filtering on the label <code>bigquery_job_id_prefix</code>, and notes some charges can take up to 24 hours to appear. The Job information pane shows input, output, thought and cached token counts per query. I did not find a per-token price on the function pages, so this post quotes none.</p>
+<h2 id="7-optimized-mode-distillation-inside-the-query" tabindex="-1">7. Optimized mode: distillation inside the query <a class="direct-link" href="#7-optimized-mode-distillation-inside-the-query" aria-hidden="true"></a></h2>
+<p>Optimized mode (GA since November 17, 2026) applies to <code>AI.IF</code> and <code>AI.CLASSIFY</code> only. The mechanism, per the documentation:</p>
+<ol>
+<li>BigQuery samples a representative set of rows and has Gemini label them.</li>
+<li>It trains a lightweight local model on those labels, using your embeddings as features.</li>
+<li>It checks the local model’s accuracy against the LLM. If the threshold is not met, the query fails by default with an explanation.</li>
+<li>The local model handles most rows; rows with missing embeddings, and some rows kept for consistency, still go to the LLM.</li>
+</ol>
+<p>Requirements: an <code>embeddings</code> argument (or autonomous embedding generation on the table), all embeddings from the same model, and roughly 3,000 rows. <code>MINIMIZE_COST</code> is the default when embeddings are provided; <code>MAXIMIZE_QUALITY</code> always calls the LLM. <code>max_error_ratio</code> is not supported with <code>MINIMIZE_COST</code>. The documented example:</p>
+<pre class="code-block language-sql"><code class=" language-sql"><span class="token keyword">SELECT</span>
+  title<span class="token punctuation">,</span>
+  body<span class="token punctuation">,</span>
+  AI<span class="token punctuation">.</span><span class="token keyword">IF</span><span class="token punctuation">(</span>
+    <span class="token punctuation">(</span><span class="token string">'The following news story is about technology companies: '</span><span class="token punctuation">,</span> body<span class="token punctuation">)</span><span class="token punctuation">,</span>
+    embeddings <span class="token operator">=</span><span class="token operator">></span> AI<span class="token punctuation">.</span>EMBED<span class="token punctuation">(</span>body<span class="token punctuation">,</span> endpoint <span class="token operator">=</span><span class="token operator">></span> <span class="token string">'text-embedding-005'</span><span class="token punctuation">,</span> task_type <span class="token operator">=</span><span class="token operator">></span> <span class="token string">'CLASSIFICATION'</span><span class="token punctuation">)</span><span class="token punctuation">.</span>result<span class="token punctuation">,</span>
+    optimization_mode <span class="token operator">=</span><span class="token operator">></span> <span class="token string">'MINIMIZE_COST'</span>
+  <span class="token punctuation">)</span> <span class="token keyword">AS</span> is_tech_company
+<span class="token keyword">FROM</span> <span class="token identifier"><span class="token punctuation">`</span>bigquery-public-data.bbc_news.fulltext<span class="token punctuation">`</span></span><span class="token punctuation">;</span>
+</code></pre><p>The documentation describes the savings only qualitatively and gives no figures. It also lists the failure modes: classes with too few samples, overlapping or incomplete categories, and <code>AI.IF</code> filters that match almost all or almost no rows.</p>
+<h2 id="8-the-other-three-functions" tabindex="-1">8. The other three functions <a class="direct-link" href="#8-the-other-three-functions" aria-hidden="true"></a></h2>
+<p><strong><code>AI.CHUNK_DOCUMENT</code></strong> (GA October 21, 2026) is a table-valued function. It takes a Cloud Storage URI (wildcards allowed), an object table, or a subquery returning an <code>ObjectRef</code> column named <code>ref</code>, and splits documents along their structure (headings, sections, tables) using the Document AI layout parser. <code>chunk_size</code> is a target maximum in tokens, from 1 to 2,000, default 1,000. Output columns include <code>chunk_id</code>, <code>start_page</code>, <code>end_page</code>, <code>content</code> and a per-row <code>status</code>. Billing is per processed page at Document AI rates, plus BigQuery compute. It is the natural first step of a retrieval-augmented generation (RAG) pipeline.</p>
+<p><strong><code>AI.TRANSLATE</code></strong> (GA October 22, 2026) calls the Cloud Translation API: neural machine translation (<code>nmt</code>) by default, or <code>model =&gt; 'translation-llm'</code>. With <code>return_details =&gt; TRUE</code> it returns a struct with <code>result</code>, <code>status</code> and the raw response. Outside the <code>US</code> and <code>EU</code> multi-regions it uses a global endpoint with no guaranteed processing location. The reference does not state billing.</p>
+<p><strong><code>AI.KEY_DRIVERS</code></strong> (GA September 29, 2026) answers “which segments explain the change in this metric?” You give it a table, a summable metric, 1 to 12 dimension columns and a <code>BOOL</code> column separating an interest group from a reference group. It returns segments with their metric in each group, the difference, an “unexpected difference” relative to what other segments predict, and a support measure. The reference describes statistical calculations and does not mention an LLM; it is closer to a built-in contribution analysis than to generative AI.</p>
+<h2 id="9-pitfalls" tabindex="-1">9. Pitfalls <a class="direct-link" href="#9-pitfalls" aria-hidden="true"></a></h2>
+<ul>
+<li><strong><code>NULL</code> is an error signal.</strong> Managed scalar functions return <code>NULL</code> for a row when the model call fails (quota, unavailability). The default <code>max_error_ratio</code> is 1.0, meaning the query succeeds as long as at least one row succeeds. In a <code>WHERE AI.IF(...)</code> clause, a failed row silently drops out. Set <code>max_error_ratio</code> explicitly in pipelines.</li>
+<li><strong><code>LIMIT</code> does not limit cost.</strong> The overview notes that <code>LIMIT</code> applies after batch processing, so the share of <code>NULL</code> values in results can exceed <code>max_error_ratio</code>. The <code>AI.AGG</code> reference also warns that with <code>JOIN</code> or <code>ORDER BY ... LIMIT</code> the rows actually processed can differ from expectations and suggests materialising the input first.</li>
+<li><strong>Token counts are lower bounds.</strong> Managed functions wrap your prompt, <code>AI.SCORE</code> generates a rubric, and <code>AI.AGG</code> sends more tokens than the source data. Budget with a margin.</li>
+<li><strong>Throughput is shared.</strong> DSQ gives no reservation, so latency and partial-failure rates can vary between runs.</li>
+<li><strong>Evaluation is your job.</strong> Nothing in the managed functions reports accuracy, except the distillation quality check in optimized mode. Before trusting a classifier on 10 million rows, label a few hundred rows by hand and measure agreement. Re-run that check whenever you change the prompt or the endpoint.</li>
+</ul>
+<h2 id="10-practical-guidance" tabindex="-1">10. Practical guidance <a class="direct-link" href="#10-practical-guidance" aria-hidden="true"></a></h2>
+<h3 id="design-patterns" tabindex="-1">Design patterns <a class="direct-link" href="#design-patterns" aria-hidden="true"></a></h3>
+<ul>
+<li><strong>Filter first.</strong> Apply cheap deterministic predicates (dates, keywords, <code>LENGTH</code>, joins) before any <code>AI.*</code> call, so the LLM sees only candidate rows. Put the AI predicate on a CTE or a materialised table of candidates rather than relying on the optimiser’s evaluation order.</li>
+<li><strong>Cache results in tables.</strong> AI output is expensive and not guaranteed to be identical across runs. Write it to a table keyed by row ID, with the model endpoint, prompt version and timestamp, and process only new or changed rows on each run (a <code>MERGE</code> on a content hash works well).</li>
+<li><strong>Version prompts.</strong> Treat prompts as code: keep them in your repository or in a small table, give each a version ID, and store that ID next to every result. Without it, you cannot tell which prompt produced a given label six months later.</li>
+<li><strong>Pin the endpoint in production</strong> and use explicit regional endpoints when residency matters.</li>
+<li><strong>Materialise embeddings</strong> if you plan to use optimized mode or semantic search.</li>
+</ul>
+<h3 id="when-to-use-and-when-not" tabindex="-1">When to use, and when not <a class="direct-link" href="#when-to-use-and-when-not" aria-hidden="true"></a></h3>
+<p>Use the managed functions to filter, classify or score free text and documents into a closed set of outputs, especially for SQL users who would otherwise export data to a notebook, and use optimized mode for large volumes with stable categories. Prefer <code>AI.GENERATE</code> or <code>AI.GENERATE_TABLE</code> when you need per-row diagnostics or a custom prompt; prefer a regular expression, lookup table or classic model when it does the job deterministically; and avoid uncached AI output where results must be reproducible for audit.</p>
+<h3 id="adoption-checklist" tabindex="-1">Adoption checklist <a class="direct-link" href="#adoption-checklist" aria-hidden="true"></a></h3>
+<ol>
+<li>Grant <code>roles/aiplatform.user</code> and <code>roles/bigquery.jobUser</code> to the right group; decide where connections are needed (long jobs, service identities).</li>
+<li>Set per-user and per-project token quotas before opening access widely, plus a billing spend cap.</li>
+<li>Build a labelled evaluation set and measure agreement before scaling.</li>
+<li>Create result tables with prompt version, endpoint and timestamp columns.</li>
+<li>Set <code>max_error_ratio</code> on every production query.</li>
+</ol>
+<h3 id="open-questions" tabindex="-1">Open questions <a class="direct-link" href="#open-questions" aria-hidden="true"></a></h3>
+<p>The function pages give no prices, optimized mode has no published savings figures, and DSQ makes throughput hard to predict. Google Drive <code>ObjectRef</code> support is still in Preview behind an allowlist as of December 2026.</p>
+<h2 id="sources" tabindex="-1">Sources <a class="direct-link" href="#sources" aria-hidden="true"></a></h2>
+<ul>
+<li><a href="https://docs.cloud.google.com/bigquery/docs/release-notes">BigQuery release notes</a></li>
+<li><a href="https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/bigqueryml-syntax-ai-if">The AI.IF function</a></li>
+<li><a href="https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/bigqueryml-syntax-ai-score">The AI.SCORE function</a></li>
+<li><a href="https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/bigqueryml-syntax-ai-classify">The AI.CLASSIFY function</a></li>
+<li><a href="https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/bigqueryml-syntax-ai-agg">The AI.AGG function</a></li>
+<li><a href="https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/bigqueryml-syntax-ai-chunk-document">The AI.CHUNK_DOCUMENT function</a></li>
+<li><a href="https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/bigqueryml-syntax-ai-translate">The AI.TRANSLATE function</a></li>
+<li><a href="https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/bigqueryml-syntax-ai-key-drivers">The AI.KEY_DRIVERS function</a></li>
+<li><a href="https://docs.cloud.google.com/bigquery/docs/generative-ai-overview">Generative AI overview</a></li>
+<li><a href="https://docs.cloud.google.com/bigquery/docs/optimize-ai-functions">Optimize AI function costs with model distillation</a></li>
+<li><a href="https://docs.cloud.google.com/bigquery/docs/permissions-for-ai-functions">Set permissions for generative AI functions</a></li>
+<li><a href="https://docs.cloud.google.com/bigquery/docs/control-genai-costs">Control costs with token quotas</a></li>
+<li><a href="https://docs.cloud.google.com/bigquery/quotas">BigQuery quotas and limits</a></li>
+<li>T. Jaiswal, A. Williams. <a href="https://cloud.google.com/blog/products/data-analytics/using-bigquerys-generative-ai-cost-management-features">Using BigQuery’s generative AI cost management features</a>. Google Cloud blog, October 15, 2026.</li>
+</ul>
+
+        </div>
+
+        
+
+        <nav class="article-navigation">
+          
+            
+            
+
+            <div class="article-navigation-prev">
+              
+                <span class="article-navigation-label">Previous Article</span>
+                <a href="/_posts/2026-12-11-ai-agents-architecture-2026/">Architecture of Production AI Agents at the End of 2026: Loops, Protocols, Evaluation and Security</a>
+              
+            </div>
+
+            <div class="article-navigation-next text-right">
+              
+                <span class="article-navigation-label">Next Article</span>
+                <a href="/_posts/2026-12-11-dbt-fusion-engine-2026/">dbt v2 at the End of 2026: What the Rust Engine (Formerly Fusion) Changes, and How to Migrate</a>
+              
+            </div>
+          
+        </nav>
+      </article>
+    </div>
+
+    <div class="col-lg-4">
+      <aside class="sidebar">
+        <div class="sidebar-sticky">
+          <nav class="sidebar-box toc-box" aria-label="Table of contents" hidden>
+            <h3 class="sidebar-title">On this page</h3>
+            <ol class="toc-list"></ol>
+          </nav>
+          <div class="sidebar-box">
+            <h3 class="sidebar-title">About</h3>
+            <p>Modern cloud, data, and AI architecture</p>
+            <a href="/about/" class="btn btn-outline-primary btn-sm">Learn more</a>
+          </div>
+          
+          <div class="sidebar-box">
+            <h3 class="sidebar-title">Stay Connected</h3>
+            <div class="social-media">
+              <a href="https://github.com/AbdelfattahAbouelaoualim" target="_blank" title="GitHub">
+                <i class="fab fa-github"></i>
+              </a>
+              <a href="https://www.linkedin.com/in/ia-ds-bg/" target="_blank" title="LinkedIn">
+                <i class="fab fa-linkedin-in"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div> 
+<script>
+(function () {
+  var content = document.querySelector('.article-content');
+  if (!content) return;
+  // reading progress
+  var bar = document.querySelector('.reading-progress span');
+  function progress() {
+    var r = content.getBoundingClientRect();
+    var total = content.offsetHeight - window.innerHeight;
+    var p = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 1;
+    if (bar) bar.style.transform = 'scaleX(' + p + ')';
+  }
+  window.addEventListener('scroll', progress, { passive: true });
+  window.addEventListener('resize', progress);
+  progress();
+  // table of contents
+  var heads = Array.prototype.slice.call(content.querySelectorAll('h2'));
+  var box = document.querySelector('.toc-box'), list = box && box.querySelector('.toc-list');
+  if (!list || heads.length < 3) return;
+  heads.forEach(function (h, i) {
+    if (!h.id) h.id = 'section-' + (i + 1);
+    var li = document.createElement('li'), a = document.createElement('a');
+    a.href = '#' + h.id;
+    a.textContent = h.textContent.replace(/#\s*$/, '').trim().replace(/^\d+[.)]\s*/, '');
+    li.appendChild(a); list.appendChild(li);
+  });
+  box.hidden = false;
+  var links = list.querySelectorAll('a');
+  function spy() {
+    var idx = 0;
+    heads.forEach(function (h, i) { if (h.getBoundingClientRect().top < 140) idx = i; });
+    links.forEach(function (l, i) { l.classList.toggle('active', i === idx); });
+  }
+  window.addEventListener('scroll', spy, { passive: true });
+  spy();
+})();
+</script>
+
+    </main>
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="container">
+        <div class="row">
+          <div class="col-lg-4 mb-4">
+            <h5>About</h5>
+            <p>Modern cloud, data, and AI architecture</p>
+            <div class="social-media mt-3">
+              <a href="https://github.com/AbdelfattahAbouelaoualim" target="_blank" title="GitHub">
+                <i class="fab fa-github"></i>
+              </a>
+              <a href="https://www.linkedin.com/in/ia-ds-bg/" target="_blank" title="LinkedIn">
+                <i class="fab fa-linkedin-in"></i>
+              </a>
+            </div>
+          </div>
+          <div class="col-lg-4 mb-4">
+            <h5>Quick Links</h5>
+            <ul>
+                <li>
+                  <a href="/">Home</a>
+                </li>
+                <li>
+                  <a href="/about/">About</a>
+                </li>
+                <li>
+                  <a href="/author/">Author</a>
+                </li>
+                <li>
+                  <a href="/contact/">Contact</a>
+                </li>
+            </ul>
+          </div>
+          <div class="col-lg-4">
+            <h5>Categories</h5>
+            <ul>
+                
+                  <li>
+                    <a href="/categories/#computer-science">Computer Science</a>
+                  </li>
+                
+                
+                  <li>
+                    <a href="/categories/#data-engineering">Data Engineering</a>
+                  </li>
+                
+                
+                  <li>
+                    <a href="/categories/#mathematics">Mathematics</a>
+                  </li>
+                
+                
+                  <li>
+                    <a href="/categories/#graph-theory">Graph Theory</a>
+                  </li>
+                
+                
+                  <li>
+                    <a href="/categories/#machine-learning">Machine Learning</a>
+                  </li>
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <p>&copy; 2026 The Architect · Built with Eleventy</p>
+        </div>
+      </div>
+    </footer>
+    <!-- Back to Top Button -->
+    <div id="back-to-top" class="d-none">
+      <a href="#" class="btn btn-primary btn-sm rounded-circle">
+        <i class="fas fa-arrow-up"></i>
+      </a>
+    </div>
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      // Back to top button
+      $(window).scroll(function () {
+        if ($(this).scrollTop() > 300) {
+          $('#back-to-top').removeClass('d-none').addClass('d-block');
+        } else {
+          $('#back-to-top').removeClass('d-block').addClass('d-none');
+        }
+      });
+      $('#back-to-top a').click(function (e) {
+        e.preventDefault();
+        $('html, body').animate({
+          scrollTop: 0
+        }, 300);
+        return false;
+      });
+    </script>
+  </body>
+</html>

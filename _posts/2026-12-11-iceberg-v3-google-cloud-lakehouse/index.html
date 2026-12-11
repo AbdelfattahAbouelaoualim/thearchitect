@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apache Iceberg V3 on Google Cloud Lakehouse: What the Spec Adds and What Is Actually Supported | The Architect</title>
+    <meta name="description" content="What Iceberg format version 3 adds, which parts Google Cloud&#39;s Lakehouse runtime catalog supports as of December 2026, and the trade-offs around deletes, compaction and BigQuery writes."> <!-- CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+    <link rel="stylesheet" href="/css/theme-architect.css?v=mxj2w0zs">
+     <!-- Prism CSS for code syntax highlighting -->
+    <link
+    rel="stylesheet" href="/css/prism.css?v=mxj2w0zs"> <!-- Favicons -->
+    <link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon-16x16.png">
+    <link rel="manifest" href="/site.webmanifest">
+    <link rel="canonical" href="https://www.thearchitect.page/_posts/2026-12-11-iceberg-v3-google-cloud-lakehouse/">
+    <link rel="alternate" type="application/atom+xml" href="/feed.xml" title="The Architect">
+    <meta property="og:site_name" content="The Architect">
+    <meta property="og:title" content="Apache Iceberg V3 on Google Cloud Lakehouse: What the Spec Adds and What Is Actually Supported">
+    <meta property="og:description" content="What Iceberg format version 3 adds, which parts Google Cloud&#39;s Lakehouse runtime catalog supports as of December 2026, and the trade-offs around deletes, compaction and BigQuery writes.">
+    <meta property="og:url" content="https://www.thearchitect.page/_posts/2026-12-11-iceberg-v3-google-cloud-lakehouse/">
+    <meta property="og:type" content="article">
+    <meta property="og:image" content="https://www.thearchitect.page/img/cloud.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    
+    <link rel="mask-icon" href="/img/safari-pinned-tab.svg" color="#5bbad5">
+    <link rel="shortcut icon" href="/favicon.ico?v=2" type="image/x-icon">
+    <meta name="msapplication-TileColor" content="#da532c">
+    <meta name="msapplication-config" content="/img/browserconfig.xml">
+    <meta name="theme-color" content="#0c0d10">
+  </head>
+  <body>
+    
+    
+    <a class="announcement-bar" href="/_posts/2026-12-11-ai-agents-architecture-2026/"><span class="announcement-tag">New</span> Architecture of Production AI Agents at the End of 2026: Loops, Protocols, Evaluation and Security <span aria-hidden="true">→</span></a>
+    
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light sticky-top">
+      <div class="container">
+        <a class="navbar-brand" href="/">The Architect</a>
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-toggle="collapse"
+          data-target="#navbarNav"
+          aria-controls="navbarNav"
+          aria-expanded="false"
+          aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ml-auto">
+              <li class="nav-item ">
+                <a class="nav-link" href="/">Home</a>
+              </li>
+              <li class="nav-item ">
+                <a class="nav-link" href="/about/">About</a>
+              </li>
+              <li class="nav-item ">
+                <a class="nav-link" href="/author/">Author</a>
+              </li>
+              <li class="nav-item ">
+                <a class="nav-link" href="/contact/">Contact</a>
+              </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+    <!-- Main Content -->
+    <main>
+      <div class="reading-progress" aria-hidden="true"><span></span></div>
+
+<div class="container">
+  <div class="row">
+    <div class="col-lg-8">
+      <article class="post">
+        <header class="article-header">
+          <h1 class="article-title">Apache Iceberg V3 on Google Cloud Lakehouse: What the Spec Adds and What Is Actually Supported</h1>
+          <div class="article-meta">
+            <span><i class="far fa-calendar-alt mr-1"></i> 11 Dec 2026</span>
+            <span class="ml-3"><i class="far fa-clock mr-1"></i> 11 min read</span>
+            
+            <span class="ml-3">
+              <i class="far fa-folder-open mr-1"></i><a href="/categories/#data-architecture">Data Architecture</a>, <a href="/categories/#data-engineering">Data Engineering</a>, <a href="/categories/#gcp">GCP</a></span>
+            
+          </div>
+        </header>
+
+        
+        <div class="article-image mb-4 is-cover">
+          <img src="/img/covers/iceberg-v3-google-cloud-lakehouse.svg?v=mxj2w0zs" alt="" class="img-fluid w-100">
+        </div>
+        
+
+        <div class="article-content">
+          <p>Apache Iceberg is an open table format: a set of rules for describing a table as a tree of metadata files that point to immutable data files (usually Parquet) in object storage. Any engine that follows the rules can read and write the same table. The format is versioned, and version 3 (V3) is the latest one the Iceberg community has formally adopted. It brings new data types, column default values, row lineage and a new way of recording deletes.</p>
+<p>On Google Cloud, the managed service for Iceberg tables used to be called BigLake. On 20 April 2026, Google renamed BigLake to <strong>Lakehouse</strong>, and the BigLake metastore to <strong>Lakehouse runtime catalog</strong>. The API, CLI and IAM names did not change, so you will still see <code>biglake.googleapis.com</code> and <code>roles/biglake.admin</code> everywhere. This post covers what the V3 spec adds, which of those features the Lakehouse runtime catalog supports as of December 2026, how the table types compare, and what this means for deletes, compaction and upgrades from V2.</p>
+<p>All sources are public (the Iceberg spec, Iceberg release notes and Google Cloud documentation) and are linked at the end. The code examples are taken from or modelled on the official docs; I did not run them against a live system, and I did not benchmark anything.</p>
+<h2 id="1-a-short-refresher-on-iceberg-format-versions" tabindex="-1">1. A short refresher on Iceberg format versions <a class="direct-link" href="#1-a-short-refresher-on-iceberg-format-versions" aria-hidden="true"></a></h2>
+<p>An Iceberg table is described by a <code>metadata.json</code> file listing the schema, partition spec and <strong>snapshots</strong>; each snapshot points, through manifests, to data files. A commit writes new files, then atomically swaps the pointer to a new <code>metadata.json</code> in the <strong>catalog</strong>, the service that tracks the current metadata file.</p>
+<p>The format version is incremented when a change “will break forward-compatibility”. Per the spec, versions 1, 2 and 3 “are complete and adopted by the community”, while version 4 “is under active development and has not been formally adopted.” V2 added row-level deletes through <strong>delete files</strong>: <em>position deletes</em> (file path plus row position) and <em>equality deletes</em> (rows matching column values, such as <code>id = 5</code>).</p>
+<h2 id="2-what-iceberg-v3-adds" tabindex="-1">2. What Iceberg V3 adds <a class="direct-link" href="#2-what-iceberg-v3-adds" aria-hidden="true"></a></h2>
+<p>The spec lists six headline changes for V3:</p>
+<table>
+<thead>
+<tr>
+<th>V3 feature</th>
+<th>What it means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>New data types</td>
+<td><code>variant</code>, <code>geometry</code>, <code>geography</code>, <code>unknown</code>, <code>timestamp_ns</code>, <code>timestamptz_ns</code></td>
+</tr>
+<tr>
+<td>Default values</td>
+<td><code>initial-default</code> and <code>write-default</code> on fields</td>
+</tr>
+<tr>
+<td>Multi-argument transforms</td>
+<td>Partition and sort fields can reference several source columns (<code>source-ids</code>)</td>
+</tr>
+<tr>
+<td>Row lineage</td>
+<td>Every row gets a stable <code>_row_id</code> and a <code>_last_updated_sequence_number</code></td>
+</tr>
+<tr>
+<td>Binary deletion vectors</td>
+<td>Deleted rows stored as a bitmap per data file, in Puffin files</td>
+</tr>
+<tr>
+<td>Table encryption keys</td>
+<td>An <code>encryption-keys</code> list in table metadata</td>
+</tr>
+</tbody>
+</table>
+<h3 id="2-1-new-types" tabindex="-1">2.1 New types <a class="direct-link" href="#2-1-new-types" aria-hidden="true"></a></h3>
+<ul>
+<li><strong><code>variant</code></strong> stores semi-structured data, “similar to JSON with a wider set of primitive values” (dates, timestamps, binary, decimals), with a binary encoding defined by the Parquet project.</li>
+<li><strong><code>geometry(C)</code></strong> and <strong><code>geography(C, A)</code></strong> store OGC geospatial features. <code>C</code> is the coordinate reference system (default <code>OGC:CRS84</code>); <code>geometry</code> uses planar calculations, while <code>geography</code> uses an edge interpolation algorithm <code>A</code>, <code>spherical</code> by default.</li>
+<li><strong><code>timestamp_ns</code></strong> and <strong><code>timestamptz_ns</code></strong> add nanosecond precision.</li>
+<li><strong><code>unknown</code></strong> is a placeholder type for a column whose type is not yet known. It must be optional, always null, and it is not stored in data files.</li>
+</ul>
+<h3 id="2-2-default-values" tabindex="-1">2.2 Default values <a class="direct-link" href="#2-2-default-values" aria-hidden="true"></a></h3>
+<p>V3 adds two defaults per field. <code>initial-default</code> fills the value “for all records that were written before the field was added”, and <code>write-default</code> fills it for new records when the writer does not supply a value. The point is that adding a column with a default does not require rewriting existing data files. Columns of type <code>unknown</code>, <code>variant</code>, <code>geometry</code> and <code>geography</code> must default to null.</p>
+<h3 id="2-3-row-lineage" tabindex="-1">2.3 Row lineage <a class="direct-link" href="#2-3-row-lineage" aria-hidden="true"></a></h3>
+<p>In V3, a table “must track row lineage fields for all newly created rows”. Two hidden columns are defined:</p>
+<ul>
+<li><code>_row_id</code>: a unique long identifier for every row in the table, assigned when the row is first added.</li>
+<li><code>_last_updated_sequence_number</code>: the sequence number of the commit that last changed the row.</li>
+</ul>
+<p>Both are assigned by <strong>inheritance</strong>: writers leave them null and readers derive them from file metadata, which avoids rewriting files when a commit is retried. When a row moves to another file (during compaction, for example), writers must copy its existing <code>_row_id</code>. This lets downstream jobs detect new or modified rows without comparing full contents.</p>
+<p>One limit is written into the spec: row lineage “does not track lineage for rows updated via Equality Deletes”, because those writers never read the old row. Such updates look like a delete plus a brand new row.</p>
+<h3 id="2-4-deletion-vectors" tabindex="-1">2.4 Deletion vectors <a class="direct-link" href="#2-4-deletion-vectors" aria-hidden="true"></a></h3>
+<p>This is the change with the most operational impact. In V2, a merge-on-read delete writes a position delete file that can reference many data files, and readers must join these files against data at query time. V3 replaces this with <strong>deletion vectors (DVs)</strong>: “a binary representation of deletes for a single data file that is more efficient at execution time than position delete files.”</p>
+<p>The rules that matter:</p>
+<ul>
+<li>A DV is a bitmap (a collection of Roaring bitmaps) where bit P set means row P is deleted. DVs are stored as <code>deletion-vector-v1</code> blobs in <strong>Puffin</strong> files, Iceberg’s container format for auxiliary data.</li>
+<li>There can be <strong>at most one DV per data file per snapshot</strong>. Writers must merge new deletes into the existing vector instead of piling up delete files.</li>
+<li>“Writers are not allowed to add new position delete files to v3 tables.” Equality deletes are still allowed in V3 (V4 plans to forbid them).</li>
+</ul>
+<h3 id="2-5-what-happens-when-you-upgrade-a-v2-table-to-v3" tabindex="-1">2.5 What happens when you upgrade a V2 table to V3 <a class="direct-link" href="#2-5-what-happens-when-you-upgrade-a-v2-table-to-v3" aria-hidden="true"></a></h3>
+<p>The spec is explicit on two points:</p>
+<ul>
+<li><strong>Existing position delete files remain valid.</strong> They “must be merged into the DV for a data file when one is created”. Position delete files that cover several data files stay in metadata until all their deletes have been replaced by DVs.</li>
+<li><strong>Old rows have no row IDs.</strong> On upgrade, <code>next-row-id</code> starts at 0 and existing snapshots are untouched, so <code>_row_id</code> reads as null for snapshots taken before the upgrade. The first commit after the upgrade assigns row IDs to existing data files.</li>
+</ul>
+<p>Library support arrived gradually: the Iceberg release notes list deletion vector read and write in 1.8.0 (February 2025), row lineage for all V3 tables and a Spark change to “Rewrite V2 deletes to V3 DVs” in 1.9.0 (April 2025), and Spark geometry and geography mapping in 1.12.0 (September 2026). Library support does not mean a managed service exposes every feature, as the next sections show.</p>
+<h2 id="3-lakehouse-on-google-cloud-catalogs-and-table-types" tabindex="-1">3. Lakehouse on Google Cloud: catalogs and table types <a class="direct-link" href="#3-lakehouse-on-google-cloud-catalogs-and-table-types" aria-hidden="true"></a></h2>
+<p>The Lakehouse runtime catalog exposes Iceberg tables through an <strong>Iceberg REST catalog endpoint</strong>, an implementation of the open Iceberg REST Catalog API. Google recommends it for new catalogs and positions the older “Custom Apache Iceberg catalog for BigQuery” as an earlier integration. The same catalog also offers a <strong>Hive metastore endpoint</strong> (GA since 14 October 2026), but tables behind it are plain Hive and Spark tables, not Iceberg tables.</p>
+<p>There are two kinds of Iceberg tables to keep apart. The comparison below is taken from Google’s “Iceberg table capabilities comparison” table:</p>
+<table>
+<thead>
+<tr>
+<th>Capability</th>
+<th>Iceberg tables in the Lakehouse runtime catalog</th>
+<th>Iceberg tables managed by BigQuery</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Catalog</td>
+<td>Lakehouse runtime catalog (REST compatible)</td>
+<td>BigQuery</td>
+</tr>
+<tr>
+<td>Open source engine writes</td>
+<td>GA</td>
+<td>Not supported</td>
+</tr>
+<tr>
+<td>Open source engine reads</td>
+<td>GA</td>
+<td>GA</td>
+</tr>
+<tr>
+<td>Visible through the REST endpoint</td>
+<td>Yes</td>
+<td>Yes (read-only)</td>
+</tr>
+<tr>
+<td>BigQuery DML</td>
+<td>Preview</td>
+<td>GA</td>
+</tr>
+<tr>
+<td>Automatic table management</td>
+<td>Preview</td>
+<td>GA</td>
+</tr>
+<tr>
+<td>BigQuery Storage Write API streaming</td>
+<td>Not supported</td>
+<td>GA</td>
+</tr>
+<tr>
+<td>Multi-statement transactions</td>
+<td>Not supported</td>
+<td>GA</td>
+</tr>
+<tr>
+<td>Time travel from BigQuery</td>
+<td>7 days</td>
+<td>7 days</td>
+</tr>
+<tr>
+<td>Snapshot rollback</td>
+<td>Supported</td>
+<td>Not supported</td>
+</tr>
+</tbody>
+</table>
+<p>In short: if BigQuery is the main writer, BigQuery-managed tables are more mature; if Spark, Flink or Trino write and BigQuery mostly reads, use the Lakehouse runtime catalog, which Google recommends “for most open lakehouse workloads”.</p>
+<h2 id="4-v2-is-ga-v3-is-preview-and-only-parts-of-v3" tabindex="-1">4. V2 is GA, V3 is Preview, and only parts of V3 <a class="direct-link" href="#4-v2-is-ga-v3-is-preview-and-only-parts-of-v3" aria-hidden="true"></a></h2>
+<p>As of December 2026, the Lakehouse documentation states: “Apache Iceberg V2 tables (GA) and V3 tables (Preview) are supported. Iceberg V1 tables aren’t supported.” V1 tables must be upgraded first, for example with Spark: <code>ALTER TABLE ... SET TBLPROPERTIES ('format-version'='2')</code>.</p>
+<p>Within V3, only two features are supported, both Preview:</p>
+<table>
+<thead>
+<tr>
+<th>V3 feature</th>
+<th>Lakehouse runtime catalog (December 2026)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Binary deletion vectors</td>
+<td>Preview (release note dated 11 June 2026)</td>
+</tr>
+<tr>
+<td><code>geography</code> type</td>
+<td>Preview (release note dated 10 December 2026)</td>
+</tr>
+<tr>
+<td><code>variant</code>, <code>timestamp_ns</code>, <code>geometry</code>, <code>unknown</code></td>
+<td>Not supported</td>
+</tr>
+<tr>
+<td>Column default values</td>
+<td>Not supported</td>
+</tr>
+<tr>
+<td>Row lineage</td>
+<td>Not supported</td>
+</tr>
+</tbody>
+</table>
+<p>Google’s deletion vector guide lists these limits explicitly. Row lineage stands out, since the spec makes it mandatory for V3 writers; I found no Google document explaining how this interacts with engines that write lineage fields.</p>
+<p>For the <code>geography</code> type, the guide requires BigQuery, or Spark 4.1 or later with Iceberg 1.12 or later. It notes that Iceberg 1.11 and earlier “can’t read Parquet files that use the Parquet <code>GEOGRAPHY</code> logical type, such as files that BigQuery writes”, and that BigQuery reads only 2D coordinates.</p>
+<h2 id="5-interoperability-through-the-rest-catalog" tabindex="-1">5. Interoperability through the REST catalog <a class="direct-link" href="#5-interoperability-through-the-rest-catalog" aria-hidden="true"></a></h2>
+<p>Any engine that speaks the Iceberg REST protocol can connect. Google lists BigQuery, Managed Service for Apache Spark, open source Spark, Flink and Trino, and third-party engines such as Snowflake. The Spark configuration in Google’s deletion vector guide looks like this (shortened; placeholders in capitals):</p>
+<pre class="code-block language-bash"><code class=" language-bash"><span class="token comment"># Illustrative, from the Google Cloud docs; not run on a live system</span>
+spark-sql <span class="token punctuation">\</span>
+  <span class="token parameter variable">--packages</span> org.apache.iceberg:iceberg-spark-runtime-3.5_2.12:1.10.1,org.apache.iceberg:iceberg-gcp:1.10.1 <span class="token punctuation">\</span>
+  <span class="token parameter variable">--conf</span> <span class="token assign-left variable">spark.sql.extensions</span><span class="token operator">=</span>org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions <span class="token punctuation">\</span>
+  <span class="token parameter variable">--conf</span> <span class="token assign-left variable">spark.sql.catalog.CATALOG_NAME</span><span class="token operator">=</span>org.apache.iceberg.spark.SparkCatalog <span class="token punctuation">\</span>
+  <span class="token parameter variable">--conf</span> <span class="token assign-left variable">spark.sql.catalog.CATALOG_NAME.type</span><span class="token operator">=</span>rest <span class="token punctuation">\</span>
+  <span class="token parameter variable">--conf</span> <span class="token assign-left variable">spark.sql.catalog.CATALOG_NAME.uri</span><span class="token operator">=</span>https://biglake.googleapis.com/iceberg/v1/restcatalog <span class="token punctuation">\</span>
+  <span class="token parameter variable">--conf</span> <span class="token assign-left variable">spark.sql.catalog.CATALOG_NAME.warehouse</span><span class="token operator">=</span>WAREHOUSE_PATH <span class="token punctuation">\</span>
+  <span class="token parameter variable">--conf</span> spark.sql.catalog.CATALOG_NAME.header.x-goog-user-project<span class="token operator">=</span>PROJECT_ID <span class="token punctuation">\</span>
+  <span class="token parameter variable">--conf</span> <span class="token assign-left variable">spark.sql.catalog.CATALOG_NAME.rest.auth.type</span><span class="token operator">=</span>org.apache.iceberg.gcp.auth.GoogleAuthManager <span class="token punctuation">\</span>
+  <span class="token parameter variable">--conf</span> spark.sql.catalog.CATALOG_NAME.io-impl<span class="token operator">=</span>org.apache.iceberg.gcp.gcs.GCSFileIO
+</code></pre><p>BigQuery addresses the same table with a four-part name, <code>PROJECT_ID.CATALOG_NAME.NAMESPACE.TABLE</code>. Two details matter for multi-engine setups:</p>
+<ul>
+<li><strong>Credential vending.</strong> In this mode the catalog hands short-lived storage credentials to the engine, so users do not need direct Cloud Storage permissions. It is required for automatic table management. When row-level or column-level security is set on a table, the REST endpoint returns <code>403 Forbidden</code> for credential requests from principals that lack unmasked, unfiltered access. Open source engines cannot bypass BigQuery’s policies by reading the files directly.</li>
+<li><strong>Data limits.</strong> Only Parquet data files are supported, custom data and metadata paths are not allowed, and <code>metadata.json</code> is limited to 1 MB unless you request an increase.</li>
+</ul>
+<h2 id="6-operations-deletes-compaction-and-the-merge-on-read-tension" tabindex="-1">6. Operations: deletes, compaction and the merge-on-read tension <a class="direct-link" href="#6-operations-deletes-compaction-and-the-merge-on-read-tension" aria-hidden="true"></a></h2>
+<h3 id="6-1-writing-deletion-vectors" tabindex="-1">6.1 Writing deletion vectors <a class="direct-link" href="#6-1-writing-deletion-vectors" aria-hidden="true"></a></h3>
+<p>To get DVs, the table must be V3 and use <strong>merge-on-read</strong> for deletes, updates and merges. Google’s example (Spark SQL):</p>
+<pre class="code-block language-sql"><code class=" language-sql"><span class="token comment">-- Illustrative, from the Google Cloud docs; not run on a live system</span>
+<span class="token keyword">CREATE</span> <span class="token keyword">TABLE</span> my_namespace<span class="token punctuation">.</span>mytable_v3 <span class="token punctuation">(</span>
+  id <span class="token keyword">BIGINT</span><span class="token punctuation">,</span> city STRING<span class="token punctuation">,</span> state STRING
+<span class="token punctuation">)</span> TBLPROPERTIES <span class="token punctuation">(</span>
+  <span class="token string">'format-version'</span><span class="token operator">=</span><span class="token string">'3'</span><span class="token punctuation">,</span>
+  <span class="token string">'write.delete.mode'</span><span class="token operator">=</span><span class="token string">'merge-on-read'</span><span class="token punctuation">,</span>
+  <span class="token string">'write.update.mode'</span><span class="token operator">=</span><span class="token string">'merge-on-read'</span><span class="token punctuation">,</span>
+  <span class="token string">'write.merge.mode'</span><span class="token operator">=</span><span class="token string">'merge-on-read'</span>
+<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token comment">-- Upgrade an existing V2 table (no downgrade possible)</span>
+<span class="token keyword">ALTER</span> <span class="token keyword">TABLE</span> my_namespace<span class="token punctuation">.</span>mytable_v2 <span class="token keyword">SET</span> TBLPROPERTIES <span class="token punctuation">(</span><span class="token string">'format-version'</span> <span class="token operator">=</span> <span class="token string">'3'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre><p>On small tables Spark may fall back to copy-on-write and write no DV; check for <code>.puffin</code> files and <code>added-dvs</code> in the snapshot summary. Google presents DVs as a fit for high-volume CDC pipelines and for GDPR erasure requests, where you delete individual records without rewriting whole files.</p>
+<h3 id="6-2-google-managed-table-management" tabindex="-1">6.2 Google-managed table management <a class="direct-link" href="#6-2-google-managed-table-management" aria-hidden="true"></a></h3>
+<p>Automatic table management (Preview) runs compaction (“coalesce”) and snapshot expiration in the background. The documented behaviour:</p>
+<ul>
+<li>Files are eligible when their average uncompressed size is below 50% of a 256 MB target; tables under about 1 GB are skipped. Coalesce yields to running DML but is forced every 24 hours when data is eligible.</li>
+<li>Snapshots are expired according to <code>history.expire.max-snapshot-age-ms</code> (default 5 days, maximum 30, recommended maximum 7).</li>
+<li>Orphan files are <strong>not</strong> cleaned up, and snapshot expiration is skipped entirely if the table uses tags or branches. Coalesce does not preserve z-order or sort layouts.</li>
+<li>Jobs run in your project, consume compute and appear in BigQuery’s <code>INFORMATION_SCHEMA.JOBS</code>.</li>
+</ul>
+<h3 id="6-3-the-tension" tabindex="-1">6.3 The tension <a class="direct-link" href="#6-3-the-tension" aria-hidden="true"></a></h3>
+<p>This is the most important point in the post. The “Configure table options” page says managed capabilities (BigQuery DML and table management) are not supported for tables with <strong>format-version 3</strong>, nor for <strong>merge-on-read</strong> tables. Only V2 tables in copy-on-write mode qualify. The deletion vector guide says the same from the other side: “BigQuery writes and automatic table maintenance aren’t supported for V3 tables that have binary deletion vectors enabled.”</p>
+<p>The newer <code>geography</code> guide (December 2026) partly relaxes this: it shows BigQuery writes and automatic maintenance on V3 tables with <code>GEOGRAPHY</code> columns, but only in copy-on-write mode. The documentation is not fully consistent here, which is normal for Preview features but means you should test your exact table configuration.</p>
+<p>In practice, as of December 2026 you choose one of two models per table:</p>
+<ol>
+<li><strong>V3 with deletion vectors</strong>: cheap row-level deletes from Spark, Flink or Trino. You run compaction and snapshot expiration yourself, and BigQuery stays a reader.</li>
+<li><strong>V2 (or copy-on-write V3) with managed capabilities</strong>: BigQuery DML plus Google-run compaction, at the cost of rewriting whole files on every delete or update.</li>
+</ol>
+<p>Since only one DV is allowed per data file, DVs keep read-time overhead bounded. They do not remove the need for compaction: deleted rows still occupy space in data files until they are rewritten. With open source Spark, <code>rewrite_data_files</code> has <code>delete-ratio-threshold</code> (default 0.3) and <code>delete-file-threshold</code> options to target files with many deletes. Orphan file removal is your job in both models; Google’s docs warn that <code>remove_orphan_files</code> can delete files still read by long-running queries if <code>older_than</code> is too short.</p>
+<h2 id="7-practical-guidance" tabindex="-1">7. Practical guidance <a class="direct-link" href="#7-practical-guidance" aria-hidden="true"></a></h2>
+<p><strong>When V3 on Lakehouse makes sense today</strong></p>
+<ul>
+<li>Frequent row-level deletes or upserts from open source engines (CDC, GDPR erasure), where you already run your own maintenance jobs.</li>
+<li>Geospatial data that both BigQuery and Spark must read and write, accepting the 2D-only limit in BigQuery.</li>
+</ul>
+<p><strong>When to stay on V2 for now</strong></p>
+<ul>
+<li>You want BigQuery DML and Google-managed compaction on the same table.</li>
+<li>You need <code>variant</code>, nanosecond timestamps, default values or row lineage. The spec defines them, but the Lakehouse runtime catalog does not support them yet.</li>
+<li>You need GA support. V3 is Preview, under the Pre-GA Offerings Terms.</li>
+</ul>
+<p><strong>Migration checklist (V2 to V3)</strong></p>
+<ol>
+<li>Check that every engine reading the table supports V3. A format version bump means older readers are not expected to read the table correctly. For DVs, Google’s examples use Iceberg 1.10.1 with Spark 3.5; for <code>geography</code>, Spark 4.1 with Iceberg 1.12.</li>
+<li>Confirm the table does not rely on managed capabilities. Upgrading a managed table to V3 with merge-on-read takes it out of BigQuery DML and automatic maintenance.</li>
+<li>Upgrade with an open source engine. BigQuery cannot change <code>table_format_version</code> after creation. There is no downgrade.</li>
+<li>Set the three <code>write.*.mode</code> properties to <code>merge-on-read</code> if you want DVs.</li>
+<li>Expect no row IDs for pre-upgrade snapshots, and plan for remaining V2 position delete files: they stay valid and are merged into DVs over time.</li>
+<li>Put compaction, snapshot expiration and orphan cleanup on a schedule.</li>
+</ol>
+<p><strong>Open questions</strong></p>
+<ul>
+<li>No date is published for BigQuery writes and managed maintenance on merge-on-read V3 tables, or for row lineage support.</li>
+<li>Some Google pages still contradict each other (for example on BigQuery DDL and fine-grained access control for REST catalog tables). The release notes and the “Compare table types” page are the most current references I found.</li>
+</ul>
+<h2 id="sources" tabindex="-1">Sources <a class="direct-link" href="#sources" aria-hidden="true"></a></h2>
+<ul>
+<li>Apache Iceberg. <a href="https://iceberg.apache.org/spec/">Iceberg Table Spec</a> (format versions, V3 types, default values, row lineage, deletion vectors, Appendix E).</li>
+<li>Apache Iceberg. <a href="https://iceberg.apache.org/releases/">Releases</a> (1.8.0, 1.9.0, 1.10.x, 1.11.0, 1.12.0 notes).</li>
+<li>Apache Iceberg. <a href="https://iceberg.apache.org/docs/latest/spark-procedures/">Spark Procedures</a> (<code>rewrite_data_files</code>, <code>rewrite_position_delete_files</code>, <code>remove_orphan_files</code>).</li>
+<li>Google Cloud. <a href="https://docs.cloud.google.com/lakehouse/docs/release-notes">Lakehouse release notes</a>.</li>
+<li>Google Cloud. <a href="https://docs.cloud.google.com/lakehouse/docs/manage-tables">Overview of Apache Iceberg tables (manage tables)</a>.</li>
+<li>Google Cloud. <a href="https://docs.cloud.google.com/lakehouse/docs/lakehouse-tables">Compare table types</a>.</li>
+<li>Google Cloud. <a href="https://docs.cloud.google.com/lakehouse/docs/use-iceberg-v3-binary-deletion-vectors">Use Binary Deletion Vectors in Iceberg V3 tables</a>.</li>
+<li>Google Cloud. <a href="https://docs.cloud.google.com/lakehouse/docs/use-iceberg-v3-geography-datatype">Use the geography data type in Iceberg V3 tables</a>.</li>
+<li>Google Cloud. <a href="https://docs.cloud.google.com/lakehouse/docs/table-options">Configure table options</a>.</li>
+<li>Google Cloud. <a href="https://docs.cloud.google.com/lakehouse/docs/update-tables">Upgrade Iceberg V1 tables to V2</a>.</li>
+<li>Google Cloud. <a href="https://docs.cloud.google.com/lakehouse/docs/lakehouse-iceberg-rest-catalog">Use the Apache Iceberg REST catalog endpoint</a>.</li>
+<li>Google Cloud. <a href="https://docs.cloud.google.com/bigquery/docs/lakehouse-in-bigquery">Interact with borderless Lakehouse data in BigQuery</a> (Iceberg table capabilities comparison, row-level and column-level security).</li>
+</ul>
+
+        </div>
+
+        
+
+        <nav class="article-navigation">
+          
+            
+            
+
+            <div class="article-navigation-prev">
+              
+                <span class="article-navigation-label">Previous Article</span>
+                <a href="/_posts/2026-12-11-graph-databases-gql-2026/">Graph Databases at the End of 2026: GQL, SQL/PGQ and the Graph Layer Over Your Tables</a>
+              
+            </div>
+
+            <div class="article-navigation-next text-right">
+              
+                <span class="article-navigation-label">Next Article</span>
+                <a href="/_posts/2026-12-11-llm-inference-kubernetes-llm-d/">Distributed LLM Inference on Kubernetes at the End of 2026: Inference Gateways, llm-d 1.0 and GKE</a>
+              
+            </div>
+          
+        </nav>
+      </article>
+    </div>
+
+    <div class="col-lg-4">
+      <aside class="sidebar">
+        <div class="sidebar-sticky">
+          <nav class="sidebar-box toc-box" aria-label="Table of contents" hidden>
+            <h3 class="sidebar-title">On this page</h3>
+            <ol class="toc-list"></ol>
+          </nav>
+          <div class="sidebar-box">
+            <h3 class="sidebar-title">About</h3>
+            <p>Modern cloud, data, and AI architecture</p>
+            <a href="/about/" class="btn btn-outline-primary btn-sm">Learn more</a>
+          </div>
+          
+          <div class="sidebar-box">
+            <h3 class="sidebar-title">Stay Connected</h3>
+            <div class="social-media">
+              <a href="https://github.com/AbdelfattahAbouelaoualim" target="_blank" title="GitHub">
+                <i class="fab fa-github"></i>
+              </a>
+              <a href="https://www.linkedin.com/in/ia-ds-bg/" target="_blank" title="LinkedIn">
+                <i class="fab fa-linkedin-in"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div> 
+<script>
+(function () {
+  var content = document.querySelector('.article-content');
+  if (!content) return;
+  // reading progress
+  var bar = document.querySelector('.reading-progress span');
+  function progress() {
+    var r = content.getBoundingClientRect();
+    var total = content.offsetHeight - window.innerHeight;
+    var p = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 1;
+    if (bar) bar.style.transform = 'scaleX(' + p + ')';
+  }
+  window.addEventListener('scroll', progress, { passive: true });
+  window.addEventListener('resize', progress);
+  progress();
+  // table of contents
+  var heads = Array.prototype.slice.call(content.querySelectorAll('h2'));
+  var box = document.querySelector('.toc-box'), list = box && box.querySelector('.toc-list');
+  if (!list || heads.length < 3) return;
+  heads.forEach(function (h, i) {
+    if (!h.id) h.id = 'section-' + (i + 1);
+    var li = document.createElement('li'), a = document.createElement('a');
+    a.href = '#' + h.id;
+    a.textContent = h.textContent.replace(/#\s*$/, '').trim().replace(/^\d+[.)]\s*/, '');
+    li.appendChild(a); list.appendChild(li);
+  });
+  box.hidden = false;
+  var links = list.querySelectorAll('a');
+  function spy() {
+    var idx = 0;
+    heads.forEach(function (h, i) { if (h.getBoundingClientRect().top < 140) idx = i; });
+    links.forEach(function (l, i) { l.classList.toggle('active', i === idx); });
+  }
+  window.addEventListener('scroll', spy, { passive: true });
+  spy();
+})();
+</script>
+
+    </main>
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="container">
+        <div class="row">
+          <div class="col-lg-4 mb-4">
+            <h5>About</h5>
+            <p>Modern cloud, data, and AI architecture</p>
+            <div class="social-media mt-3">
+              <a href="https://github.com/AbdelfattahAbouelaoualim" target="_blank" title="GitHub">
+                <i class="fab fa-github"></i>
+              </a>
+              <a href="https://www.linkedin.com/in/ia-ds-bg/" target="_blank" title="LinkedIn">
+                <i class="fab fa-linkedin-in"></i>
+              </a>
+            </div>
+          </div>
+          <div class="col-lg-4 mb-4">
+            <h5>Quick Links</h5>
+            <ul>
+                <li>
+                  <a href="/">Home</a>
+                </li>
+                <li>
+                  <a href="/about/">About</a>
+                </li>
+                <li>
+                  <a href="/author/">Author</a>
+                </li>
+                <li>
+                  <a href="/contact/">Contact</a>
+                </li>
+            </ul>
+          </div>
+          <div class="col-lg-4">
+            <h5>Categories</h5>
+            <ul>
+                
+                  <li>
+                    <a href="/categories/#computer-science">Computer Science</a>
+                  </li>
+                
+                
+                  <li>
+                    <a href="/categories/#data-engineering">Data Engineering</a>
+                  </li>
+                
+                
+                  <li>
+                    <a href="/categories/#mathematics">Mathematics</a>
+                  </li>
+                
+                
+                  <li>
+                    <a href="/categories/#graph-theory">Graph Theory</a>
+                  </li>
+                
+                
+                  <li>
+                    <a href="/categories/#machine-learning">Machine Learning</a>
+                  </li>
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <p>&copy; 2026 The Architect · Built with Eleventy</p>
+        </div>
+      </div>
+    </footer>
+    <!-- Back to Top Button -->
+    <div id="back-to-top" class="d-none">
+      <a href="#" class="btn btn-primary btn-sm rounded-circle">
+        <i class="fas fa-arrow-up"></i>
+      </a>
+    </div>
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      // Back to top button
+      $(window).scroll(function () {
+        if ($(this).scrollTop() > 300) {
+          $('#back-to-top').removeClass('d-none').addClass('d-block');
+        } else {
+          $('#back-to-top').removeClass('d-block').addClass('d-none');
+        }
+      });
+      $('#back-to-top a').click(function (e) {
+        e.preventDefault();
+        $('html, body').animate({
+          scrollTop: 0
+        }, 300);
+        return false;
+      });
+    </script>
+  </body>
+</html>

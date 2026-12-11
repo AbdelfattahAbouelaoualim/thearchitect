@@ -606,6 +606,11 @@ pre[class*="language-"] {
   text-align: left;
 }
 .article-content tr:last-child td { border-bottom: 0; }
+.article-content td code { overflow-wrap: anywhere; }
+@media (max-width: 767.98px) {
+  .article-content table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; font-size: 14px; }
+  .article-content th, .article-content td { padding: 10px 12px; min-width: 120px; }
+}
 .article-content th {
   font-family: var(--font-mono);
   font-weight: 500;

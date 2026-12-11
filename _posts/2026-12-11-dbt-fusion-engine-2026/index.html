@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>dbt v2 at the End of 2026: What the Rust Engine (Formerly Fusion) Changes, and How to Migrate | The Architect</title>
+    <meta name="description" content="The dbt Fusion engine became generally available as dbt v2 in September 2026. What the Rust engine changes, how the licensing split works, BigQuery support, and a migration checklist from dbt Core 1.x."> <!-- CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+    <link rel="stylesheet" href="/css/theme-architect.css?v=mxj2w0zs">
+     <!-- Prism CSS for code syntax highlighting -->
+    <link
+    rel="stylesheet" href="/css/prism.css?v=mxj2w0zs"> <!-- Favicons -->
+    <link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon-16x16.png">
+    <link rel="manifest" href="/site.webmanifest">
+    <link rel="canonical" href="https://www.thearchitect.page/_posts/2026-12-11-dbt-fusion-engine-2026/">
+    <link rel="alternate" type="application/atom+xml" href="/feed.xml" title="The Architect">
+    <meta property="og:site_name" content="The Architect">
+    <meta property="og:title" content="dbt v2 at the End of 2026: What the Rust Engine (Formerly Fusion) Changes, and How to Migrate">
+    <meta property="og:description" content="The dbt Fusion engine became generally available as dbt v2 in September 2026. What the Rust engine changes, how the licensing split works, BigQuery support, and a migration checklist from dbt Core 1.x.">
+    <meta property="og:url" content="https://www.thearchitect.page/_posts/2026-12-11-dbt-fusion-engine-2026/">
+    <meta property="og:type" content="article">
+    <meta property="og:image" content="https://www.thearchitect.page/img/data_science.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    
+    <link rel="mask-icon" href="/img/safari-pinned-tab.svg" color="#5bbad5">
+    <link rel="shortcut icon" href="/favicon.ico?v=2" type="image/x-icon">
+    <meta name="msapplication-TileColor" content="#da532c">
+    <meta name="msapplication-config" content="/img/browserconfig.xml">
+    <meta name="theme-color" content="#0c0d10">
+  </head>
+  <body>
+    
+    
+    <a class="announcement-bar" href="/_posts/2026-12-11-ai-agents-architecture-2026/"><span class="announcement-tag">New</span> Architecture of Production AI Agents at the End of 2026: Loops, Protocols, Evaluation and Security <span aria-hidden="true">→</span></a>
+    
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light sticky-top">
+      <div class="container">
+        <a class="navbar-brand" href="/">The Architect</a>
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-toggle="collapse"
+          data-target="#navbarNav"
+          aria-controls="navbarNav"
+          aria-expanded="false"
+          aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ml-auto">
+              <li class="nav-item ">
+                <a class="nav-link" href="/">Home</a>
+              </li>
+              <li class="nav-item ">
+                <a class="nav-link" href="/about/">About</a>
+              </li>
+              <li class="nav-item ">
+                <a class="nav-link" href="/author/">Author</a>
+              </li>
+              <li class="nav-item ">
+                <a class="nav-link" href="/contact/">Contact</a>
+              </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+    <!-- Main Content -->
+    <main>
+      <div class="reading-progress" aria-hidden="true"><span></span></div>
+
+<div class="container">
+  <div class="row">
+    <div class="col-lg-8">
+      <article class="post">
+        <header class="article-header">
+          <h1 class="article-title">dbt v2 at the End of 2026: What the Rust Engine (Formerly Fusion) Changes, and How to Migrate</h1>
+          <div class="article-meta">
+            <span><i class="far fa-calendar-alt mr-1"></i> 11 Dec 2026</span>
+            <span class="ml-3"><i class="far fa-clock mr-1"></i> 11 min read</span>
+            
+            <span class="ml-3">
+              <i class="far fa-folder-open mr-1"></i><a href="/categories/#data-engineering">Data Engineering</a>, <a href="/categories/#analytics-engineering">Analytics Engineering</a></span>
+            
+          </div>
+        </header>
+
+        
+        <div class="article-image mb-4 is-cover">
+          <img src="/img/covers/dbt-fusion-engine-2026.svg?v=mxj2w0zs" alt="" class="img-fluid w-100">
+        </div>
+        
+
+        <div class="article-content">
+          <p>For most of its history, dbt was a Python program that rendered Jinja templates into SQL and sent that SQL to a warehouse. It did not understand the SQL it produced: a typo in a column name surfaced only when the warehouse rejected the query. In May 2025, dbt Labs announced the <strong>dbt Fusion engine</strong>, a rewrite in Rust that parses and analyses SQL itself. In September 2026 that engine reached general availability under a new name: it is now simply <strong>dbt v2</strong>, and the Python implementation is <strong>dbt v1</strong>.</p>
+<p>The naming changed several times along the way (Fusion, dbt Core v2, dbt OSS, dbt v2), and older pages, the archived GitHub repository and press coverage do not always agree on status or licensing. This post sorts that out: what the new engine does differently, how it is licensed and distributed, where adapter support stands (with a focus on BigQuery), what breaks when you migrate from dbt Core 1.x, and when it makes sense to switch.</p>
+<p>All sources are public dbt Labs documentation, blog posts, the licensing FAQ and the joint Fivetran/dbt Labs press release, linked at the end. Performance figures are vendor-reported; I did not benchmark dbt v2, and the code snippets below are illustrative, copied in form from the official docs and not run against a live project.</p>
+<h2 id="1-status-what-is-ga-and-since-when" tabindex="-1">1. Status: what is GA, and since when <a class="direct-link" href="#1-status-what-is-ga-and-since-when" aria-hidden="true"></a></h2>
+<p>The sources conflict on the surface, so it helps to lay out the dated record.</p>
+<table>
+<thead>
+<tr>
+<th>Date</th>
+<th>Event</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>May 28, 2025</td>
+<td>“Path to GA” post: Fusion in beta on Snowflake, other adapters to follow, GA targeted “later this year”</td>
+<td>dbt docs blog</td>
+</tr>
+<tr>
+<td>June 1, 2026</td>
+<td>First <strong>alpha</strong> of dbt Core 2.0, built on Fusion code relicensed to Apache 2.0; dbt-fusion repository archived</td>
+<td>dbt docs blog</td>
+</tr>
+<tr>
+<td>August 2026</td>
+<td>“dbt Core 2.0 is now available in beta”</td>
+<td>dbt release notes</td>
+</tr>
+<tr>
+<td>September 16, 2026</td>
+<td>“dbt v2.0 is GA” (dbt Summit); Fivetran/dbt Labs press release makes dbt v2 and dbt State generally available</td>
+<td>dbt docs blog, Fivetran press release</td>
+</tr>
+<tr>
+<td>October 2026</td>
+<td>In Studio, the “v2 Stable” option “no longer shows a Preview label. dbt v2 is generally available.”</td>
+<td>dbt release notes</td>
+</tr>
+</tbody>
+</table>
+<p>So, as of December 2026, <strong>dbt v2 is generally available</strong>, according to the official release notes and the GA blog post. The “Path to GA” post had aimed for GA in 2025; it arrived about a year later than that target. Three things explain the “Preview” and “Beta” labels you may still see:</p>
+<ul>
+<li>Pages and builds that predate September 2026 (the archived <code>dbt-fusion</code> README still says “the dbt Fusion Engine is in Beta!”).</li>
+<li>The Studio IDE kept a Preview label on the v2 track until October 2026.</li>
+<li>Newer minor versions are pre-release: the docs version selector lists “2.1 (beta)” alongside the GA 2.0 line, and some adapters are not GA (section 4).</li>
+</ul>
+<p>dbt v1 is not going away soon. The dbt Labs post comparing dbt and dbt OSS says dbt Core 1.13 will be the last 1.x minor release that adds meaningful functionality, with security and installation patches continuing beyond the usual one-year window; it mentions an expected support horizon of 3 to 5 years, with advance notice before end-of-life.</p>
+<h2 id="2-what-the-rust-engine-changes" tabindex="-1">2. What the Rust engine changes <a class="direct-link" href="#2-what-the-rust-engine-changes" aria-hidden="true"></a></h2>
+<h3 id="2-1-sql-comprehension-and-static-analysis" tabindex="-1">2.1 SQL comprehension and static analysis <a class="direct-link" href="#2-1-sql-comprehension-and-static-analysis" aria-hidden="true"></a></h3>
+<p>In dbt v1, “compilation” meant rendering Jinja into SQL text. dbt v2 does that too, then adds a second phase. In the docs’ words, it “completes a second phase: <em>static analysis</em>, producing and validating a logical plan for every rendered query in the project.” A <strong>logical plan</strong> is the tree of relational operations (scans, joins, projections, aggregations) a query compiler builds before execution. Producing one requires knowing the warehouse’s SQL dialect and the column names and types of every input, which is why the engine can catch errors before a query is sent.</p>
+<p>Static analysis is controlled by the <code>static_analysis</code> config, with three modes:</p>
+<ul>
+<li><code>baseline</code> (the default): analyses SQL, but “all static analysis findings are warnings, not errors.” The docs recommend it as the starting point for teams coming from dbt v1.</li>
+<li><code>strict</code>: “Statically analyze all SQL before execution begins.” This unlocks column-level lineage and detection of data type and function signature errors. The docs state that strict runs require authentication with <code>dbt login</code>; unauthenticated runs fall back to baseline.</li>
+<li><code>off</code>: skips analysis on a model and its descendants.</li>
+</ul>
+<p>Modes cascade through the DAG: “A model can’t be stricter than its parents.” The docs suggest starting strict on clean staging models while keeping marts on baseline:</p>
+<pre class="code-block language-yaml"><code class=" language-yaml"><span class="token comment"># dbt_project.yml (illustrative, from the docs)</span>
+<span class="token key atrule">models</span><span class="token punctuation">:</span>
+  <span class="token key atrule">jaffle_shop</span><span class="token punctuation">:</span>
+    <span class="token key atrule">staging</span><span class="token punctuation">:</span>
+      <span class="token key atrule">+static_analysis</span><span class="token punctuation">:</span> strict
+    <span class="token key atrule">marts</span><span class="token punctuation">:</span>
+      <span class="token key atrule">+static_analysis</span><span class="token punctuation">:</span> baseline
+</code></pre><p>There are known gaps. Models built on introspective queries (macros that query the warehouse at compile time, such as <code>dbt_utils.unpivot</code>) can render to invalid SQL when the introspection returns nothing, and v2 then flags them. Custom materializations that change a table’s schema can mislead the inferred schema; the docs advise <code>static_analysis: off</code> for those models, which also disables analysis downstream. The “new concepts” page lists unsupported types and functions for strict mode (for example <code>STRUCT</code>, <code>ARRAY</code> and <code>GEOGRAPHY</code> in the Snowflake function support list).</p>
+<h3 id="2-2-compile-and-parse-speed" tabindex="-1">2.2 Compile and parse speed <a class="direct-link" href="#2-2-compile-and-parse-speed" aria-hidden="true"></a></h3>
+<p>dbt Labs reports large speedups but has not published a reproducible benchmark suite. The figures available:</p>
+<ul>
+<li>The GA post: “My benchmarking project with 10k nodes takes 70 seconds to compile on dbt 1.12.0, and just 17 seconds on dbt v2,” and “projects that used to take 20 minutes to parse now complete in less than one,” with “2x or more faster compilation” expected for normal-sized projects.</li>
+<li>The press release: v2 “parses a 10,000-model project up to 10x faster than v1.”</li>
+<li>The “Path to GA” post had set a target of full-project compilation “at least twice as fast for many projects.”</li>
+</ul>
+<p>Treat these as vendor claims on dbt Labs’ own projects. Warehouse execution time does not change: the engine speeds up parsing, compilation and analysis, not the queries themselves.</p>
+<h3 id="2-3-language-server-and-editor-experience" tabindex="-1">2.3 Language server and editor experience <a class="direct-link" href="#2-3-language-server-and-editor-experience" aria-hidden="true"></a></h3>
+<p>Because the engine understands SQL, it can power an editor. dbt Labs ships a free <strong>dbt VS Code extension</strong> (also usable in Cursor) backed by what dbt Labs calls the dbt LSP, a Language Server Protocol implementation. Features listed in the docs include inline errors, autocomplete, hover information, CTE result previews and tracing model and column definitions. Which features you get depends on the static analysis mode, not on your account: syntax errors and CTE previews work in baseline; column-level lineage requires strict.</p>
+<p>A related addition is <code>dbt lint</code>, a built-in SQL linter that replaces SQLFluff in v2 environments (the July 2026 release notes say v2 runs invoke <code>dbt lint</code> instead of SQLFluff, and v2 virtual environments do not include SQLFluff). A dbt Labs blog post claims it is “40 to 250 times faster than standard SQLFluff on the same project,” without naming the project. If your CI depends on SQLFluff’s exact output, expect differences.</p>
+<h3 id="2-4-state-aware-orchestration-dbt-state" tabindex="-1">2.4 State-aware orchestration: dbt State <a class="direct-link" href="#2-4-state-aware-orchestration-dbt-state" aria-hidden="true"></a></h3>
+<p><strong>dbt State</strong> (announced June 1, 2026 as the successor to “state-aware orchestration”, GA since September 16, 2026) decides, for each selected node, whether to:</p>
+<ul>
+<li><strong>skip</strong> it, if the object exists in the target schema, its logic has not changed, and it is not yet due under its <code>lag_tolerance</code>;</li>
+<li><strong>clone</strong> it from another environment where an object with identical logic and fresh data already exists;</li>
+<li><strong>build</strong> it normally, deferring unselected upstream nodes.</li>
+</ul>
+<p>Change detection compares rendered SQL by default. dbt State is a hosted, usage-based service: it “requires a dbt platform account for authentication, even if you run dbt locally,” and the release notes say self-serve billing is “per target table that dbt State reuses each day, not per dbt platform seat.” The dbt Labs recap says it runs on dbt v1.7 through v2. Python models are always rebuilt. dbt Labs cites customer compute reductions (for example a 25% saving on job run time and BigQuery compute reported by one customer); these are vendor-published case figures.</p>
+<h2 id="3-licensing-and-distribution" tabindex="-1">3. Licensing and distribution <a class="direct-link" href="#3-licensing-and-distribution" aria-hidden="true"></a></h2>
+<p>This is where press coverage is least reliable. The September 16 press release says “Both versions remain Apache 2.0-licensed.” The licensing documentation is more precise, and it describes three distributions:</p>
+<table>
+<thead>
+<tr>
+<th>Distribution</th>
+<th>Install</th>
+<th>License</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>dbt v2</strong> (“dbt”)</td>
+<td><code>pip install dbt</code> (Homebrew, winget, curl also offered)</td>
+<td>dbt Product Licensing Agreement (proprietary)</td>
+<td>Free to use; no account required. Includes SQL comprehension, <code>dbt lint</code>, the LSP. Some features unlock with a free or paid dbt platform login</td>
+</tr>
+<tr>
+<td><strong>dbt OSS</strong></td>
+<td><code>pip install dbt-oss</code></td>
+<td>Apache 2.0</td>
+<td>The open-source subset of the Rust engine, in the public dbt repository</td>
+</tr>
+<tr>
+<td><strong>dbt v1</strong> (formerly dbt Core 1.x)</td>
+<td><code>pip install dbt-core</code> (to migrate to <code>dbt-oss</code> over time)</td>
+<td>Apache 2.0</td>
+<td>Python implementation, still maintained</td>
+</tr>
+</tbody>
+</table>
+<p>The docs state it plainly: “dbt v2 is proprietary to dbt Labs, made available under the dbt Product Licensing Agreement,” and it “builds on dbt OSS and extends it with additional proprietary capabilities.” The press release’s Apache wording is accurate for dbt v1 and dbt OSS, not for the full v2 binary.</p>
+<p>What about <strong>ELv2</strong> (the Elastic License 2.0, a source-available license that forbids offering the software as a managed service)? It applied to the Fusion era: the archived <code>dbt-fusion</code> README says “Most code is licensed under ELv2.” On June 1, 2026, the code dbt Labs had committed to publishing under ELv2 was relicensed to Apache 2.0 and moved into the main repository, and the licensing FAQ removed ELv2 references. The FAQ says ELv2’s competition restriction was dropped; the new agreement instead requires that hosts not circumvent the dbt platform login or hide license notices. Since September 15, 2026, the VS Code extension falls under the same Product Licensing Agreement.</p>
+<p>In practice: if your organisation requires OSI-approved licenses for everything in the build chain, use dbt OSS or stay on v1, and accept that SQL comprehension, <code>dbt lint</code> and the LSP are not in dbt OSS. Otherwise, have legal review the Product Licensing Agreement itself; I have summarised the FAQ, not the agreement text.</p>
+<h2 id="4-adapter-support-with-a-focus-on-bigquery" tabindex="-1">4. Adapter support, with a focus on BigQuery <a class="direct-link" href="#4-adapter-support-with-a-focus-on-bigquery" aria-hidden="true"></a></h2>
+<p>v2 adapters are built on ADBC (Arrow Database Connectivity) drivers that dbt Labs maintains, and they ship inside the binary: no separate <code>dbt-bigquery</code> install. As of the supported data platforms page (December 2026):</p>
+<table>
+<thead>
+<tr>
+<th>Adapter</th>
+<th>v2 lifecycle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Snowflake, BigQuery, Databricks, Redshift</td>
+<td>Generally available</td>
+</tr>
+<tr>
+<td>DuckDB (CLI only)</td>
+<td>Generally available</td>
+</tr>
+<tr>
+<td>Apache Spark (CLI only)</td>
+<td>Public preview</td>
+</tr>
+<tr>
+<td>ClickHouse</td>
+<td>Beta</td>
+</tr>
+<tr>
+<td>Athena, Fabric, Postgres</td>
+<td>“Coming soon” (dbt Summit recap)</td>
+</tr>
+</tbody>
+</table>
+<p>The docs note that “an adapter can reach GA in the dbt platform before it reaches GA for local use.” Custom or community adapters are not supported: the “Path to GA” post explained that drivers must be signed by dbt Labs. If you run on Postgres, Trino or a community adapter, v2 is not an option yet.</p>
+<p>For <strong>BigQuery</strong> specifically, from the docs and release notes:</p>
+<ul>
+<li>Authentication: service account or user token, native OAuth, and workload identity federation.</li>
+<li>Threads: unlike Snowflake and Databricks, where v2 manages parallelism and <code>threads</code> acts as a cap, BigQuery respects user-set threads, and <code>--threads 0</code> enables dynamic optimization.</li>
+<li>November 2026 fixes: model- and connection-level BigQuery reservations; incremental models updated in place again; <code>cluster_by</code> no longer causes unnecessary rebuilds; faster source freshness. December 2026: dataset location is read via the BigQuery API instead of <code>INFORMATION_SCHEMA</code>, avoiding its rate limit. Given how many BigQuery fixes landed this autumn, read the release notes before upgrading.</li>
+<li>Python models are supported on BigQuery in v2 (with <code>submission_method=&quot;bigframes&quot;</code> in the docs example, or Dataproc).</li>
+<li>With dbt State, models on external sources such as Google Sheets always rebuild unless you set <code>loaded_at_field</code> or <code>loaded_at_query</code>.</li>
+</ul>
+<h2 id="5-migrating-from-dbt-core-1-x" tabindex="-1">5. Migrating from dbt Core 1.x <a class="direct-link" href="#5-migrating-from-dbt-core-1-x" aria-hidden="true"></a></h2>
+<p>The upgrade guide’s central requirement is to <strong>resolve all deprecation warnings</strong> first, including those introduced in 1.10. dbt Labs recommends moving to dbt 1.12 and testing with the opt-in <code>--use-v2-parser</code> flag, which checks parser compatibility without changing any other v1 behavior.</p>
+<p>The main breaking changes listed in the guide:</p>
+<ul>
+<li><strong>Strict validation</strong>: misspelled configs, unknown YAML keys and duplicate config keys are errors.</li>
+<li><strong>Parse-time failures</strong> for nonexistent macros, undefined generic tests and undefined <code>var()</code> values, which v1 caught only at compile or run time.</li>
+<li><code>--models</code> / <code>-m</code> now error; use <code>--select</code> / <code>-s</code>.</li>
+<li><code>config.get()</code> no longer reads <code>meta</code> keys; use <code>config.meta_get()</code>.</li>
+<li><code>dbt build</code> runs all unit tests first.</li>
+<li>Seeds may infer dates and timestamps; pin <code>column_types</code> if you need text.</li>
+<li>Tooling that parses v1 log output may break (listed as a limitation on the supported features page).</li>
+</ul>
+<p><strong>dbt-autofix</strong> handles much of the mechanical work: moving property-level configs under <code>config:</code>, moving custom keys to <code>meta:</code>, adding <code>+</code> prefixes, replacing <code>-m</code> in commands. Commands from its README:</p>
+<pre class="code-block language-bash"><code class=" language-bash"><span class="token comment"># Preview, then apply, deprecation fixes (illustrative)</span>
+uvx dbt-autofix deprecations --dry-run
+uvx dbt-autofix deprecations
+
+<span class="token comment"># Check package compatibility with v2 and upgrade packages.yml</span>
+uvx dbt-autofix packages --dry-run
+</code></pre><p>Run it on a branch and review the diff. Common packages (<code>dbt_utils</code>, <code>audit_helper</code>, <code>dbt_external_tables</code>, <code>dbt_project_evaluator</code>) are listed as compatible; other packages may fail to parse.</p>
+<p>Migration does not have to be a cutover. v2 writes a manifest compatible with v1, so the guide says <code>state:modified</code> and <code>--defer</code> work across mixed environments. You can move CI or development to v2 while production stays on v1.</p>
+<h2 id="6-practical-guidance" tabindex="-1">6. Practical guidance <a class="direct-link" href="#6-practical-guidance" aria-hidden="true"></a></h2>
+<p><strong>Good reasons to adopt v2 now:</strong></p>
+<ul>
+<li>Large projects where parse and compile time slow down development or CI.</li>
+<li>Teams on Snowflake, BigQuery, Databricks or Redshift that want compile-time SQL validation and the editor experience.</li>
+<li>Teams interested in dbt State to cut redundant builds, accepting a hosted, usage-billed dependency.</li>
+</ul>
+<p><strong>Reasons to wait or stay on v1:</strong></p>
+<ul>
+<li>Your warehouse adapter is not GA in v2 (Postgres, Trino, Athena, Fabric, community adapters).</li>
+<li>A strict open-source-only policy, and dbt OSS lacks features you want.</li>
+<li>Heavy reliance on custom materializations, introspective macros, SQLFluff output or v1 log parsing.</li>
+</ul>
+<p><strong>Adoption checklist:</strong></p>
+<ol>
+<li>Upgrade to dbt 1.12, clear all deprecation warnings, run with <code>--use-v2-parser</code>.</li>
+<li>Run <code>dbt-autofix deprecations</code> and <code>dbt-autofix packages</code> with <code>--dry-run</code>, then apply on a branch.</li>
+<li>Choose the distribution (<code>dbt</code> vs <code>dbt-oss</code>) after a license review.</li>
+<li>Run v2 in development and CI with <code>static_analysis: baseline</code>; fix warnings; compare outputs against v1 builds.</li>
+<li>Move clean models to <code>strict</code> gradually.</li>
+<li>Switch production jobs, keeping v1 available for rollback; cross-version deferral makes this low-risk.</li>
+<li>Evaluate dbt State separately: it is a billed service with its own trade-offs.</li>
+</ol>
+<p><strong>Open questions:</strong> no independent benchmarks are available; strict mode’s dialect coverage is still incomplete; the split between free, login-gated and paid features may shift; and the v2.1 line is in beta.</p>
+<h2 id="sources" tabindex="-1">Sources <a class="direct-link" href="#sources" aria-hidden="true"></a></h2>
+<ul>
+<li><a href="https://docs.getdbt.com/blog/dbt-v2-is-ga">dbt v2.0 is GA (dbt Labs, September 16, 2026)</a></li>
+<li><a href="https://docs.getdbt.com/docs/dbt-versions/release-notes">dbt release notes</a></li>
+<li><a href="https://docs.getdbt.com/blog/comparing-dbt-and-dbt-oss">What’s the difference between dbt and dbt OSS? (September 16, 2026)</a></li>
+<li><a href="https://docs.getdbt.com/blog/dbt-core-v2-is-here">dbt Core v2 is here (June 1, 2026)</a></li>
+<li><a href="https://docs.getdbt.com/blog/dbt-fusion-engine-path-to-ga">Path to GA: dbt Fusion engine (May 28, 2025)</a></li>
+<li><a href="https://docs.getdbt.com/docs/dbt-versions/dbt-upgrade/upgrading-to-v2">Upgrading to dbt v2</a></li>
+<li><a href="https://docs.getdbt.com/docs/fusion/new-concepts">New concepts in dbt v2</a></li>
+<li><a href="https://docs.getdbt.com/docs/build/about-static-analysis?version=2">About static analysis</a></li>
+<li><a href="https://docs.getdbt.com/docs/dbt/supported-features">Supported features (dbt v2)</a></li>
+<li><a href="https://docs.getdbt.com/docs/supported-data-platforms">Supported data platforms</a></li>
+<li><a href="https://docs.getdbt.com/docs/build/python-models?version=2">Python models (v2)</a></li>
+<li><a href="https://docs.getdbt.com/docs/deploy/dbt-state-about?version=2">About dbt State</a></li>
+<li><a href="https://docs.getdbt.com/docs/dbt-licensing">dbt licensing (docs)</a></li>
+<li><a href="https://www.getdbt.com/licenses-faq">dbt Licensing FAQ</a></li>
+<li><a href="https://www.getdbt.com/blog/dbt-summit-2026-product-announcements">Everything we announced at dbt Summit (dbt Labs, September 16, 2026)</a></li>
+<li><a href="https://www.getdbt.com/blog/dbt-v2-sql-engine-linting-250x-faster">dbt v2 SQL engine linting (dbt Labs blog, October 27, 2026)</a></li>
+<li><a href="https://github.com/dbt-labs/dbt-autofix">dbt-labs/dbt-autofix (GitHub)</a></li>
+<li><a href="https://github.com/dbt-labs/dbt-fusion">dbt-labs/dbt-fusion (GitHub, archived)</a></li>
+<li><a href="https://www.fivetran.com/press/fivetran-dbt-labs-announces-new-capabilities-to-make-enterprise-data-agent-ready-at-dbt-summit-2026">Fivetran and dbt Labs press release, dbt Summit 2026 (September 16, 2026)</a></li>
+</ul>
+
+        </div>
+
+        
+
+        <nav class="article-navigation">
+          
+            
+            
+
+            <div class="article-navigation-prev">
+              
+                <span class="article-navigation-label">Previous Article</span>
+                <a href="/_posts/2026-12-11-bigquery-ai-functions-sql/">BigQuery AI Functions in SQL: AI.IF, AI.CLASSIFY, AI.AGG and Friends at the End of 2026</a>
+              
+            </div>
+
+            <div class="article-navigation-next text-right">
+              
+                <span class="article-navigation-label">Next Article</span>
+                <a href="/_posts/2026-12-11-graph-databases-gql-2026/">Graph Databases at the End of 2026: GQL, SQL/PGQ and the Graph Layer Over Your Tables</a>
+              
+            </div>
+          
+        </nav>
+      </article>
+    </div>
+
+    <div class="col-lg-4">
+      <aside class="sidebar">
+        <div class="sidebar-sticky">
+          <nav class="sidebar-box toc-box" aria-label="Table of contents" hidden>
+            <h3 class="sidebar-title">On this page</h3>
+            <ol class="toc-list"></ol>
+          </nav>
+          <div class="sidebar-box">
+            <h3 class="sidebar-title">About</h3>
+            <p>Modern cloud, data, and AI architecture</p>
+            <a href="/about/" class="btn btn-outline-primary btn-sm">Learn more</a>
+          </div>
+          
+          <div class="sidebar-box">
+            <h3 class="sidebar-title">Stay Connected</h3>
+            <div class="social-media">
+              <a href="https://github.com/AbdelfattahAbouelaoualim" target="_blank" title="GitHub">
+                <i class="fab fa-github"></i>
+              </a>
+              <a href="https://www.linkedin.com/in/ia-ds-bg/" target="_blank" title="LinkedIn">
+                <i class="fab fa-linkedin-in"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div> 
+<script>
+(function () {
+  var content = document.querySelector('.article-content');
+  if (!content) return;
+  // reading progress
+  var bar = document.querySelector('.reading-progress span');
+  function progress() {
+    var r = content.getBoundingClientRect();
+    var total = content.offsetHeight - window.innerHeight;
+    var p = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 1;
+    if (bar) bar.style.transform = 'scaleX(' + p + ')';
+  }
+  window.addEventListener('scroll', progress, { passive: true });
+  window.addEventListener('resize', progress);
+  progress();
+  // table of contents
+  var heads = Array.prototype.slice.call(content.querySelectorAll('h2'));
+  var box = document.querySelector('.toc-box'), list = box && box.querySelector('.toc-list');
+  if (!list || heads.length < 3) return;
+  heads.forEach(function (h, i) {
+    if (!h.id) h.id = 'section-' + (i + 1);
+    var li = document.createElement('li'), a = document.createElement('a');
+    a.href = '#' + h.id;
+    a.textContent = h.textContent.replace(/#\s*$/, '').trim().replace(/^\d+[.)]\s*/, '');
+    li.appendChild(a); list.appendChild(li);
+  });
+  box.hidden = false;
+  var links = list.querySelectorAll('a');
+  function spy() {
+    var idx = 0;
+    heads.forEach(function (h, i) { if (h.getBoundingClientRect().top < 140) idx = i; });
+    links.forEach(function (l, i) { l.classList.toggle('active', i === idx); });
+  }
+  window.addEventListener('scroll', spy, { passive: true });
+  spy();
+})();
+</script>
+
+    </main>
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="container">
+        <div class="row">
+          <div class="col-lg-4 mb-4">
+            <h5>About</h5>
+            <p>Modern cloud, data, and AI architecture</p>
+            <div class="social-media mt-3">
+              <a href="https://github.com/AbdelfattahAbouelaoualim" target="_blank" title="GitHub">
+                <i class="fab fa-github"></i>
+              </a>
+              <a href="https://www.linkedin.com/in/ia-ds-bg/" target="_blank" title="LinkedIn">
+                <i class="fab fa-linkedin-in"></i>
+              </a>
+            </div>
+          </div>
+          <div class="col-lg-4 mb-4">
+            <h5>Quick Links</h5>
+            <ul>
+                <li>
+                  <a href="/">Home</a>
+                </li>
+                <li>
+                  <a href="/about/">About</a>
+                </li>
+                <li>
+                  <a href="/author/">Author</a>
+                </li>
+                <li>
+                  <a href="/contact/">Contact</a>
+                </li>
+            </ul>
+          </div>
+          <div class="col-lg-4">
+            <h5>Categories</h5>
+            <ul>
+                
+                  <li>
+                    <a href="/categories/#computer-science">Computer Science</a>
+                  </li>
+                
+                
+                  <li>
+                    <a href="/categories/#data-engineering">Data Engineering</a>
+                  </li>
+                
+                
+                  <li>
+                    <a href="/categories/#mathematics">Mathematics</a>
+                  </li>
+                
+                
+                  <li>
+                    <a href="/categories/#graph-theory">Graph Theory</a>
+                  </li>
+                
+                
+                  <li>
+                    <a href="/categories/#machine-learning">Machine Learning</a>
+                  </li>
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <p>&copy; 2026 The Architect · Built with Eleventy</p>
+        </div>
+      </div>
+    </footer>
+    <!-- Back to Top Button -->
+    <div id="back-to-top" class="d-none">
+      <a href="#" class="btn btn-primary btn-sm rounded-circle">
+        <i class="fas fa-arrow-up"></i>
+      </a>
+    </div>
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      // Back to top button
+      $(window).scroll(function () {
+        if ($(this).scrollTop() > 300) {
+          $('#back-to-top').removeClass('d-none').addClass('d-block');
+        } else {
+          $('#back-to-top').removeClass('d-block').addClass('d-none');
+        }
+      });
+      $('#back-to-top a').click(function (e) {
+        e.preventDefault();
+        $('html, body').animate({
+          scrollTop: 0
+        }, 300);
+        return false;
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PostgreSQL 19 for Architects and DBAs: REPACK, Smarter Autovacuum, Plan Advice and Read-Your-Writes | The Architect</title>
+    <meta name="description" content="What PostgreSQL 19 changes for people who run databases: online REPACK, autovacuum scoring, pg_plan_advice, WAIT FOR LSN, sequence replication, SNI, and the upgrade traps."> <!-- CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+    <link rel="stylesheet" href="/css/theme-architect.css?v=mxj2w0zs">
+     <!-- Prism CSS for code syntax highlighting -->
+    <link
+    rel="stylesheet" href="/css/prism.css?v=mxj2w0zs"> <!-- Favicons -->
+    <link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon-16x16.png">
+    <link rel="manifest" href="/site.webmanifest">
+    <link rel="canonical" href="https://www.thearchitect.page/_posts/2026-12-11-postgresql-19/">
+    <link rel="alternate" type="application/atom+xml" href="/feed.xml" title="The Architect">
+    <meta property="og:site_name" content="The Architect">
+    <meta property="og:title" content="PostgreSQL 19 for Architects and DBAs: REPACK, Smarter Autovacuum, Plan Advice and Read-Your-Writes">
+    <meta property="og:description" content="What PostgreSQL 19 changes for people who run databases: online REPACK, autovacuum scoring, pg_plan_advice, WAIT FOR LSN, sequence replication, SNI, and the upgrade traps.">
+    <meta property="og:url" content="https://www.thearchitect.page/_posts/2026-12-11-postgresql-19/">
+    <meta property="og:type" content="article">
+    <meta property="og:image" content="https://www.thearchitect.page/img/blue-2906525_1920.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    
+    <link rel="mask-icon" href="/img/safari-pinned-tab.svg" color="#5bbad5">
+    <link rel="shortcut icon" href="/favicon.ico?v=2" type="image/x-icon">
+    <meta name="msapplication-TileColor" content="#da532c">
+    <meta name="msapplication-config" content="/img/browserconfig.xml">
+    <meta name="theme-color" content="#0c0d10">
+  </head>
+  <body>
+    
+    
+    <a class="announcement-bar" href="/_posts/2026-12-11-ai-agents-architecture-2026/"><span class="announcement-tag">New</span> Architecture of Production AI Agents at the End of 2026: Loops, Protocols, Evaluation and Security <span aria-hidden="true">→</span></a>
+    
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light sticky-top">
+      <div class="container">
+        <a class="navbar-brand" href="/">The Architect</a>
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-toggle="collapse"
+          data-target="#navbarNav"
+          aria-controls="navbarNav"
+          aria-expanded="false"
+          aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ml-auto">
+              <li class="nav-item ">
+                <a class="nav-link" href="/">Home</a>
+              </li>
+              <li class="nav-item ">
+                <a class="nav-link" href="/about/">About</a>
+              </li>
+              <li class="nav-item ">
+                <a class="nav-link" href="/author/">Author</a>
+              </li>
+              <li class="nav-item ">
+                <a class="nav-link" href="/contact/">Contact</a>
+              </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+    <!-- Main Content -->
+    <main>
+      <div class="reading-progress" aria-hidden="true"><span></span></div>
+
+<div class="container">
+  <div class="row">
+    <div class="col-lg-8">
+      <article class="post">
+        <header class="article-header">
+          <h1 class="article-title">PostgreSQL 19 for Architects and DBAs: REPACK, Smarter Autovacuum, Plan Advice and Read-Your-Writes</h1>
+          <div class="article-meta">
+            <span><i class="far fa-calendar-alt mr-1"></i> 11 Dec 2026</span>
+            <span class="ml-3"><i class="far fa-clock mr-1"></i> 11 min read</span>
+            
+            <span class="ml-3">
+              <i class="far fa-folder-open mr-1"></i><a href="/categories/#database-technology">Database Technology</a>, <a href="/categories/#data-engineering">Data Engineering</a></span>
+            
+          </div>
+        </header>
+
+        
+        <div class="article-image mb-4 is-cover">
+          <img src="/img/covers/postgresql-19.svg?v=mxj2w0zs" alt="" class="img-fluid w-100">
+        </div>
+        
+
+        <div class="article-content">
+          <p>PostgreSQL 19 was released on 19 November 2026. A handful of its changes matter more than the rest for people who design, operate and upgrade PostgreSQL clusters, because they address problems DBAs have long worked around with external tools: rebuilding a bloated table without taking it offline, making autovacuum work on the right table first, pinning a query plan, and reading your own writes on a replica.</p>
+<p>This post explains each of those features, then lists the incompatibilities to check before upgrading and gives an adoption checklist. Everything covered is in the GA (generally available) release, as of December 2026. Features discussed during the beta period but absent from the final release notes are left out; <code>GROUP BY ALL</code>, for example, does not appear in the PostgreSQL 19 release notes.</p>
+<p>All sources are public and linked at the end: the official release notes, the release announcement and the PostgreSQL 19 documentation. I did not run or benchmark PostgreSQL 19 for this post; the SQL snippets follow the documented syntax but are illustrative and were not run on a live system.</p>
+<h2 id="1-the-release-at-a-glance" tabindex="-1">1. The release at a glance <a class="direct-link" href="#1-the-release-at-a-glance" aria-hidden="true"></a></h2>
+<p>The release notes open with seven headline items: the new <code>REPACK</code> command, the <code>pg_plan_advice</code> and <code>pg_stash_advice</code> extensions, performance work (including faster foreign key checks), logical replication without a restart when <code>wal_level = replica</code>, logical replication of sequences, read-your-writes on standbys through a new <code>WAIT</code> command, and parallel, prioritised autovacuum. Sections 2 to 8 take them in turn, together with the security changes. Note that <code>pg_plan_advice</code> and <code>pg_stash_advice</code> are contrib extensions: they ship with PostgreSQL but must be loaded explicitly.</p>
+<h2 id="2-repack-and-repack-concurrently" tabindex="-1">2. REPACK and REPACK (CONCURRENTLY) <a class="direct-link" href="#2-repack-and-repack-concurrently" aria-hidden="true"></a></h2>
+<p>PostgreSQL uses MVCC (multi-version concurrency control): an <code>UPDATE</code> writes a new row version and leaves the old one until <code>VACUUM</code> marks it reusable. <code>VACUUM</code> frees space inside the table’s files but rarely shrinks them, so a table that went through a large delete can stay much larger than its live data. This is <strong>bloat</strong>. The built-in fixes were <code>VACUUM FULL</code> (rewrite the table compactly) and <code>CLUSTER</code> (rewrite it in index order). Both hold an <code>ACCESS EXCLUSIVE</code> lock for the whole run, blocking all reads and writes, which is why many teams used the external <code>pg_repack</code> extension.</p>
+<p>The release notes describe the new <code>REPACK</code> command as one that “replaces <code>VACUUM FULL</code> and <code>CLUSTER</code>”, since “the two former commands did similar things, but with confusing names”. The old commands remain for compatibility. <code>USING INDEX</code> gives the <code>CLUSTER</code> behaviour. The documented synopsis:</p>
+<pre class="code-block language-sql"><code class=" language-sql">REPACK <span class="token punctuation">[</span> <span class="token punctuation">(</span> <span class="token keyword">option</span> <span class="token punctuation">[</span><span class="token punctuation">,</span> <span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">]</span> <span class="token punctuation">)</span> <span class="token punctuation">]</span> <span class="token punctuation">[</span> table_and_columns <span class="token punctuation">[</span> <span class="token keyword">USING</span> <span class="token keyword">INDEX</span> <span class="token punctuation">[</span> index_name <span class="token punctuation">]</span> <span class="token punctuation">]</span> <span class="token punctuation">]</span>
+REPACK <span class="token punctuation">[</span> <span class="token punctuation">(</span> <span class="token keyword">option</span> <span class="token punctuation">[</span><span class="token punctuation">,</span> <span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">]</span> <span class="token punctuation">)</span> <span class="token punctuation">]</span> <span class="token keyword">USING</span> <span class="token keyword">INDEX</span>
+<span class="token comment">-- option: VERBOSE | ANALYZE | CONCURRENTLY  (each takes an optional boolean)</span>
+</code></pre><p>With <code>CONCURRENTLY</code>, the <code>REPACK</code> documentation describes three steps. Under a <code>SHARE UPDATE EXCLUSIVE</code> lock, which allows normal reads and writes, it copies live rows into new files and builds new indexes. Changes made meanwhile are captured with <strong>logical decoding</strong> (the mechanism behind logical replication, which reads changes from the WAL) and applied to the copy. Finally it takes <code>ACCESS EXCLUSIVE</code> briefly, applies the remaining changes and swaps the files. A new setting, <code>max_repack_replication_slots</code>, limits the slots this uses, and the new view <code>pg_stat_progress_repack</code> reports progress.</p>
+<pre class="code-block language-sql"><code class=" language-sql"><span class="token comment">-- Illustrative</span>
+REPACK <span class="token punctuation">(</span>CONCURRENTLY<span class="token punctuation">)</span> orders<span class="token punctuation">;</span>
+REPACK <span class="token punctuation">(</span>CONCURRENTLY<span class="token punctuation">,</span> VERBOSE<span class="token punctuation">)</span> orders <span class="token keyword">USING</span> <span class="token keyword">INDEX</span> orders_created_at_idx<span class="token punctuation">;</span>
+</code></pre><p>The documented limits matter:</p>
+<ul>
+<li><code>CONCURRENTLY</code> is not available for partitioned or unlogged tables, catalogs, non-heap tables, tables with <strong>neither a primary key nor an index-based replica identity</strong>, or inside a transaction block.</li>
+<li>It is <strong>not MVCC-safe</strong>: after it commits, a transaction using a snapshot taken before the repack started sees the table as empty.</li>
+<li>It needs free disk space of at least the table plus its indexes, plus possibly a sort file when <code>USING INDEX</code> sorts.</li>
+<li>It fails if more than about 104 million rows are updated or deleted concurrently, and it can fail late on a busy table or if others run DDL on it.</li>
+<li>It runs as one long transaction, so it can hold back <code>VACUUM</code> elsewhere; it is not a wraparound tool.</li>
+</ul>
+<h2 id="3-autovacuum-parallel-index-vacuuming-and-prioritisation" tabindex="-1">3. Autovacuum: parallel index vacuuming and prioritisation <a class="direct-link" href="#3-autovacuum-parallel-index-vacuuming-and-prioritisation" aria-hidden="true"></a></h2>
+<h3 id="3-1-parallel-index-vacuuming" tabindex="-1">3.1 Parallel index vacuuming <a class="direct-link" href="#3-1-parallel-index-vacuuming" aria-hidden="true"></a></h3>
+<p>Manual <code>VACUUM</code> already had a <code>PARALLEL</code> option for indexes; autovacuum did not use it. In PostgreSQL 19, each autovacuum worker can launch parallel workers for the index phases, limited globally by <code>autovacuum_max_parallel_workers</code> and per table by the <code>autovacuum_parallel_workers</code> storage parameter. The default is <code>0</code>, so the feature is <strong>off by default</strong>. According to the docs, only indexes larger than <code>min_parallel_index_scan_size</code> take part, each gets at most one worker, and the table needs at least two indexes.</p>
+<p>The leader and its workers now share the cost-based delay budget. This is listed as an incompatibility: parallel vacuum used to be able to consume several times <code>vacuum_cost_limit</code>, so with cost delay enabled it may now run slower.</p>
+<h3 id="3-2-a-scoring-system-for-table-order" tabindex="-1">3.2 A scoring system for table order <a class="direct-link" href="#3-2-a-scoring-system-for-table-order" aria-hidden="true"></a></h3>
+<p>Before PostgreSQL 19, an autovacuum worker processed tables needing work in <code>pg_class</code> catalog order, so a table close to transaction ID wraparound could wait behind many tables with minor bloat. Now each worker sorts its list by score. The docs’ “Autovacuum Prioritization” section defines a table’s score as the <strong>maximum</strong> of five components:</p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Measures</th>
+<th>Weight parameter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Transaction ID age</td>
+<td><code>relfrozenxid</code> age vs <code>autovacuum_freeze_max_age</code>; rises sharply past <code>vacuum_failsafe_age</code></td>
+<td><code>autovacuum_freeze_score_weight</code></td>
+</tr>
+<tr>
+<td>Multixact age</td>
+<td><code>relminmxid</code> age vs <code>autovacuum_multixact_freeze_max_age</code></td>
+<td><code>autovacuum_multixact_freeze_score_weight</code></td>
+</tr>
+<tr>
+<td>Vacuum</td>
+<td>Updated/deleted tuples vs vacuum threshold</td>
+<td><code>autovacuum_vacuum_score_weight</code></td>
+</tr>
+<tr>
+<td>Vacuum insert</td>
+<td>Inserted tuples vs insert threshold</td>
+<td><code>autovacuum_vacuum_insert_score_weight</code></td>
+</tr>
+<tr>
+<td>Analyze</td>
+<td>Changed tuples vs analyze threshold</td>
+<td><code>autovacuum_analyze_score_weight</code></td>
+</tr>
+</tbody>
+</table>
+<p>All weights default to <code>1.0</code>; setting all to <code>0.0</code> restores the old catalog order. The new view <code>pg_stat_autovacuum_scores</code> shows current scores, which finally makes it visible why autovacuum is on one table rather than another. The docs do not publish the exact formula, so treat the weights as coarse controls and check the view after any change. Wraparound warnings now also start earlier, at 100 million remaining transactions instead of 40 million.</p>
+<h2 id="4-pg-plan-advice-and-pg-stash-advice" tabindex="-1">4. pg_plan_advice and pg_stash_advice <a class="direct-link" href="#4-pg-plan-advice-and-pg-stash-advice" aria-hidden="true"></a></h2>
+<p>PostgreSQL has no optimizer hints in core. When a query flips to a bad plan, the usual responses are rewriting it, fixing statistics, or toggling <code>enable_*</code> settings. The new contrib module <code>pg_plan_advice</code> is described in its documentation as a way to “stabilize plan choices that the user believes to be good” and to experiment with alternatives.</p>
+<p>Once loaded (via <code>shared_preload_libraries</code>, <code>session_preload_libraries</code> or <code>LOAD</code>), it adds an <code>EXPLAIN</code> option that prints “advice” describing the chosen plan, in a small language of tags such as <code>JOIN_ORDER</code>, <code>HASH_JOIN</code>, <code>SEQ_SCAN</code> and <code>INDEX_SCAN</code>. Part of that advice can be fed back through a setting:</p>
+<pre class="code-block language-sql"><code class=" language-sql"><span class="token comment">-- Illustrative, adapted from the pg_plan_advice docs</span>
+<span class="token keyword">EXPLAIN</span> <span class="token punctuation">(</span>COSTS <span class="token keyword">OFF</span><span class="token punctuation">,</span> PLAN_ADVICE<span class="token punctuation">)</span>
+  <span class="token keyword">SELECT</span> <span class="token operator">*</span> <span class="token keyword">FROM</span> join_fact f <span class="token keyword">JOIN</span> join_dim d <span class="token keyword">ON</span> f<span class="token punctuation">.</span>dim_id <span class="token operator">=</span> d<span class="token punctuation">.</span>id<span class="token punctuation">;</span>
+<span class="token comment">-- Generated Plan Advice includes JOIN_ORDER(f d), HASH_JOIN(d), SEQ_SCAN(f d)</span>
+
+<span class="token keyword">SET</span> pg_plan_advice<span class="token punctuation">.</span>advice <span class="token operator">=</span> <span class="token string">'JOIN_ORDER(f d)'</span><span class="token punctuation">;</span>
+</code></pre><p><code>EXPLAIN</code> then marks each supplied item as matched, partially matched, not matched, inapplicable, conflicting or failed, which shows when advice silently stops applying. The companion <code>pg_stash_advice</code>, in the announcement’s words, “stores advice and automatically applies it to queries based on their query identifier, so you can fix a slow plan without changing your application.”</p>
+<p>The documented limits: the module works by telling the planner what <strong>not</strong> to do, so it cannot produce a plan the planner would not consider; impossible advice yields plans marked <code>Disabled: true</code> rather than an error; aggregation strategy and set operations cannot be controlled; join advice may not hold under GEQO (the genetic optimizer for many-table joins); and cached plans of prepared statements can ignore new advice until <code>DISCARD PLANS</code>. The docs also warn that “overriding its judgment can easily backfire” when data changes. Pinned plans need an owner and a review date.</p>
+<h2 id="5-wait-for-lsn-read-your-writes-on-standbys" tabindex="-1">5. WAIT FOR LSN: read-your-writes on standbys <a class="direct-link" href="#5-wait-for-lsn-read-your-writes-on-standbys" aria-hidden="true"></a></h2>
+<p>Streaming replicas apply WAL (write-ahead log) asynchronously by default, so an application that writes on the primary and immediately reads from a replica may miss its own write. Workarounds were routing such reads to the primary or polling <code>pg_last_wal_replay_lsn()</code>.</p>
+<p>PostgreSQL 19 adds the <code>WAIT</code> command. A standby session can block until a given <strong>LSN</strong> (log sequence number, a position in the WAL) has been replayed, written or flushed:</p>
+<pre class="code-block language-sql"><code class=" language-sql">WAIT <span class="token keyword">FOR</span> LSN <span class="token string">'lsn'</span> <span class="token punctuation">[</span> <span class="token keyword">WITH</span> <span class="token punctuation">(</span> <span class="token keyword">option</span> <span class="token punctuation">[</span><span class="token punctuation">,</span> <span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">]</span> <span class="token punctuation">)</span> <span class="token punctuation">]</span>
+<span class="token comment">-- options: MODE 'standby_replay' | 'standby_write' | 'standby_flush' | 'primary_flush'</span>
+<span class="token comment">--          TIMEOUT 'duration'</span>
+<span class="token comment">--          NO_THROW</span>
+</code></pre><p>The default mode, <code>standby_replay</code>, is the one that makes data visible to queries. The pattern:</p>
+<pre class="code-block language-sql"><code class=" language-sql"><span class="token comment">-- Illustrative. On the primary, after the write commits:</span>
+<span class="token keyword">SELECT</span> pg_current_wal_insert_lsn<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>   <span class="token comment">-- e.g. 0/0306EE20, returned to the app</span>
+
+<span class="token comment">-- On the standby, before reading:</span>
+WAIT <span class="token keyword">FOR</span> LSN <span class="token string">'0/0306EE20'</span> <span class="token keyword">WITH</span> <span class="token punctuation">(</span>TIMEOUT <span class="token string">'100ms'</span><span class="token punctuation">,</span> NO_THROW<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token comment">-- status: success | timeout | not in recovery</span>
+</code></pre><p>With <code>NO_THROW</code>, a timeout returns a status instead of an error, so the application can fall back to the primary. Documented restrictions: it must run at top level (not in a function or <code>DO</code> block); it cannot run while the transaction holds a snapshot, so issue it outside a transaction block or as its first statement; it compares only the numeric LSN and ignores timelines (a promotion during the wait returns <code>not in recovery</code>); and recovery conflicts can cancel it. The application or proxy must still carry the LSN from the write to the read. <code>WAIT FOR LSN</code> removes the polling, not the bookkeeping.</p>
+<h2 id="6-logical-replication-sequences-and-fewer-restarts" tabindex="-1">6. Logical replication: sequences and fewer restarts <a class="direct-link" href="#6-logical-replication-sequences-and-fewer-restarts" aria-hidden="true"></a></h2>
+<p>Logical replication never replicated sequence values, so after a migration or blue/green switchover every sequence on the new side had to be advanced by hand. PostgreSQL 19 adds <code>FOR ALL SEQUENCES</code> to publications and <code>REFRESH SEQUENCES</code> to <code>ALTER SUBSCRIPTION</code>:</p>
+<pre class="code-block language-sql"><code class=" language-sql"><span class="token comment">-- Illustrative, from the docs</span>
+<span class="token keyword">CREATE</span> PUBLICATION pub1 <span class="token keyword">FOR</span> <span class="token keyword">ALL</span> SEQUENCES<span class="token punctuation">;</span>     <span class="token comment">-- publisher</span>
+<span class="token keyword">ALTER</span> SUBSCRIPTION sub1 REFRESH SEQUENCES<span class="token punctuation">;</span>     <span class="token comment">-- subscriber, just before cutover</span>
+</code></pre><p>The documentation makes clear that synchronisation is <strong>not continuous</strong>. Values are copied at subscription creation (with <code>copy_data = true</code>), when sequences are added, or on <code>REFRESH SEQUENCES</code>; in between, “subscriber sequence values will become out of sync as the publisher advances them.” Drift can be detected by comparing <code>pg_subscription_rel.srsublsn</code> with the page LSN from <code>pg_get_sequence_data()</code>, though not within one cached block of values.</p>
+<p>The docs also state that sequence synchronisation <strong>requires the publisher to run PostgreSQL 19 or later</strong>. It therefore does not help an 18-to-19 upgrade via logical replication, where the publisher is the old version. It will help from 19 onwards.</p>
+<p>Two related changes: with <code>wal_level = replica</code>, PostgreSQL now raises the effective level to logical when the first logical slot is created, so no restart is needed (the new <code>effective_wal_level</code> variable shows the current level); and <code>FOR ALL TABLES</code> publications can exclude tables with <code>EXCEPT</code>.</p>
+<h2 id="7-security-sni-md5-warnings-and-radius-removal" tabindex="-1">7. Security: SNI, md5 warnings and RADIUS removal <a class="direct-link" href="#7-security-sni-md5-warnings-and-radius-removal" aria-hidden="true"></a></h2>
+<p><strong>SNI</strong> (Server Name Indication) is the TLS extension in which the client sends the hostname it wants during the handshake. With the new <code>ssl_sni</code> parameter <code>on</code> (default <code>off</code>), PostgreSQL 19 picks a certificate and key per hostname from the hosts file, <code>pg_hosts.conf</code> in the data directory by default:</p>
+<pre class="code-block language-text"><code class=" language-text"># hostname                         SSL_certificate        SSL_key   (illustrative)
+db-a.example.com,db-b.example.com  /etc/pg/certs/ab.crt   /etc/pg/certs/ab.key
+*                                  /etc/pg/certs/def.crt  /etc/pg/certs/def.key
+</code></pre><p>A <code>*</code> entry matches all connections and <code>/no_sni/</code> covers clients that send no hostname. A non-empty hosts file takes precedence over <code>ssl_cert_file</code> and related settings. libpq’s <code>sslsni</code> already defaults to <code>1</code>, so most clients send the hostname. The use case is one instance reachable under several DNS names without a single certificate covering all of them.</p>
+<p>md5 password authentication was deprecated in PostgreSQL 18. PostgreSQL 19 emits a <code>WARNING</code> after a successful md5 login and when <code>CREATE ROLE</code> or <code>ALTER ROLE</code> sets an md5 password; <code>md5_password_warnings</code> (default <code>on</code>) disables it. The announcement says md5 “will be removed in a future release” and recommends SCRAM. Use the warning to find remaining md5 roles rather than to silence it. A new <code>password_expiration_warning_threshold</code> (default 7 days) warns users with an expiring <code>VALID UNTIL</code>. RADIUS authentication is removed, because it “was only supported over UDP, which is unfixably insecure”, per the release notes.</p>
+<h2 id="8-performance-notes" tabindex="-1">8. Performance notes <a class="direct-link" href="#8-performance-notes" aria-hidden="true"></a></h2>
+<p>The release notes list “Improve performance of foreign key constraint checks” without a figure. The announcement says these improvements “in testing made bulk inserts nearly 2x faster”. That is the project’s figure, not mine, and the gain will depend on how many foreign keys a table has and how inserts are batched. Also notable: I/O workers now scale automatically between <code>io_min_workers</code> and <code>io_max_workers</code>; table scans can mark pages all-visible, which only <code>VACUUM</code> and <code>COPY ... FREEZE</code> could do before; the default TOAST compression moves from <code>pglz</code> to <code>lz4</code> when built with LZ4; and JIT is <strong>off by default</strong>, because, per the announcement, its cost estimates “proved unreliable”.</p>
+<h2 id="9-upgrade-considerations-and-adoption-guidance" tabindex="-1">9. Upgrade considerations and adoption guidance <a class="direct-link" href="#9-upgrade-considerations-and-adoption-guidance" aria-hidden="true"></a></h2>
+<h3 id="9-1-incompatibilities-to-check" tabindex="-1">9.1 Incompatibilities to check <a class="direct-link" href="#9-1-incompatibilities-to-check" aria-hidden="true"></a></h3>
+<p>Moving to PostgreSQL 19 requires <code>pg_dumpall</code>/restore, <code>pg_upgrade</code> or logical replication. From the “Migration to Version 19” section, these are the items most likely to affect a production cluster:</p>
+<table>
+<thead>
+<tr>
+<th>Change</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>standard_conforming_strings</code> forced <code>on</code></td>
+<td>Pre-19 dumps made with it <code>off</code> will not load; dump with the 19 tools.</td>
+</tr>
+<tr>
+<td><code>max_locks_per_transaction</code> default 64 → 128, allocation changed</td>
+<td>Double existing custom values to keep the same capacity.</td>
+</tr>
+<tr>
+<td><code>io_workers</code> removed</td>
+<td>Use <code>io_min_workers</code> / <code>io_max_workers</code>.</td>
+</tr>
+<tr>
+<td>JIT off by default</td>
+<td>Re-enable for analytical workloads that benefited.</td>
+</tr>
+<tr>
+<td><code>inet</code>/<code>cidr</code> indexes on <code>btree_gist</code> opclasses</td>
+<td><code>pg_upgrade</code> rejects them; rebuild first.</td>
+</tr>
+<tr>
+<td>Full text search and <code>pg_trgm</code> follow the locale provider</td>
+<td>Reindex and recompute stored <code>tsvector</code> values after upgrading.</td>
+</tr>
+<tr>
+<td>RADIUS and <code>MULE_INTERNAL</code> removed</td>
+<td>Migrate before upgrading.</td>
+</tr>
+<tr>
+<td>Renamed stats column (<code>sync_table_error_count</code>) and buffer wait events</td>
+<td>Update monitoring queries.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="9-2-when-to-use-the-new-features" tabindex="-1">9.2 When to use the new features <a class="direct-link" href="#9-2-when-to-use-the-new-features" aria-hidden="true"></a></h3>
+<ul>
+<li><strong><code>REPACK (CONCURRENTLY)</code></strong>: for bloat on ordinary heap tables with a primary key, with enough free disk, and when no long transaction could see an “empty” table.</li>
+<li><strong>Parallel autovacuum</strong>: for large tables with several big indexes, if <code>max_parallel_workers</code> has headroom.</li>
+<li><strong>Autovacuum weights</strong>: leave at <code>1.0</code>, watch <code>pg_stat_autovacuum_scores</code>, change only to fix an observed problem.</li>
+<li><strong><code>pg_plan_advice</code></strong>: for a few critical queries or experiments, not instead of good statistics and indexes.</li>
+<li><strong><code>WAIT FOR LSN</code></strong>: when users must see their own writes but reads go to replicas, and something can carry the LSN.</li>
+<li><strong>Sequence replication</strong>: as a cutover step for 19-to-19 migrations; not for 18-to-19.</li>
+</ul>
+<h3 id="9-3-checklist-and-open-questions" tabindex="-1">9.3 Checklist and open questions <a class="direct-link" href="#9-3-checklist-and-open-questions" aria-hidden="true"></a></h3>
+<ol>
+<li>Read the full migration section, not only this summary.</li>
+<li>Diff configuration against new defaults: <code>max_locks_per_transaction</code>, <code>io_workers</code>, <code>jit</code>, <code>default_toast_compression</code>, <code>log_lock_waits</code> (now on by default).</li>
+<li>Find md5 roles and plan the move to SCRAM.</li>
+<li>List indexes needing rebuilds (<code>btree_gist</code> on <code>inet</code>/<code>cidr</code>, full text, <code>pg_trgm</code>).</li>
+<li>Run <code>pg_upgrade --check</code> on a copy of production.</li>
+<li>Update monitoring and add the new views (<code>pg_stat_autovacuum_scores</code>, <code>pg_stat_progress_repack</code>, <code>pg_stat_lock</code>, <code>pg_stat_recovery</code>).</li>
+<li>Adopt new features one at a time once the upgrade is stable.</li>
+</ol>
+<p>Open questions remain. The exact autovacuum scoring formula is not documented. The cost of <code>REPACK (CONCURRENTLY)</code> on very write-heavy tables, and the foreign key gains outside the project’s tests, will only become clear from production reports. Managed services decide when they offer PostgreSQL 19 and which extensions and parameters they expose.</p>
+<h2 id="sources" tabindex="-1">Sources <a class="direct-link" href="#sources" aria-hidden="true"></a></h2>
+<ul>
+<li><a href="https://www.postgresql.org/docs/19/release-19.html">PostgreSQL 19 release notes (E.1. Release 19)</a></li>
+<li><a href="https://www.postgresql.org/about/news/postgresql-19-released-3449/">PostgreSQL 19 Released! (official announcement, 19 November 2026)</a></li>
+<li><a href="https://www.postgresql.org/docs/19/sql-repack.html">REPACK command reference</a></li>
+<li><a href="https://www.postgresql.org/docs/19/sql-wait.html">WAIT command reference</a></li>
+<li><a href="https://www.postgresql.org/docs/19/pgplanadvice.html">pg_plan_advice documentation</a></li>
+<li><a href="https://www.postgresql.org/docs/19/routine-vacuuming.html">Routine vacuuming, including Autovacuum Prioritization</a></li>
+<li><a href="https://www.postgresql.org/docs/19/runtime-config-vacuum.html">Server configuration: automatic vacuuming</a></li>
+<li><a href="https://www.postgresql.org/docs/19/logical-replication-sequences.html">Logical replication: sequences</a></li>
+<li><a href="https://www.postgresql.org/docs/19/ssl-tcp.html">Secure TCP/IP connections with SSL, including SNI configuration</a></li>
+<li><a href="https://www.postgresql.org/docs/19/runtime-config-connection.html">Server configuration: connections and authentication</a></li>
+<li><a href="https://www.postgresql.org/docs/19/libpq-connect.html">libpq connection parameters (sslsni)</a></li>
+</ul>
+
+        </div>
+
+        
+
+        <nav class="article-navigation">
+          
+            
+            
+
+            <div class="article-navigation-prev">
+              
+                <span class="article-navigation-label">Previous Article</span>
+                <a href="/_posts/2026-12-11-mcp-stateless-specification-2026/">MCP Goes Stateless: What the 2026-07-28 Specification Changes for Server Architecture</a>
+              
+            </div>
+
+            <div class="article-navigation-next text-right">
+              
+                <span class="article-navigation-label">Next Article</span>
+                <a href="/_posts/2026-12-11-python-3-15-data-engineers/">Python 3.15 for Data and Platform Engineers: Free Threading, abi3t, the JIT and Lazy Imports</a>
+              
+            </div>
+          
+        </nav>
+      </article>
+    </div>
+
+    <div class="col-lg-4">
+      <aside class="sidebar">
+        <div class="sidebar-sticky">
+          <nav class="sidebar-box toc-box" aria-label="Table of contents" hidden>
+            <h3 class="sidebar-title">On this page</h3>
+            <ol class="toc-list"></ol>
+          </nav>
+          <div class="sidebar-box">
+            <h3 class="sidebar-title">About</h3>
+            <p>Modern cloud, data, and AI architecture</p>
+            <a href="/about/" class="btn btn-outline-primary btn-sm">Learn more</a>
+          </div>
+          
+          <div class="sidebar-box">
+            <h3 class="sidebar-title">Stay Connected</h3>
+            <div class="social-media">
+              <a href="https://github.com/AbdelfattahAbouelaoualim" target="_blank" title="GitHub">
+                <i class="fab fa-github"></i>
+              </a>
+              <a href="https://www.linkedin.com/in/ia-ds-bg/" target="_blank" title="LinkedIn">
+                <i class="fab fa-linkedin-in"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div> 
+<script>
+(function () {
+  var content = document.querySelector('.article-content');
+  if (!content) return;
+  // reading progress
+  var bar = document.querySelector('.reading-progress span');
+  function progress() {
+    var r = content.getBoundingClientRect();
+    var total = content.offsetHeight - window.innerHeight;
+    var p = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 1;
+    if (bar) bar.style.transform = 'scaleX(' + p + ')';
+  }
+  window.addEventListener('scroll', progress, { passive: true });
+  window.addEventListener('resize', progress);
+  progress();
+  // table of contents
+  var heads = Array.prototype.slice.call(content.querySelectorAll('h2'));
+  var box = document.querySelector('.toc-box'), list = box && box.querySelector('.toc-list');
+  if (!list || heads.length < 3) return;
+  heads.forEach(function (h, i) {
+    if (!h.id) h.id = 'section-' + (i + 1);
+    var li = document.createElement('li'), a = document.createElement('a');
+    a.href = '#' + h.id;
+    a.textContent = h.textContent.replace(/#\s*$/, '').trim().replace(/^\d+[.)]\s*/, '');
+    li.appendChild(a); list.appendChild(li);
+  });
+  box.hidden = false;
+  var links = list.querySelectorAll('a');
+  function spy() {
+    var idx = 0;
+    heads.forEach(function (h, i) { if (h.getBoundingClientRect().top < 140) idx = i; });
+    links.forEach(function (l, i) { l.classList.toggle('active', i === idx); });
+  }
+  window.addEventListener('scroll', spy, { passive: true });
+  spy();
+})();
+</script>
+
+    </main>
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="container">
+        <div class="row">
+          <div class="col-lg-4 mb-4">
+            <h5>About</h5>
+            <p>Modern cloud, data, and AI architecture</p>
+            <div class="social-media mt-3">
+              <a href="https://github.com/AbdelfattahAbouelaoualim" target="_blank" title="GitHub">
+                <i class="fab fa-github"></i>
+              </a>
+              <a href="https://www.linkedin.com/in/ia-ds-bg/" target="_blank" title="LinkedIn">
+                <i class="fab fa-linkedin-in"></i>
+              </a>
+            </div>
+          </div>
+          <div class="col-lg-4 mb-4">
+            <h5>Quick Links</h5>
+            <ul>
+                <li>
+                  <a href="/">Home</a>
+                </li>
+                <li>
+                  <a href="/about/">About</a>
+                </li>
+                <li>
+                  <a href="/author/">Author</a>
+                </li>
+                <li>
+                  <a href="/contact/">Contact</a>
+                </li>
+            </ul>
+          </div>
+          <div class="col-lg-4">
+            <h5>Categories</h5>
+            <ul>
+                
+                  <li>
+                    <a href="/categories/#computer-science">Computer Science</a>
+                  </li>
+                
+                
+                  <li>
+                    <a href="/categories/#data-engineering">Data Engineering</a>
+                  </li>
+                
+                
+                  <li>
+                    <a href="/categories/#mathematics">Mathematics</a>
+                  </li>
+                
+                
+                  <li>
+                    <a href="/categories/#graph-theory">Graph Theory</a>
+                  </li>
+                
+                
+                  <li>
+                    <a href="/categories/#machine-learning">Machine Learning</a>
+                  </li>
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <p>&copy; 2026 The Architect · Built with Eleventy</p>
+        </div>
+      </div>
+    </footer>
+    <!-- Back to Top Button -->
+    <div id="back-to-top" class="d-none">
+      <a href="#" class="btn btn-primary btn-sm rounded-circle">
+        <i class="fas fa-arrow-up"></i>
+      </a>
+    </div>
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      // Back to top button
+      $(window).scroll(function () {
+        if ($(this).scrollTop() > 300) {
+          $('#back-to-top').removeClass('d-none').addClass('d-block');
+        } else {
+          $('#back-to-top').removeClass('d-block').addClass('d-none');
+        }
+      });
+      $('#back-to-top a').click(function (e) {
+        e.preventDefault();
+        $('html, body').animate({
+          scrollTop: 0
+        }, 300);
+        return false;
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Python 3.15 for Data and Platform Engineers: Free Threading, abi3t, the JIT and Lazy Imports | The Architect</title>
+    <meta name="description" content="What Python 3.15 changes for data pipelines and platforms: abi3t, JIT gains, lazy imports, UTF-8 by default, frozendict, the removals that break code, and how to plan the upgrade."> <!-- CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+    <link rel="stylesheet" href="/css/theme-architect.css?v=mxj2w0zs">
+     <!-- Prism CSS for code syntax highlighting -->
+    <link
+    rel="stylesheet" href="/css/prism.css?v=mxj2w0zs"> <!-- Favicons -->
+    <link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon-16x16.png">
+    <link rel="manifest" href="/site.webmanifest">
+    <link rel="canonical" href="https://www.thearchitect.page/_posts/2026-12-11-python-3-15-data-engineers/">
+    <link rel="alternate" type="application/atom+xml" href="/feed.xml" title="The Architect">
+    <meta property="og:site_name" content="The Architect">
+    <meta property="og:title" content="Python 3.15 for Data and Platform Engineers: Free Threading, abi3t, the JIT and Lazy Imports">
+    <meta property="og:description" content="What Python 3.15 changes for data pipelines and platforms: abi3t, JIT gains, lazy imports, UTF-8 by default, frozendict, the removals that break code, and how to plan the upgrade.">
+    <meta property="og:url" content="https://www.thearchitect.page/_posts/2026-12-11-python-3-15-data-engineers/">
+    <meta property="og:type" content="article">
+    <meta property="og:image" content="https://www.thearchitect.page/img/pton.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    
+    <link rel="mask-icon" href="/img/safari-pinned-tab.svg" color="#5bbad5">
+    <link rel="shortcut icon" href="/favicon.ico?v=2" type="image/x-icon">
+    <meta name="msapplication-TileColor" content="#da532c">
+    <meta name="msapplication-config" content="/img/browserconfig.xml">
+    <meta name="theme-color" content="#0c0d10">
+  </head>
+  <body>
+    
+    
+    <a class="announcement-bar" href="/_posts/2026-12-11-ai-agents-architecture-2026/"><span class="announcement-tag">New</span> Architecture of Production AI Agents at the End of 2026: Loops, Protocols, Evaluation and Security <span aria-hidden="true">→</span></a>
+    
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light sticky-top">
+      <div class="container">
+        <a class="navbar-brand" href="/">The Architect</a>
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-toggle="collapse"
+          data-target="#navbarNav"
+          aria-controls="navbarNav"
+          aria-expanded="false"
+          aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ml-auto">
+              <li class="nav-item ">
+                <a class="nav-link" href="/">Home</a>
+              </li>
+              <li class="nav-item ">
+                <a class="nav-link" href="/about/">About</a>
+              </li>
+              <li class="nav-item ">
+                <a class="nav-link" href="/author/">Author</a>
+              </li>
+              <li class="nav-item ">
+                <a class="nav-link" href="/contact/">Contact</a>
+              </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+    <!-- Main Content -->
+    <main>
+      <div class="reading-progress" aria-hidden="true"><span></span></div>
+
+<div class="container">
+  <div class="row">
+    <div class="col-lg-8">
+      <article class="post">
+        <header class="article-header">
+          <h1 class="article-title">Python 3.15 for Data and Platform Engineers: Free Threading, abi3t, the JIT and Lazy Imports</h1>
+          <div class="article-meta">
+            <span><i class="far fa-calendar-alt mr-1"></i> 11 Dec 2026</span>
+            <span class="ml-3"><i class="far fa-clock mr-1"></i> 12 min read</span>
+            
+            <span class="ml-3">
+              <i class="far fa-folder-open mr-1"></i><a href="/categories/#computer-science">Computer Science</a>, <a href="/categories/#data-engineering">Data Engineering</a></span>
+            
+          </div>
+        </header>
+
+        
+        <div class="article-image mb-4 is-cover">
+          <img src="/img/covers/python-3-15-data-engineers.svg?v=mxj2w0zs" alt="" class="img-fluid w-100">
+        </div>
+        
+
+        <div class="article-content">
+          <p>Python 3.15.0 was released on 9 October 2026, and the documentation is already at 3.15.3. For people who run Python in production (ETL jobs, Airflow or Dagster workers, notebooks backed by shared images, internal CLIs, services that wrap native libraries) a new minor version is less about syntax and more about three questions: what gets faster, what breaks, and when the native dependencies are ready.</p>
+<p>This post goes through the changes in 3.15 that matter most from that angle: the state of the free-threaded (no-GIL) build and its new stable ABI, <code>abi3t</code>; the experimental JIT and the figures the CPython team publishes for it; explicit lazy imports; UTF-8 as the default text encoding; a few smaller additions such as <code>frozendict</code>, <code>sentinel</code> and unpacking in comprehensions; and the removals that can break existing code. It ends with an upgrade checklist, including which data libraries ship free-threaded wheels for 3.15 today.</p>
+<p>All sources are public and linked at the end: mostly the official “What’s New in Python 3.15” page, the PEPs and the python.org release page. The wheel availability comes from the PyPI JSON API, queried on 11 December 2026. I did not benchmark anything, and the code examples are illustrative, copied or adapted from the official documentation, not run on a live system.</p>
+<h2 id="1-release-facts" tabindex="-1">1. Release facts <a class="direct-link" href="#1-release-facts" aria-hidden="true"></a></h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3.15.0 release date</td>
+<td>9 October 2026</td>
+<td>python.org release page</td>
+</tr>
+<tr>
+<td>Latest patch release at time of writing</td>
+<td>3.15.3</td>
+<td>docs.python.org</td>
+</tr>
+<tr>
+<td>Free-threaded build</td>
+<td>Officially supported but optional since 3.14 (PEP 779)</td>
+<td>PEP 779, What’s New 3.14</td>
+</tr>
+<tr>
+<td>JIT compiler</td>
+<td>Still labelled experimental, off unless built in</td>
+<td>What’s New 3.15, configure docs</td>
+</tr>
+</tbody>
+</table>
+<p>The patch notes matter too: 3.15.2 fixed a 3.15.0 regression where threads doing first-time <code>import package.submodule</code> imports concurrently could deadlock or hit spurious import errors.</p>
+<h2 id="2-free-threading-and-the-new-abi3t-stable-abi" tabindex="-1">2. Free threading and the new <code>abi3t</code> stable ABI <a class="direct-link" href="#2-free-threading-and-the-new-abi3t-stable-abi" aria-hidden="true"></a></h2>
+<h3 id="2-1-where-the-free-threaded-build-stands" tabindex="-1">2.1 Where the free-threaded build stands <a class="direct-link" href="#2-1-where-the-free-threaded-build-stands" aria-hidden="true"></a></h3>
+<p>The free-threaded build of CPython runs without the global interpreter lock (GIL), so threads executing Python code can use several cores at once. It first shipped in 3.13 as experimental. PEP 779 defined the criteria for “phase II”, in which the build becomes “officially supported but still optional”, and 3.14 entered that phase. Phase III, making it the default build, is explicitly left to a future PEP. Nothing in the 3.15 release notes changes that status: in 3.15 you still opt into the free-threaded interpreter, usually called <code>python3.15t</code>.</p>
+<p>The cost on single-threaded code is the main trade-off. The 3.15 free-threading HOWTO states: “On the pyperformance benchmark suite, the average overhead ranges from about 1% on macOS aarch64 to 8% on x86-64 Linux systems.” It also lists known limitations that matter for data code, for example that sharing one iterator object between threads is generally not thread-safe, and that memory use is higher.</p>
+<p>In 3.15 the official macOS installers install free-threading support by default, and <code>mimalloc</code> became the default raw-memory allocator, which the release notes say helps free-threaded builds.</p>
+<p>To check what you are running, the HOWTO recommends <code>sysconfig</code> for the build and <code>sys._is_gil_enabled()</code> for the running process. The second matters because a free-threaded interpreter re-enables the GIL, with a warning, when it imports a C extension that does not declare support for free threading.</p>
+<pre class="code-block language-python"><code class=" language-python"><span class="token keyword">import</span> sys<span class="token punctuation">,</span> sysconfig
+
+<span class="token keyword">print</span><span class="token punctuation">(</span>sysconfig<span class="token punctuation">.</span>get_config_var<span class="token punctuation">(</span><span class="token string">"Py_GIL_DISABLED"</span><span class="token punctuation">)</span> <span class="token operator">==</span> <span class="token number">1</span><span class="token punctuation">)</span>  <span class="token comment"># build supports free threading</span>
+<span class="token keyword">print</span><span class="token punctuation">(</span>sys<span class="token punctuation">.</span>_is_gil_enabled<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>                              <span class="token comment"># is the GIL active right now?</span>
+</code></pre><h3 id="2-2-why-abi3t-matters" tabindex="-1">2.2 Why <code>abi3t</code> matters <a class="direct-link" href="#2-2-why-abi3t-matters" aria-hidden="true"></a></h3>
+<p>Most of the data stack is native code: NumPy, pandas, PyArrow, SciPy, database drivers, Rust-based tools. A C extension normally has to be compiled once per Python minor version (<code>cp314</code>, <code>cp315</code>…). The <strong>stable ABI</strong>, tagged <code>abi3</code>, avoids that: an extension built against it keeps working on later versions, so a single wheel covers 3.11, 3.12, 3.13 and so on. Many Rust extensions built with PyO3 and Maturin ship this way.</p>
+<p>Until now, free-threaded builds had no stable ABI. PEP 803 puts it bluntly: “The Stable ABI is currently not available for free-threaded builds.” Every free-threaded wheel therefore had to be built per version (<code>cp313t</code>, <code>cp314t</code>, <code>cp315t</code>), which multiplies the build matrix and delays support for each new release.</p>
+<p>PEP 803 (status Final, Python 3.15) adds a second stable ABI, <strong><code>abi3t</code></strong>, for free-threaded builds. Its main points:</p>
+<ul>
+<li><code>abi3t</code> makes the <code>PyObject</code> structure opaque. Extensions can no longer read its fields directly, use <code>sizeof(PyObject)</code> or embed it in their own structs. They must use accessor functions such as <code>Py_TYPE(o)</code> and store instance data through <code>PyObject_GetTypeData()</code> (PEP 697).</li>
+<li>Modules must be exported with the new <code>PyModExport_*</code> hook (PEP 793) and the <code>PySlot</code> structure (PEP 820) instead of the classic <code>PyInit_*</code> function with a static <code>PyModuleDef</code>.</li>
+<li>The recommended wheel tag is the compressed <code>cp315-abi3.abi3t</code>, which the PEP describes as compatible with both GIL-enabled and free-threaded builds of 3.15 and later. A <code>cp315-abi3t</code>-only tag is possible but discouraged.</li>
+<li>The minimum is 3.15: the headers refuse to compile for <code>abi3t</code> against 3.14 or earlier.</li>
+<li>On the other side, PEP 803 states that in 3.15, “Free-threaded builds will […] <em>not</em> load extensions with the <code>abi3</code> tag.”</li>
+</ul>
+<p>The release notes list meson-python, scikit-build-core and Maturin as build tools with <code>abi3t</code> support. <code>abi3t</code> is an ABI, not a thread-safety guarantee: an extension still has to protect its own shared state (3.15 adds <code>PyCriticalSection</code> APIs for that, according to PEP 803).</p>
+<p>The effect is not immediate: projects need source changes first, and the release notes advise those that cannot move to keep building <code>abi3</code> and <code>cp315t</code> separately. Over time it should shorten the wait for free-threaded wheels of smaller native packages.</p>
+<h2 id="3-the-experimental-jit-what-the-figures-say" tabindex="-1">3. The experimental JIT: what the figures say <a class="direct-link" href="#3-the-experimental-jit-what-the-figures-say" aria-hidden="true"></a></h2>
+<p>CPython has shipped an optional just-in-time compiler since 3.13. In 3.15 it is still experimental, and it is only present if CPython was built with <code>--enable-experimental-jit</code>. The configure documentation describes the modes: <code>yes</code> builds and enables it (disable at runtime with <code>PYTHON_JIT=0</code>), <code>yes-off</code> builds it but leaves it off (enable with <code>PYTHON_JIT=1</code>), and <code>no</code> is the default.</p>
+<p>The 3.15 release notes describe a substantial rework: a new tracing frontend that “records actual execution paths through code, rather than estimating them”, basic register allocation, reference-count elision and other optimizations. LLVM 21 is needed at build time only.</p>
+<p>The CPython team reports these pyperformance results:</p>
+<table>
+<thead>
+<tr>
+<th>Platform</th>
+<th>Baseline</th>
+<th>Reported JIT gain (geometric mean)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>x86-64 Linux</td>
+<td>Standard interpreter, all optimizations</td>
+<td>7-8%</td>
+</tr>
+<tr>
+<td>AArch64 macOS</td>
+<td>Tail-calling interpreter, all optimizations</td>
+<td>11-12%</td>
+</tr>
+</tbody>
+</table>
+<p>The same paragraph adds that, per benchmark, results “range from roughly 15% slowdown to over 100% speedup”. That spread is the important part for platform teams. A geometric mean over a benchmark suite does not predict a given workload, and pure Python loops benefit more than code that spends its time inside NumPy, Arrow or a database driver, where the JIT has nothing to compile. If you build your own interpreter images, the <code>yes-off</code> mode is a reasonable way to ship the JIT and turn it on per job with an environment variable after measuring.</p>
+<p>Two related changes need no opt-in: the official Windows 64-bit binaries now use the tail-calling interpreter, and CPython is built with frame pointers by default (PEP 831), which gives system profilers such as <code>perf</code> usable native stacks. Extensions with custom build systems should add <code>-fno-omit-frame-pointer</code> to keep the unwind chain intact.</p>
+<h2 id="4-explicit-lazy-imports-pep-810" tabindex="-1">4. Explicit lazy imports (PEP 810) <a class="direct-link" href="#4-explicit-lazy-imports-pep-810" aria-hidden="true"></a></h2>
+<p>PEP 810 (Final, Python 3.15) adds a <code>lazy</code> soft keyword. A lazy import binds a proxy object; the module is actually loaded the first time the name is used. The example below is the one from the release notes:</p>
+<pre class="code-block language-python"><code class=" language-python">lazy <span class="token keyword">import</span> json
+lazy <span class="token keyword">from</span> pathlib <span class="token keyword">import</span> Path
+
+<span class="token keyword">print</span><span class="token punctuation">(</span><span class="token string">"Starting up..."</span><span class="token punctuation">)</span>  <span class="token comment"># json and pathlib are not loaded yet</span>
+
+data <span class="token operator">=</span> json<span class="token punctuation">.</span>loads<span class="token punctuation">(</span><span class="token string">'{"key": "value"}'</span><span class="token punctuation">)</span>  <span class="token comment"># json is loaded here</span>
+p <span class="token operator">=</span> Path<span class="token punctuation">(</span><span class="token string">"."</span><span class="token punctuation">)</span>                          <span class="token comment"># pathlib is loaded here</span>
+</code></pre><p>The rules worth knowing before adopting it:</p>
+<ul>
+<li><code>lazy</code> is only allowed at module level. Using it inside a function, a class, or a <code>try</code>/<code>except</code>/<code>finally</code> block is a <code>SyntaxError</code>, as are <code>lazy from x import *</code> and <code>lazy from __future__ import ...</code>.</li>
+<li>Import errors move from import time to first use. The traceback shows both the access site and the original import statement.</li>
+<li>A lazily imported module does not appear in <code>sys.modules</code> until it is first used; its name is recorded in <code>sys.lazy_modules</code>.</li>
+<li>Resolution follows the normal import lock: according to the PEP, exactly one thread performs the import and rebinds the global, and no special handling is needed for free threading.</li>
+<li>For code that must also run on older versions, a module can declare <code>__lazy_modules__ = [&quot;json&quot;, &quot;pathlib&quot;]</code> to make ordinary <code>import</code> statements for those names lazy on 3.15.</li>
+</ul>
+<p>The PEP says startup time reductions of 50-70% are seen “in practice” and memory savings of 30-40% “in real workloads”, without naming the measured systems; the one attributed figure is a 10-20% faster startup for PySide applications. Treat these as indications. Good targets are CLIs and short-lived jobs that import heavy libraries (pandas, cloud SDKs) for paths most runs never reach; the risk is import-time side effects, such as plugin registration, that silently stop happening at startup.</p>
+<h2 id="5-utf-8-by-default-pep-686" tabindex="-1">5. UTF-8 by default (PEP 686) <a class="direct-link" href="#5-utf-8-by-default-pep-686" aria-hidden="true"></a></h2>
+<p>In 3.15, Python’s UTF-8 Mode is on by default. The release notes summarise it as: “Python now uses UTF-8 as the default encoding, independent of the system’s environment.” This applies when no <code>encoding</code> argument is given, so <code>open(&quot;data.csv&quot;)</code> now reads UTF-8 everywhere. PEP 686 notes that the change “mostly affects Windows users”, since most Unix systems already use a UTF-8 locale.</p>
+<p>Where this bites in data work:</p>
+<ul>
+<li>Files written by older tools in a legacy code page (cp1252 exports from desktop software, for example) and read without an explicit encoding will now be decoded as UTF-8, which can raise <code>UnicodeDecodeError</code> or, worse, change behaviour silently only on some machines.</li>
+<li><code>subprocess</code> with <code>text=True</code> follows the same default. PEP 686 suggests replacing <code>text=True</code> with an explicit <code>encoding=&quot;utf-8&quot;</code> or <code>encoding=&quot;locale&quot;</code>.</li>
+</ul>
+<p>The opt-out is <code>PYTHONUTF8=0</code> or <code>-X utf8=0</code>. To find the code that relies on the default, run your test suite on 3.14 or 3.15 with <code>-X warn_default_encoding</code> or <code>PYTHONWARNDEFAULTENCODING</code>, which emit an <code>EncodingWarning</code> wherever the default encoding is used, then pass <code>encoding=</code> explicitly.</p>
+<h2 id="6-smaller-additions-worth-knowing" tabindex="-1">6. Smaller additions worth knowing <a class="direct-link" href="#6-smaller-additions-worth-knowing" aria-hidden="true"></a></h2>
+<p>All of these are listed in the 3.15 release notes and on the python.org release page, and their PEPs are marked Final for Python 3.15.</p>
+<ul>
+<li><strong><code>frozendict</code> (PEP 814).</strong> An immutable, hashable mapping (hashable when its keys and values are). It preserves insertion order, but equality ignores order. It is <em>not</em> a <code>dict</code> subclass, so code that checks <code>isinstance(x, dict)</code> will reject it; <code>collections.abc.Mapping</code> is the safer check. <code>json</code> gained an <code>array_hook</code> parameter, so <code>object_pairs_hook=frozendict</code> with <code>array_hook=tuple</code> gives a fully immutable parsed document, convenient for configuration objects shared across threads.</li>
+<li><strong><code>sentinel</code> (PEP 661).</strong> A built-in type for unique marker values (“no value passed” defaults) with a readable repr, identity preserved on copy, support for <code>|</code> in type expressions, and pickling when importable by module and name.</li>
+<li><strong>Unpacking in comprehensions (PEP 798).</strong> <code>[*L for L in lists]</code> flattens one level, and <code>{**d for d in dicts}</code> merges dictionaries, later keys winning. It also works in set, generator and async generator expressions.</li>
+<li><strong>Profiling (PEP 799).</strong> A new <code>profiling</code> package groups <code>profiling.tracing</code> (the former <code>cProfile</code>, which remains as an alias) and <code>profiling.sampling</code>, the new Tachyon sampling profiler. Tachyon attaches to a running process without code changes, samples at up to 1,000,000 Hz according to the release notes, and has <code>wall</code>, <code>cpu</code>, <code>gil</code> and <code>exception</code> modes with flame graph and other outputs. The <code>gil</code> mode is directly useful for deciding whether a threaded workload would gain anything from the free-threaded build.</li>
+<li><strong>Startup configuration files (PEP 829).</strong> It starts a deprecation path for <code>import</code> lines in <code>.pth</code> files: silently ignored from 3.18, with <code>.pth</code> files required to be <code>utf-8-sig</code> encoded by 3.20. Tools that rely on <code>.pth</code> import hooks (some coverage and instrumentation setups) should watch this.</li>
+</ul>
+<pre class="code-block language-python"><code class=" language-python">lists <span class="token operator">=</span> <span class="token punctuation">[</span><span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">,</span> <span class="token number">2</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token punctuation">[</span><span class="token number">3</span><span class="token punctuation">,</span> <span class="token number">4</span><span class="token punctuation">]</span><span class="token punctuation">,</span> <span class="token punctuation">[</span><span class="token number">5</span><span class="token punctuation">]</span><span class="token punctuation">]</span>
+flat <span class="token operator">=</span> <span class="token punctuation">[</span><span class="token operator">*</span>L <span class="token keyword">for</span> L <span class="token keyword">in</span> lists<span class="token punctuation">]</span>          <span class="token comment"># [1, 2, 3, 4, 5]</span>
+
+dicts <span class="token operator">=</span> <span class="token punctuation">[</span><span class="token punctuation">{</span><span class="token string">"a"</span><span class="token punctuation">:</span> <span class="token number">1</span><span class="token punctuation">}</span><span class="token punctuation">,</span> <span class="token punctuation">{</span><span class="token string">"b"</span><span class="token punctuation">:</span> <span class="token number">2</span><span class="token punctuation">}</span><span class="token punctuation">,</span> <span class="token punctuation">{</span><span class="token string">"a"</span><span class="token punctuation">:</span> <span class="token number">3</span><span class="token punctuation">}</span><span class="token punctuation">]</span>
+merged <span class="token operator">=</span> <span class="token punctuation">{</span><span class="token operator">**</span>d <span class="token keyword">for</span> d <span class="token keyword">in</span> dicts<span class="token punctuation">}</span>       <span class="token comment"># {'a': 3, 'b': 2}</span>
+</code></pre><h2 id="7-changes-that-can-break-existing-code" tabindex="-1">7. Changes that can break existing code <a class="direct-link" href="#7-changes-that-can-break-existing-code" aria-hidden="true"></a></h2>
+<p>The “Removed” and “Porting to Python 3.15” sections are long; these are the items most likely to affect data and platform code.</p>
+<table>
+<thead>
+<tr>
+<th>Change</th>
+<th>Likely impact</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>UTF-8 default encoding (PEP 686)</td>
+<td>Reading legacy-encoded files without <code>encoding=</code></td>
+</tr>
+<tr>
+<td>All <code>sqlite3.connect()</code> parameters except <em>database</em> are keyword-only</td>
+<td><code>sqlite3.connect(path, 5.0)</code>-style calls fail</td>
+</tr>
+<tr>
+<td><code>importlib.metadata</code> raises <code>MetadataNotFound</code> instead of returning empty metadata</td>
+<td>Plugin loaders and version checks</td>
+</tr>
+<tr>
+<td><code>datetime.strptime()</code> with <code>%d</code> and no year raises <code>ValueError</code></td>
+<td>Log and file-name parsing</td>
+</tr>
+<tr>
+<td><code>argparse</code> infers <em>dest</em> from a single-dash long option (<code>-f</code>, <code>-foo</code> gives <code>foo</code>)</td>
+<td>Internal CLIs</td>
+</tr>
+<tr>
+<td><code>base64.urlsafe_b64decode()</code> no longer requires padding</td>
+<td>Validation code that relied on the error</td>
+</tr>
+<tr>
+<td><code>assertWarns()</code> no longer swallows non-matching warnings</td>
+<td>Test suites with strict warning filters</td>
+</tr>
+<tr>
+<td>Free-threaded builds no longer load <code>abi3</code> extensions (PEP 803)</td>
+<td>Packages without <code>cp315t</code> or <code>abi3t</code> wheels</td>
+</tr>
+<tr>
+<td>Removed: <code>sre_compile</code>, <code>sre_parse</code>, <code>sre_constants</code>, <code>glob.glob0/glob1</code>, <code>importlib.abc.Loader.load_module()</code>, <code>pathlib.PurePath.is_reserved()</code>, <code>typing.no_type_check_decorator</code>, keyword syntax for <code>NamedTuple</code></td>
+<td>Old code and vendored libraries</td>
+</tr>
+<tr>
+<td>C API removals such as <code>PyWeakref_GetObject()</code> and the <code>Py_GetPath()</code> family</td>
+<td>Older native extensions fail to build</td>
+</tr>
+</tbody>
+</table>
+<p>Also note that the incremental garbage collector introduced in 3.14.0 was reverted to the generational collector in 3.14.5 and is not in 3.15, so memory-profile comparisons against early 3.14 releases may differ for that reason. The <code>profile</code> module is deprecated and scheduled for removal in 3.17.</p>
+<h2 id="8-planning-the-upgrade" tabindex="-1">8. Planning the upgrade <a class="direct-link" href="#8-planning-the-upgrade" aria-hidden="true"></a></h2>
+<h3 id="8-1-native-wheels-on-3-15" tabindex="-1">8.1 Native wheels on 3.15 <a class="direct-link" href="#8-1-native-wheels-on-3-15" aria-hidden="true"></a></h3>
+<p>On 11 December 2026, the PyPI JSON API lists these wheels for the latest releases:</p>
+<table>
+<thead>
+<tr>
+<th>Package (version)</th>
+<th><code>cp315</code> wheels</th>
+<th><code>cp315t</code> (free-threaded) wheels</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>numpy 2.5.5</td>
+<td>yes</td>
+<td>yes: Linux (glibc and musl), macOS, Windows</td>
+</tr>
+<tr>
+<td>pandas 3.1.2</td>
+<td>yes</td>
+<td>yes: Linux (glibc and musl), macOS, Windows</td>
+</tr>
+<tr>
+<td>pyarrow 26.0.1</td>
+<td>yes</td>
+<td>yes: Linux (glibc and musl), macOS, Windows x64</td>
+</tr>
+<tr>
+<td>scipy 1.18.1</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>polars 2.2.0</td>
+<td>via <code>polars-runtime-64</code>, tagged <code>cp311-abi3</code></td>
+<td>none tagged <code>cp315t</code> or <code>abi3t</code></td>
+</tr>
+</tbody>
+</table>
+<p>Polars ships only <code>abi3</code> runtime wheels, which cover the regular 3.15 interpreter. Since PEP 803 says 3.15 free-threaded builds do not load <code>abi3</code> extensions, I found no wheel a <code>python3.15t</code> would pick (untested; check before relying on it). More generally, the <a href="https://py-free-threading.github.io/tracking/">free-threading compatibility tracker</a> records when each project first supported free threading; a wheel that installs is not the same as a library that is thread-safe under concurrent use.</p>
+<h3 id="8-2-checklist" tabindex="-1">8.2 Checklist <a class="direct-link" href="#8-2-checklist" aria-hidden="true"></a></h3>
+<ol>
+<li><strong>Wait for the patch releases you need.</strong> 3.15.2 fixes a concurrent-import deadlock introduced in 3.15.0; start from 3.15.2 or later.</li>
+<li><strong>Run tests on 3.14 with <code>-X warn_default_encoding</code></strong> and add explicit <code>encoding=</code> arguments before switching. This is the change most likely to break things silently.</li>
+<li><strong>Resolve your lockfile against 3.15</strong> and list every dependency that falls back to an sdist. These are your blockers, especially in slim container images without compilers.</li>
+<li><strong>Grep for the removals</strong> in section 7, including vendored code and old internal libraries.</li>
+<li><strong>Treat the JIT as an experiment.</strong> Build with <code>--enable-experimental-jit=yes-off</code>, enable it per workload with <code>PYTHON_JIT=1</code>, and keep it only where your own measurements show a gain.</li>
+<li><strong>Treat free threading as a separate project.</strong> Profile first (Tachyon’s <code>gil</code> mode helps): it targets CPU-bound pure Python in threads, not code that already releases the GIL inside NumPy or Arrow. After imports, check <code>sys._is_gil_enabled()</code>.</li>
+<li><strong>Adopt lazy imports where startup matters</strong>, CLIs and short jobs first, and test import-time side effects.</li>
+<li><strong>If you maintain a native extension</strong>, plan the <code>abi3t</code> migration and keep building <code>cp315t</code> until it is done.</li>
+</ol>
+<h3 id="8-3-when-not-to-move-yet" tabindex="-1">8.3 When not to move yet <a class="direct-link" href="#8-3-when-not-to-move-yet" aria-hidden="true"></a></h3>
+<p>If your platform depends on a native package without 3.15 wheels, or on a cloud runtime that does not yet offer 3.15, there is little urgency: 3.14 is still maintained, and the gains in 3.15 are incremental for most data workloads. Open questions remain: how fast the ecosystem adopts <code>abi3t</code>, whether the JIT leaves experimental status in 3.16, and when a phase III PEP for free threading appears. None of these had an answer in the official sources as of December 2026.</p>
+<h2 id="sources" tabindex="-1">Sources <a class="direct-link" href="#sources" aria-hidden="true"></a></h2>
+<ul>
+<li>Python Software Foundation. <a href="https://docs.python.org/3.15/whatsnew/3.15.html">What’s New in Python 3.15</a>.</li>
+<li>Python Software Foundation. <a href="https://www.python.org/downloads/release/python-3150/">Python 3.15.0 release page</a>.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3.15/howto/free-threading-python.html">Python support for free threading (HOWTO, 3.15)</a>.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3.15/using/configure.html">Configure Python: --enable-experimental-jit, --disable-gil</a>.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3.15/library/io.html">io module: text encoding and opt-in EncodingWarning</a>.</li>
+<li>Python Software Foundation. <a href="https://docs.python.org/3.14/whatsnew/3.14.html">What’s New in Python 3.14</a>.</li>
+<li><a href="https://peps.python.org/pep-0779/">PEP 779: Criteria for supported status for free-threaded Python</a>.</li>
+<li><a href="https://peps.python.org/pep-0803/">PEP 803: “abi3t”: Stable ABI for Free-Threaded Builds</a>.</li>
+<li><a href="https://peps.python.org/pep-0810/">PEP 810: Explicit lazy imports</a>.</li>
+<li><a href="https://peps.python.org/pep-0686/">PEP 686: Make UTF-8 mode default</a>.</li>
+<li><a href="https://peps.python.org/pep-0814/">PEP 814: Add frozendict built-in type</a>.</li>
+<li><a href="https://peps.python.org/pep-0661/">PEP 661: Sentinel Values</a>.</li>
+<li><a href="https://peps.python.org/pep-0798/">PEP 798: Unpacking in Comprehensions</a>.</li>
+<li><a href="https://peps.python.org/pep-0799/">PEP 799: A dedicated profiling package for organizing Python profiling tools</a>.</li>
+<li><a href="https://peps.python.org/pep-0831/">PEP 831: Frame Pointers Everywhere: Enabling System-Level Observability for Python</a>.</li>
+<li>Discourse announcement. <a href="https://discuss.python.org/t/python-3-15-0-final-is-here/109415">Python 3.15.0 final is here</a>.</li>
+<li>PyPI JSON API, queried 11 December 2026: <a href="https://pypi.org/project/numpy/">numpy</a>, <a href="https://pypi.org/project/pandas/">pandas</a>, <a href="https://pypi.org/project/pyarrow/">pyarrow</a>, <a href="https://pypi.org/project/scipy/">scipy</a>, <a href="https://pypi.org/project/polars/">polars</a>, <a href="https://pypi.org/project/polars-runtime-64/">polars-runtime-64</a>.</li>
+<li><a href="https://py-free-threading.github.io/tracking/">Free-threading compatibility tracker (py-free-threading.github.io)</a>.</li>
+</ul>
+
+        </div>
+
+        
+
+        <nav class="article-navigation">
+          
+            
+            
+
+            <div class="article-navigation-prev">
+              
+                <span class="article-navigation-label">Previous Article</span>
+                <a href="/_posts/2026-12-11-postgresql-19/">PostgreSQL 19 for Architects and DBAs: REPACK, Smarter Autovacuum, Plan Advice and Read-Your-Writes</a>
+              
+            </div>
+
+            <div class="article-navigation-next text-right">
+              
+                <span class="article-navigation-label">Next Article</span>
+                <a href="/_posts/2026-12-11-terraform-1-16-opentofu-1-13/">Terraform 1.16/1.17 vs OpenTofu 1.12/1.13: Where Infrastructure as Code Stands at the End of 2026</a>
+              
+            </div>
+          
+        </nav>
+      </article>
+    </div>
+
+    <div class="col-lg-4">
+      <aside class="sidebar">
+        <div class="sidebar-sticky">
+          <nav class="sidebar-box toc-box" aria-label="Table of contents" hidden>
+            <h3 class="sidebar-title">On this page</h3>
+            <ol class="toc-list"></ol>
+          </nav>
+          <div class="sidebar-box">
+            <h3 class="sidebar-title">About</h3>
+            <p>Modern cloud, data, and AI architecture</p>
+            <a href="/about/" class="btn btn-outline-primary btn-sm">Learn more</a>
+          </div>
+          
+          <div class="sidebar-box">
+            <h3 class="sidebar-title">Stay Connected</h3>
+            <div class="social-media">
+              <a href="https://github.com/AbdelfattahAbouelaoualim" target="_blank" title="GitHub">
+                <i class="fab fa-github"></i>
+              </a>
+              <a href="https://www.linkedin.com/in/ia-ds-bg/" target="_blank" title="LinkedIn">
+                <i class="fab fa-linkedin-in"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div> 
+<script>
+(function () {
+  var content = document.querySelector('.article-content');
+  if (!content) return;
+  // reading progress
+  var bar = document.querySelector('.reading-progress span');
+  function progress() {
+    var r = content.getBoundingClientRect();
+    var total = content.offsetHeight - window.innerHeight;
+    var p = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 1;
+    if (bar) bar.style.transform = 'scaleX(' + p + ')';
+  }
+  window.addEventListener('scroll', progress, { passive: true });
+  window.addEventListener('resize', progress);
+  progress();
+  // table of contents
+  var heads = Array.prototype.slice.call(content.querySelectorAll('h2'));
+  var box = document.querySelector('.toc-box'), list = box && box.querySelector('.toc-list');
+  if (!list || heads.length < 3) return;
+  heads.forEach(function (h, i) {
+    if (!h.id) h.id = 'section-' + (i + 1);
+    var li = document.createElement('li'), a = document.createElement('a');
+    a.href = '#' + h.id;
+    a.textContent = h.textContent.replace(/#\s*$/, '').trim().replace(/^\d+[.)]\s*/, '');
+    li.appendChild(a); list.appendChild(li);
+  });
+  box.hidden = false;
+  var links = list.querySelectorAll('a');
+  function spy() {
+    var idx = 0;
+    heads.forEach(function (h, i) { if (h.getBoundingClientRect().top < 140) idx = i; });
+    links.forEach(function (l, i) { l.classList.toggle('active', i === idx); });
+  }
+  window.addEventListener('scroll', spy, { passive: true });
+  spy();
+})();
+</script>
+
+    </main>
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="container">
+        <div class="row">
+          <div class="col-lg-4 mb-4">
+            <h5>About</h5>
+            <p>Modern cloud, data, and AI architecture</p>
+            <div class="social-media mt-3">
+              <a href="https://github.com/AbdelfattahAbouelaoualim" target="_blank" title="GitHub">
+                <i class="fab fa-github"></i>
+              </a>
+              <a href="https://www.linkedin.com/in/ia-ds-bg/" target="_blank" title="LinkedIn">
+                <i class="fab fa-linkedin-in"></i>
+              </a>
+            </div>
+          </div>
+          <div class="col-lg-4 mb-4">
+            <h5>Quick Links</h5>
+            <ul>
+                <li>
+                  <a href="/">Home</a>
+                </li>
+                <li>
+                  <a href="/about/">About</a>
+                </li>
+                <li>
+                  <a href="/author/">Author</a>
+                </li>
+                <li>
+                  <a href="/contact/">Contact</a>
+                </li>
+            </ul>
+          </div>
+          <div class="col-lg-4">
+            <h5>Categories</h5>
+            <ul>
+                
+                  <li>
+                    <a href="/categories/#computer-science">Computer Science</a>
+                  </li>
+                
+                
+                  <li>
+                    <a href="/categories/#data-engineering">Data Engineering</a>
+                  </li>
+                
+                
+                  <li>
+                    <a href="/categories/#mathematics">Mathematics</a>
+                  </li>
+                
+                
+                  <li>
+                    <a href="/categories/#graph-theory">Graph Theory</a>
+                  </li>
+                
+                
+                  <li>
+                    <a href="/categories/#machine-learning">Machine Learning</a>
+                  </li>
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <p>&copy; 2026 The Architect · Built with Eleventy</p>
+        </div>
+      </div>
+    </footer>
+    <!-- Back to Top Button -->
+    <div id="back-to-top" class="d-none">
+      <a href="#" class="btn btn-primary btn-sm rounded-circle">
+        <i class="fas fa-arrow-up"></i>
+      </a>
+    </div>
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      // Back to top button
+      $(window).scroll(function () {
+        if ($(this).scrollTop() > 300) {
+          $('#back-to-top').removeClass('d-none').addClass('d-block');
+        } else {
+          $('#back-to-top').removeClass('d-block').addClass('d-none');
+        }
+      });
+      $('#back-to-top a').click(function (e) {
+        e.preventDefault();
+        $('html, body').animate({
+          scrollTop: 0
+        }, 300);
+        return false;
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terraform 1.16/1.17 vs OpenTofu 1.12/1.13: Where Infrastructure as Code Stands at the End of 2026 | The Architect</title>
+    <meta name="description" content="What Terraform 1.16 and 1.17 and OpenTofu 1.12 and 1.13 shipped, where the two tools converge and diverge, how far state and modules stay compatible, and how to choose."> <!-- CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+    <link rel="stylesheet" href="/css/theme-architect.css?v=mxj2w0zs">
+     <!-- Prism CSS for code syntax highlighting -->
+    <link
+    rel="stylesheet" href="/css/prism.css?v=mxj2w0zs"> <!-- Favicons -->
+    <link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon-16x16.png">
+    <link rel="manifest" href="/site.webmanifest">
+    <link rel="canonical" href="https://www.thearchitect.page/_posts/2026-12-11-terraform-1-16-opentofu-1-13/">
+    <link rel="alternate" type="application/atom+xml" href="/feed.xml" title="The Architect">
+    <meta property="og:site_name" content="The Architect">
+    <meta property="og:title" content="Terraform 1.16/1.17 vs OpenTofu 1.12/1.13: Where Infrastructure as Code Stands at the End of 2026">
+    <meta property="og:description" content="What Terraform 1.16 and 1.17 and OpenTofu 1.12 and 1.13 shipped, where the two tools converge and diverge, how far state and modules stay compatible, and how to choose.">
+    <meta property="og:url" content="https://www.thearchitect.page/_posts/2026-12-11-terraform-1-16-opentofu-1-13/">
+    <meta property="og:type" content="article">
+    <meta property="og:image" content="https://www.thearchitect.page/img/nuage.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    
+    <link rel="mask-icon" href="/img/safari-pinned-tab.svg" color="#5bbad5">
+    <link rel="shortcut icon" href="/favicon.ico?v=2" type="image/x-icon">
+    <meta name="msapplication-TileColor" content="#da532c">
+    <meta name="msapplication-config" content="/img/browserconfig.xml">
+    <meta name="theme-color" content="#0c0d10">
+  </head>
+  <body>
+    
+    
+    <a class="announcement-bar" href="/_posts/2026-12-11-ai-agents-architecture-2026/"><span class="announcement-tag">New</span> Architecture of Production AI Agents at the End of 2026: Loops, Protocols, Evaluation and Security <span aria-hidden="true">→</span></a>
+    
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light sticky-top">
+      <div class="container">
+        <a class="navbar-brand" href="/">The Architect</a>
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-toggle="collapse"
+          data-target="#navbarNav"
+          aria-controls="navbarNav"
+          aria-expanded="false"
+          aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ml-auto">
+              <li class="nav-item ">
+                <a class="nav-link" href="/">Home</a>
+              </li>
+              <li class="nav-item ">
+                <a class="nav-link" href="/about/">About</a>
+              </li>
+              <li class="nav-item ">
+                <a class="nav-link" href="/author/">Author</a>
+              </li>
+              <li class="nav-item ">
+                <a class="nav-link" href="/contact/">Contact</a>
+              </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+    <!-- Main Content -->
+    <main>
+      <div class="reading-progress" aria-hidden="true"><span></span></div>
+
+<div class="container">
+  <div class="row">
+    <div class="col-lg-8">
+      <article class="post">
+        <header class="article-header">
+          <h1 class="article-title">Terraform 1.16/1.17 vs OpenTofu 1.12/1.13: Where Infrastructure as Code Stands at the End of 2026</h1>
+          <div class="article-meta">
+            <span><i class="far fa-calendar-alt mr-1"></i> 11 Dec 2026</span>
+            <span class="ml-3"><i class="far fa-clock mr-1"></i> 12 min read</span>
+            
+            <span class="ml-3">
+              <i class="far fa-folder-open mr-1"></i><a href="/categories/#devops">DevOps</a>, <a href="/categories/#cloud-computing">Cloud Computing</a></span>
+            
+          </div>
+        </header>
+
+        
+        <div class="article-image mb-4 is-cover">
+          <img src="/img/covers/terraform-1-16-opentofu-1-13.svg?v=mxj2w0zs" alt="" class="img-fluid w-100">
+        </div>
+        
+
+        <div class="article-content">
+          <p>Three years after OpenTofu forked from Terraform, the two tools still read the same HCL, talk to the same provider plugins and write state files that look alike. Their release notes, though, now describe two projects with different priorities. HashiCorp (now part of IBM) shipped Terraform 1.16 on 26 August 2026 and Terraform 1.17 on 21 October 2026. OpenTofu shipped 1.12 on 14 May 2026 and 1.13 on 30 September 2026. Lists of “new features” circulating on blogs mix up the two, and some include items that appear in neither changelog.</p>
+<p>This post sticks to what the official release notes say. It covers what each release added, the features where the tools now behave differently (state encryption, dynamic <code>prevent_destroy</code>, ephemeral values, <code>import</code> in modules, the test framework), what stays compatible, and a decision guide for teams choosing or reconsidering.</p>
+<p>Every claim below comes from the public changelogs, GitHub release pages and official documentation, linked at the end. The HCL examples use the <code>google</code> provider. They are illustrative and were not run against a live project. I did not benchmark either tool.</p>
+<h2 id="1-the-release-timeline" tabindex="-1">1. The release timeline <a class="direct-link" href="#1-the-release-timeline" aria-hidden="true"></a></h2>
+<p>Both projects publish frequent patch releases. The minor releases that matter for this comparison are:</p>
+<table>
+<thead>
+<tr>
+<th>Release</th>
+<th>GA date</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OpenTofu 1.12.0</td>
+<td>14 May 2026</td>
+<td>Series supported until 1 February 2027, per the changelog</td>
+</tr>
+<tr>
+<td>Terraform 1.16.0</td>
+<td>26 August 2026</td>
+<td>Preceded by alphas from May, betas and two release candidates</td>
+</tr>
+<tr>
+<td>OpenTofu 1.13.0</td>
+<td>30 September 2026</td>
+<td>Series supported until 1 August 2027</td>
+</tr>
+<tr>
+<td>Terraform 1.17.0</td>
+<td>21 October 2026</td>
+<td>Latest Terraform minor as of December 2026 (1.17.3, 2 December)</td>
+</tr>
+</tbody>
+</table>
+<p>As of 11 December 2026, the latest patch releases are Terraform 1.17.3 and OpenTofu 1.13.11 (30 November). If you read an article that stops at Terraform 1.16, it is one minor version behind.</p>
+<p>The licensing difference has not changed. Terraform’s repository carries the Business Source License (the licensed work is “Terraform Version 1.6.0 or later”, licensor IBM). OpenTofu is licensed under MPL-2.0. For most end users who run the CLI against their own infrastructure, this matters less than for vendors that embed or host the tool, but it remains the root of the fork.</p>
+<h2 id="2-what-terraform-1-16-and-1-17-shipped" tabindex="-1">2. What Terraform 1.16 and 1.17 shipped <a class="direct-link" href="#2-what-terraform-1-16-and-1-17-shipped" aria-hidden="true"></a></h2>
+<h3 id="terraform-1-16-august-2026" tabindex="-1">Terraform 1.16 (August 2026) <a class="direct-link" href="#terraform-1-16-august-2026" aria-hidden="true"></a></h3>
+<p>The 1.16.0 changelog lists these new features:</p>
+<ul>
+<li><strong><code>import</code> blocks inside modules.</strong> Before 1.16, <code>import</code> blocks had to live in the root module. Module authors can now ship import blocks with the module itself.</li>
+<li><strong>A <code>store</code> block for <code>terraform_data</code>.</strong> It can “hold ephemeral and sensitive values across plan and apply”. Per the docs, <code>input</code> is write-only and can receive an ephemeral value, and the value is copied to <code>output</code> or, with <code>sensitive = true</code>, to <code>sensitive_output</code>. Note what this means: the value is persisted in state on purpose. It is a deliberate escape hatch from ephemerality, not a form of it.</li>
+<li><strong><code>lifecycle { destroy = false }</code></strong>, which the docs describe as removing “a resource from state without destroying the actual infrastructure resource”.</li>
+<li><strong>Planned private data for providers</strong>, preserved across plan and apply, and <strong>nested blocks as computed values</strong> for providers. Both are plumbing that provider authors will use. They have no visible effect until providers adopt them.</li>
+<li><strong>Action triggers with <code>on_failure</code> modes</strong> (<code>halt</code>, <code>taint</code>, <code>continue</code>) and new <code>before_destroy</code>/<code>after_destroy</code> events. Actions, introduced in Terraform 1.14, are provider-defined operations outside the normal create/read/update/delete model, such as invoking a function or invalidating a CDN cache.</li>
+<li>A pre-built binary for Linux s390x.</li>
+</ul>
+<p>Smaller enhancements worth knowing: <code>terraform state show -json</code>, <code>terraform workspace list -json</code>, <code>terraform graph -format=mermaid</code>, <code>terraform console -scope=&lt;module address&gt;</code>, and <code>contains()</code> accepting <code>null</code>. One upgrade note matters for anyone using provisioners through a bastion: <code>bastion_host_key</code> “is now correctly applied”, so check that key before upgrading.</p>
+<h3 id="terraform-1-17-october-2026" tabindex="-1">Terraform 1.17 (October 2026) <a class="direct-link" href="#terraform-1-17-october-2026" aria-hidden="true"></a></h3>
+<p>Terraform 1.17.0 has a short feature list:</p>
+<ul>
+<li><strong>Variables and locals in provider requirements</strong>, following 1.15, which allowed them in module <code>source</code> and <code>version</code>.</li>
+<li><strong>A <code>-minimal-refresh</code> planning option</strong>, which “will only refresh resources that have proposed changes”. On large configurations this can shorten plans, at the cost of not detecting drift on untouched resources.</li>
+<li><strong>Terraform Policy is generally available.</strong> The <code>-policies</code> flag for <code>plan</code>, <code>apply</code> and <code>query</code> no longer needs an experimental build. Query policies evaluate resources discovered by <code>list</code> blocks (the <code>terraform query</code> feature from 1.14).</li>
+<li><strong><code>mock_provider</code> support for ephemeral resources</strong> in <code>terraform test</code>.</li>
+</ul>
+<p>The direction is visible across 1.14 to 1.17: actions, list resources and <code>terraform query</code>, policy, and Stacks (the <code>terraform stacks</code> command and HCP Terraform integration appear in several entries). Many of these features are designed to work with HCP Terraform, HashiCorp’s hosted service.</p>
+<h2 id="3-what-opentofu-1-12-and-1-13-shipped" tabindex="-1">3. What OpenTofu 1.12 and 1.13 shipped <a class="direct-link" href="#3-what-opentofu-1-12-and-1-13-shipped" aria-hidden="true"></a></h2>
+<h3 id="opentofu-1-12-may-2026" tabindex="-1">OpenTofu 1.12 (May 2026) <a class="direct-link" href="#opentofu-1-12-may-2026" aria-hidden="true"></a></h3>
+<p>The release highlights and changelog list:</p>
+<ul>
+<li><strong>Dynamic <code>prevent_destroy</code>.</strong> The argument “can now refer to other symbols in the same module, such as to the module’s input variables”. In Terraform, the lifecycle docs still state that “only literal values can be used because the processing happens too early for arbitrary expression evaluation”.</li>
+<li><strong><code>lifecycle { destroy = false }</code></strong>, which plans to remove the object from state without asking the provider to destroy it. OpenTofu shipped this three months before Terraform 1.16 shipped an argument with the same name and purpose.</li>
+<li><strong>Provider checksum improvements.</strong> The OpenTofu Registry now serves both <code>zh:</code> and <code>h1:</code> hashes, so <code>tofu init</code> writes a lock file that works across platforms, a shared plugin cache and local mirrors without a separate <code>tofu providers lock</code>.</li>
+<li><strong><code>-json-into=FILENAME</code></strong>, which writes machine-readable JSON to a file while the normal human output still goes to the terminal.</li>
+<li><strong><code>import</code> blocks with an <code>identity</code> argument</strong>, an object matching the resource type’s identity schema, instead of only a string <code>id</code>.</li>
+<li><strong>A <code>language</code> block</strong> for version constraints that separates OpenTofu constraints from other tools, and <strong><code>const = true</code> input variables</strong> that must be compatible with static evaluation.</li>
+<li>Deprecation of the WinRM provisioner connection type, removed in 1.13.</li>
+</ul>
+<h3 id="opentofu-1-13-september-2026" tabindex="-1">OpenTofu 1.13 (September 2026) <a class="direct-link" href="#opentofu-1-13-september-2026" aria-hidden="true"></a></h3>
+<ul>
+<li><strong>Functions that reduce unknown values during planning.</strong> A new <code>convert</code> function, plus “various new functions named with the prefix <code>assume...</code>” that let authors tell OpenTofu what an unknown value will look like. The release blog names <code>assumenotnull</code> and <code>assumestringprefix</code>, and warns that the assumption must hold at apply time or the call fails.</li>
+<li><strong>Symbol Libraries (experimental):</strong> reusable collections of values, functions and type aliases, importable from the same source types as modules. The changelog says it “should not be relied upon in production”.</li>
+<li><strong>Built-in linting (experimental)</strong>, enabled with a <code>-lint</code> flag on supported commands, reporting warnings.</li>
+<li><strong>State encryption key providers gained context fields:</strong> <code>additional_authenticated_data</code> for <code>gcp_kms</code>, <code>encryption_context</code> for <code>aws_kms</code>, <code>associated_data</code> for <code>openbao</code>.</li>
+<li><strong><code>tofu test</code> overrides support resource instances, including wildcards</strong>, and saved plan files now include the provider schemas needed to render them.</li>
+<li>Windows on ARM64 is officially supported. WinRM is gone. macOS 13 is the minimum. 1.13 is the last series with official 32-bit builds.</li>
+</ul>
+<p>One compatibility note: <code>base64gzip</code> now produces output that is equivalent but not byte-for-byte identical, so resources fed by it may show a diff after upgrading.</p>
+<h2 id="4-where-the-two-tools-diverge" tabindex="-1">4. Where the two tools diverge <a class="direct-link" href="#4-where-the-two-tools-diverge" aria-hidden="true"></a></h2>
+<p>The table summarises the features most often cited when comparing them. The “since” columns come from each project’s changelogs.</p>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Terraform</th>
+<th>OpenTofu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Client-side state and plan encryption</td>
+<td>Not built in. Docs: encryption “depends on your specific backend”; local state is plaintext</td>
+<td>Since 1.7 (<code>encryption</code> block, KMS key providers)</td>
+</tr>
+<tr>
+<td><code>prevent_destroy</code> from a variable</td>
+<td>No, literal only</td>
+<td>Since 1.12</td>
+</tr>
+<tr>
+<td><code>lifecycle { destroy = false }</code></td>
+<td>Since 1.16</td>
+<td>Since 1.12</td>
+</tr>
+<tr>
+<td>Ephemeral values and resources</td>
+<td>Since 1.10; write-only attributes since 1.11</td>
+<td>Since 1.11, including write-only attributes</td>
+</tr>
+<tr>
+<td>Persist an ephemeral value on purpose</td>
+<td><code>terraform_data</code> <code>store</code> block, 1.16</td>
+<td>No equivalent in the notes reviewed</td>
+</tr>
+<tr>
+<td><code>import</code> blocks inside child modules</td>
+<td>Since 1.16</td>
+<td>Not stated in the 1.12/1.13 notes or the import docs</td>
+</tr>
+<tr>
+<td><code>import</code> with <code>for_each</code></td>
+<td>Since 1.7</td>
+<td>Since 1.7</td>
+</tr>
+<tr>
+<td>Provider-defined functions</td>
+<td>Since 1.8</td>
+<td>Since 1.7</td>
+</tr>
+<tr>
+<td>Variables in module source / version</td>
+<td>Since 1.15</td>
+<td>Since 1.8 (with limitations)</td>
+</tr>
+<tr>
+<td><code>enabled</code> meta-argument (0 or 1 instance)</td>
+<td>Not in the notes reviewed</td>
+<td>Since 1.11, inside <code>lifecycle</code></td>
+</tr>
+<tr>
+<td>Test mocks</td>
+<td><code>mock_provider</code>; ephemeral resources mockable since 1.17</td>
+<td><code>mock_provider</code>, overrides since 1.8; instance wildcards since 1.13</td>
+</tr>
+<tr>
+<td>Policy as code in the CLI</td>
+<td>Terraform Policy GA in 1.17</td>
+<td>Linting experiment in 1.13</td>
+</tr>
+<tr>
+<td>Actions, <code>terraform query</code>, Stacks</td>
+<td>Yes (1.14+)</td>
+<td>Not in the notes reviewed</td>
+</tr>
+</tbody>
+</table>
+<p>On <code>import</code> in modules: the OpenTofu import docs say “You can add an <code>import</code> block to any OpenTofu configuration file” and show a <code>to</code> address inside a module, but they do not say whether the block itself may be placed in a child module. I could not confirm this either way, so treat it as an open point and test it on your version.</p>
+<h3 id="state-encryption" tabindex="-1">State encryption <a class="direct-link" href="#state-encryption" aria-hidden="true"></a></h3>
+<p>This remains the clearest functional difference. OpenTofu encrypts state and plan files on the client before they reach the backend. A minimal setup with Cloud KMS, following the OpenTofu docs:</p>
+<pre class="code-block language-hcl"><code class=" language-hcl"><span class="token keyword">terraform</span> <span class="token punctuation">{</span>
+  <span class="token keyword">encryption</span> <span class="token punctuation">{</span>
+    key_provider <span class="token string">"gcp_kms"</span> <span class="token string">"main"</span> <span class="token punctuation">{</span>
+      <span class="token property">kms_encryption_key</span> <span class="token punctuation">=</span> <span class="token string">"projects/my-project/locations/global/keyRings/tofu/cryptoKeys/state"</span>
+      <span class="token property">key_length</span>         <span class="token punctuation">=</span> <span class="token number">32</span>
+    <span class="token punctuation">}</span>
+
+    method <span class="token string">"aes_gcm"</span> <span class="token string">"default"</span> <span class="token punctuation">{</span>
+      <span class="token property">keys</span> <span class="token punctuation">=</span> key_provider.gcp_kms.main
+    <span class="token punctuation">}</span>
+
+    <span class="token keyword">state</span> <span class="token punctuation">{</span>
+      <span class="token property">method</span> <span class="token punctuation">=</span> method.aes_gcm.default
+    <span class="token punctuation">}</span>
+
+    <span class="token keyword">plan</span> <span class="token punctuation">{</span>
+      <span class="token property">method</span> <span class="token punctuation">=</span> method.aes_gcm.default
+    <span class="token punctuation">}</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><p>Two rules from the docs prevent lock-outs. First, without an explicit <code>unencrypted</code> method as a fallback, “OpenTofu will refuse to read plain text data”, so migrating an existing state needs a transition step. Second, when rotating methods: “Do not remove or modify the original encryption method until you have finished the migration.” Once state is encrypted, Terraform cannot read it. Encryption is a one-way door unless you decrypt first.</p>
+<p>With Terraform, the equivalent controls sit in the backend: GCS server-side encryption with a customer-managed key, bucket IAM, or HCP Terraform. That protects data at rest in the bucket, but anyone who can read the object reads the secrets in it. Ephemeral values and write-only attributes reduce what lands in state in both tools.</p>
+<h3 id="dynamic-prevent-destroy" tabindex="-1">Dynamic prevent_destroy <a class="direct-link" href="#dynamic-prevent-destroy" aria-hidden="true"></a></h3>
+<p>A common pattern is to protect production databases and allow teardown in ephemeral environments. In OpenTofu 1.12+:</p>
+<pre class="code-block language-hcl"><code class=" language-hcl"><span class="token keyword">variable<span class="token type variable"> "protect_data" </span></span><span class="token punctuation">{</span>
+  <span class="token property">type</span>    <span class="token punctuation">=</span> bool
+  <span class="token property">default</span> <span class="token punctuation">=</span> <span class="token boolean">true</span>
+<span class="token punctuation">}</span>
+
+<span class="token keyword">resource <span class="token type variable">"google_sql_database_instance"</span></span> <span class="token string">"main"</span> <span class="token punctuation">{</span>
+  <span class="token property">name</span>             <span class="token punctuation">=</span> <span class="token string">"orders-db"</span>
+  <span class="token property">database_version</span> <span class="token punctuation">=</span> <span class="token string">"POSTGRES_16"</span>
+  <span class="token property">region</span>           <span class="token punctuation">=</span> <span class="token string">"europe-west1"</span>
+
+  <span class="token keyword">settings</span> <span class="token punctuation">{</span>
+    <span class="token property">edition</span> <span class="token punctuation">=</span> <span class="token string">"ENTERPRISE"</span> <span class="token comment"># custom tiers are valid only under ENTERPRISE</span>
+    <span class="token property">tier</span>    <span class="token punctuation">=</span> <span class="token string">"db-custom-2-7680"</span>
+  <span class="token punctuation">}</span>
+
+  <span class="token keyword">lifecycle</span> <span class="token punctuation">{</span>
+    <span class="token property">prevent_destroy</span> <span class="token punctuation">=</span> var.protect_data
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><p>In Terraform, the same module must hard-code <code>true</code> or <code>false</code>, so teams duplicate modules or rely on provider-level arguments where they exist. On <code>google_sql_database_instance</code>, the google provider offers two: <code>deletion_protection</code>, which per its docs “only protects instances from deletion within Terraform”, and <code>settings.deletion_protection_enabled</code>, which enables Cloud SQL’s own deletion protection “across all surfaces (API, gcloud, Cloud Console and Terraform)”. Both accept variables and work the same in either tool, and the second also covers deletions made outside IaC.</p>
+<h3 id="retiring-a-resource-without-destroying-it" tabindex="-1">Retiring a resource without destroying it <a class="direct-link" href="#retiring-a-resource-without-destroying-it" aria-hidden="true"></a></h3>
+<p>Both tools now accept the same <code>lifecycle</code> syntax:</p>
+<pre class="code-block language-hcl"><code class=" language-hcl"><span class="token keyword">resource <span class="token type variable">"google_storage_bucket"</span></span> <span class="token string">"legacy_logs"</span> <span class="token punctuation">{</span>
+  <span class="token property">name</span>     <span class="token punctuation">=</span> <span class="token string">"legacy-logs-bucket"</span>
+  <span class="token property">location</span> <span class="token punctuation">=</span> <span class="token string">"EU"</span>
+
+  <span class="token keyword">lifecycle</span> <span class="token punctuation">{</span>
+    <span class="token property">destroy</span> <span class="token punctuation">=</span> <span class="token boolean">false</span>
+  <span class="token punctuation">}</span>
+<span class="token punctuation">}</span>
+</code></pre><p>The semantics described in both changelogs are the same: removing the object from state without calling the provider’s delete. Both also support <code>removed</code> blocks with <code>destroy = false</code>. Because the syntax matches, a module using it works on Terraform 1.16+ and OpenTofu 1.12+.</p>
+<h2 id="5-compatibility-state-providers-modules" tabindex="-1">5. Compatibility: state, providers, modules <a class="direct-link" href="#5-compatibility-state-providers-modules" aria-hidden="true"></a></h2>
+<p><strong>Providers.</strong> Both tools run the same provider plugins. <code>terraform init</code> downloads them from the Terraform Registry and <code>tofu init</code> from the OpenTofu Registry (per the migration guide), so check that every provider you use, especially private or niche ones, is available in the registry your tool uses. New provider capabilities can still diverge: Terraform 1.16’s planned private data and computed nested blocks, or provider actions and list resources, only help on Terraform. A provider that relies on them degrades or is unavailable on OpenTofu.</p>
+<p><strong>State.</strong> The OpenTofu migration guide treats state as portable: back up, run <code>tofu init</code>, check that <code>tofu plan</code> shows “No changes”, then apply, which “ensures OpenTofu updates the state file format if needed”. Its rollback section is equally short: restore the backup, <code>terraform init</code>, <code>terraform plan</code>. The guide does not list which Terraform versions it covers. Three things break portability in practice: OpenTofu state encryption, OpenTofu writing a newer state format after apply, and Terraform-only objects such as <code>terraform_data</code> with a <code>store</code> block. Keep the pre-migration backup until you are sure you will not go back.</p>
+<p><strong>Modules.</strong> Shared modules are where divergence hurts most. Any of the following ties a module to one tool: dynamic <code>prevent_destroy</code>, <code>enabled</code>, <code>assume*</code> functions, the <code>language</code> block or symbol libraries (OpenTofu); <code>import</code> blocks inside the module, <code>store</code> blocks, actions, or variables in provider requirements (Terraform). OpenTofu supports <code>.tofu</code> files (since 1.8) that override <code>.tf</code> files with the same name, which lets a module carry OpenTofu-specific variants. Terraform simply ignores them. For a module published to both audiences, the safe subset is roughly “what both supported by mid-2026”: ephemeral values, write-only attributes, provider functions, <code>removed</code> blocks, <code>import</code> with <code>for_each</code> in the root, and now <code>destroy = false</code> and <code>convert</code>.</p>
+<p><strong>Convergence.</strong> Several features now exist in both tools, sometimes with the same name: <code>convert</code> (Terraform 1.15, OpenTofu 1.13), <code>destroy = false</code> (OpenTofu 1.12, Terraform 1.16), <code>contains()</code> with <code>null</code> and a <code>merge()</code> null fix (both in recent releases), variables in module sources. The common core is not shrinking. What is growing is each tool’s set of exclusives.</p>
+<h2 id="6-decision-guide" tabindex="-1">6. Decision guide <a class="direct-link" href="#6-decision-guide" aria-hidden="true"></a></h2>
+<h3 id="choose-or-stay-on-terraform-when" tabindex="-1">Choose or stay on Terraform when <a class="direct-link" href="#choose-or-stay-on-terraform-when" aria-hidden="true"></a></h3>
+<ul>
+<li>You use HCP Terraform or Terraform Enterprise, or plan to use Stacks, Terraform Policy, actions or <code>terraform query</code>. These are where the 2026 releases put their effort.</li>
+<li>You depend on providers that adopt Terraform-only protocol features (actions, list resources).</li>
+<li>Your organisation has a commercial agreement with HashiCorp/IBM and the BUSL terms do not affect your use.</li>
+</ul>
+<h3 id="choose-or-move-to-opentofu-when" tabindex="-1">Choose or move to OpenTofu when <a class="direct-link" href="#choose-or-move-to-opentofu-when" aria-hidden="true"></a></h3>
+<ul>
+<li>Client-side state encryption with your own KMS is a requirement, for example when state holds secrets that backend-level encryption alone does not satisfy your security review.</li>
+<li>You want an MPL-licensed tool, or you build a product or platform on top of the CLI.</li>
+<li>Language features such as dynamic <code>prevent_destroy</code>, <code>enabled</code>, or the <code>assume*</code> planning hints solve problems you have today.</li>
+<li>You run self-hosted CI or a third-party orchestration platform rather than HCP Terraform.</li>
+</ul>
+<h3 id="when-the-choice-matters-less" tabindex="-1">When the choice matters less <a class="direct-link" href="#when-the-choice-matters-less" aria-hidden="true"></a></h3>
+<p>If you use neither HCP Terraform features nor state encryption, write modules in the common subset and keep backends like GCS, the two tools remain largely interchangeable. In that case, pick one, pin it, and avoid running both against the same state.</p>
+<h3 id="migration-checklist-terraform-to-opentofu" tabindex="-1">Migration checklist (Terraform to OpenTofu) <a class="direct-link" href="#migration-checklist-terraform-to-opentofu" aria-hidden="true"></a></h3>
+<ol>
+<li>Pin the current Terraform version and get to a clean <code>terraform plan</code> with no changes.</li>
+<li>Back up state (GCS object versioning helps) and commit the configuration.</li>
+<li>Search modules for Terraform-only constructs: <code>import</code> blocks in child modules, <code>store</code> blocks, <code>action</code> blocks, variables in <code>required_providers</code>, <code>-minimal-refresh</code> in pipelines.</li>
+<li>Run <code>tofu init</code> and check the lock file. Expect additional <code>h1:</code> hashes on OpenTofu 1.12+.</li>
+<li>Run <code>tofu plan</code>. Stop on any unexpected change.</li>
+<li>Apply once, then make a small low-risk change end to end.</li>
+<li>Only after that, enable state encryption, with the <code>unencrypted</code> fallback for the transition. Remove the fallback once all states are migrated.</li>
+</ol>
+<p>Going the other way (OpenTofu to Terraform) needs the reverse: decrypt state, remove OpenTofu-only syntax, and check that the state format is readable by your Terraform version.</p>
+<h3 id="open-questions-and-limits" tabindex="-1">Open questions and limits <a class="direct-link" href="#open-questions-and-limits" aria-hidden="true"></a></h3>
+<ul>
+<li>Experimental features (OpenTofu symbol libraries and linting) are explicitly not for production as of December 2026.</li>
+<li><code>-minimal-refresh</code> trades drift detection for speed. Pair it with periodic full refresh plans.</li>
+<li>Support windows differ: OpenTofu publishes explicit end-of-support dates per series (1.12 until 1 February 2027, 1.13 until 1 August 2027). Check HashiCorp’s own support policy for Terraform before standardising on a version.</li>
+<li>Third-party “what’s new” lists are often wrong. Check claims against the changelogs below before relying on them.</li>
+</ul>
+<h2 id="sources" tabindex="-1">Sources <a class="direct-link" href="#sources" aria-hidden="true"></a></h2>
+<ul>
+<li><a href="https://github.com/hashicorp/terraform/releases/tag/v1.16.0">Terraform v1.16.0 release notes (GitHub)</a></li>
+<li><a href="https://github.com/hashicorp/terraform/releases/tag/v1.17.0">Terraform v1.17.0 release notes (GitHub)</a></li>
+<li><a href="https://github.com/hashicorp/terraform/releases">Terraform releases list (GitHub)</a></li>
+<li><a href="https://github.com/hashicorp/terraform/blob/v1.15/CHANGELOG.md">Terraform CHANGELOG v1.15</a>, <a href="https://github.com/hashicorp/terraform/blob/v1.14/CHANGELOG.md">v1.14</a>, <a href="https://github.com/hashicorp/terraform/blob/v1.11/CHANGELOG.md">v1.11</a>, <a href="https://github.com/hashicorp/terraform/blob/v1.10/CHANGELOG.md">v1.10</a>, <a href="https://github.com/hashicorp/terraform/blob/v1.8/CHANGELOG.md">v1.8</a></li>
+<li><a href="https://developer.hashicorp.com/terraform/language/meta-arguments/lifecycle">Terraform docs: lifecycle meta-argument</a></li>
+<li><a href="https://developer.hashicorp.com/terraform/language/resources/terraform-data">Terraform docs: terraform_data resource</a></li>
+<li><a href="https://developer.hashicorp.com/terraform/language/manage-sensitive-data">Terraform docs: manage sensitive data</a></li>
+<li><a href="https://github.com/hashicorp/terraform/blob/main/LICENSE">Terraform LICENSE (BUSL)</a></li>
+<li><a href="https://github.com/opentofu/opentofu/releases/tag/v1.12.0">OpenTofu v1.12.0 release (GitHub)</a></li>
+<li><a href="https://github.com/opentofu/opentofu/releases/tag/v1.13.0">OpenTofu v1.13.0 release (GitHub)</a></li>
+<li><a href="https://github.com/opentofu/opentofu/blob/v1.13/CHANGELOG.md">OpenTofu CHANGELOG v1.13</a>, <a href="https://github.com/opentofu/opentofu/blob/v1.12/CHANGELOG.md">v1.12</a>, <a href="https://github.com/opentofu/opentofu/blob/v1.11/CHANGELOG.md">v1.11</a>, <a href="https://github.com/opentofu/opentofu/blob/v1.8/CHANGELOG.md">v1.8</a>, <a href="https://github.com/opentofu/opentofu/blob/v1.7/CHANGELOG.md">v1.7</a></li>
+<li><a href="https://opentofu.org/blog/opentofu-1-13-0">OpenTofu blog: OpenTofu 1.13.0</a></li>
+<li><a href="https://opentofu.org/blog/opentofu-1-12-0">OpenTofu blog: OpenTofu 1.12.0</a></li>
+<li><a href="https://opentofu.org/docs/language/state/encryption/">OpenTofu docs: state and plan encryption</a></li>
+<li><a href="https://opentofu.org/docs/language/import/">OpenTofu docs: import blocks</a></li>
+<li><a href="https://opentofu.org/docs/intro/migration/migration-guide/">OpenTofu docs: migration guide</a></li>
+<li><a href="https://github.com/hashicorp/terraform-provider-google/blob/main/website/docs/r/sql_database_instance.html.markdown">Google provider docs: google_sql_database_instance</a></li>
+<li><a href="https://github.com/hashicorp/terraform/blob/v1.7/CHANGELOG.md">Terraform CHANGELOG v1.7</a></li>
+</ul>
+
+        </div>
+
+        
+
+        <nav class="article-navigation">
+          
+            
+            
+
+            <div class="article-navigation-prev">
+              
+                <span class="article-navigation-label">Previous Article</span>
+                <a href="/_posts/2026-12-11-python-3-15-data-engineers/">Python 3.15 for Data and Platform Engineers: Free Threading, abi3t, the JIT and Lazy Imports</a>
+              
+            </div>
+
+            <div class="article-navigation-next text-right">
+              
+                <span class="article-navigation-label">Next Article</span>
+                <a href="/_posts/2026-12-07-graph-learning-2026/">Graph Learning in 2026: Tuned Baselines, Better Benchmarks and the Foundation Model Question</a>
+              
+            </div>
+          
+        </nav>
+      </article>
+    </div>
+
+    <div class="col-lg-4">
+      <aside class="sidebar">
+        <div class="sidebar-sticky">
+          <nav class="sidebar-box toc-box" aria-label="Table of contents" hidden>
+            <h3 class="sidebar-title">On this page</h3>
+            <ol class="toc-list"></ol>
+          </nav>
+          <div class="sidebar-box">
+            <h3 class="sidebar-title">About</h3>
+            <p>Modern cloud, data, and AI architecture</p>
+            <a href="/about/" class="btn btn-outline-primary btn-sm">Learn more</a>
+          </div>
+          
+          <div class="sidebar-box">
+            <h3 class="sidebar-title">Stay Connected</h3>
+            <div class="social-media">
+              <a href="https://github.com/AbdelfattahAbouelaoualim" target="_blank" title="GitHub">
+                <i class="fab fa-github"></i>
+              </a>
+              <a href="https://www.linkedin.com/in/ia-ds-bg/" target="_blank" title="LinkedIn">
+                <i class="fab fa-linkedin-in"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div> 
+<script>
+(function () {
+  var content = document.querySelector('.article-content');
+  if (!content) return;
+  // reading progress
+  var bar = document.querySelector('.reading-progress span');
+  function progress() {
+    var r = content.getBoundingClientRect();
+    var total = content.offsetHeight - window.innerHeight;
+    var p = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 1;
+    if (bar) bar.style.transform = 'scaleX(' + p + ')';
+  }
+  window.addEventListener('scroll', progress, { passive: true });
+  window.addEventListener('resize', progress);
+  progress();
+  // table of contents
+  var heads = Array.prototype.slice.call(content.querySelectorAll('h2'));
+  var box = document.querySelector('.toc-box'), list = box && box.querySelector('.toc-list');
+  if (!list || heads.length < 3) return;
+  heads.forEach(function (h, i) {
+    if (!h.id) h.id = 'section-' + (i + 1);
+    var li = document.createElement('li'), a = document.createElement('a');
+    a.href = '#' + h.id;
+    a.textContent = h.textContent.replace(/#\s*$/, '').trim().replace(/^\d+[.)]\s*/, '');
+    li.appendChild(a); list.appendChild(li);
+  });
+  box.hidden = false;
+  var links = list.querySelectorAll('a');
+  function spy() {
+    var idx = 0;
+    heads.forEach(function (h, i) { if (h.getBoundingClientRect().top < 140) idx = i; });
+    links.forEach(function (l, i) { l.classList.toggle('active', i === idx); });
+  }
+  window.addEventListener('scroll', spy, { passive: true });
+  spy();
+})();
+</script>
+
+    </main>
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="container">
+        <div class="row">
+          <div class="col-lg-4 mb-4">
+            <h5>About</h5>
+            <p>Modern cloud, data, and AI architecture</p>
+            <div class="social-media mt-3">
+              <a href="https://github.com/AbdelfattahAbouelaoualim" target="_blank" title="GitHub">
+                <i class="fab fa-github"></i>
+              </a>
+              <a href="https://www.linkedin.com/in/ia-ds-bg/" target="_blank" title="LinkedIn">
+                <i class="fab fa-linkedin-in"></i>
+              </a>
+            </div>
+          </div>
+          <div class="col-lg-4 mb-4">
+            <h5>Quick Links</h5>
+            <ul>
+                <li>
+                  <a href="/">Home</a>
+                </li>
+                <li>
+                  <a href="/about/">About</a>
+                </li>
+                <li>
+                  <a href="/author/">Author</a>
+                </li>
+                <li>
+                  <a href="/contact/">Contact</a>
+                </li>
+            </ul>
+          </div>
+          <div class="col-lg-4">
+            <h5>Categories</h5>
+            <ul>
+                
+                  <li>
+                    <a href="/categories/#computer-science">Computer Science</a>
+                  </li>
+                
+                
+                  <li>
+                    <a href="/categories/#data-engineering">Data Engineering</a>
+                  </li>
+                
+                
+                  <li>
+                    <a href="/categories/#mathematics">Mathematics</a>
+                  </li>
+                
+                
+                  <li>
+                    <a href="/categories/#graph-theory">Graph Theory</a>
+                  </li>
+                
+                
+                  <li>
+                    <a href="/categories/#machine-learning">Machine Learning</a>
+                  </li>
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <p>&copy; 2026 The Architect · Built with Eleventy</p>
+        </div>
+      </div>
+    </footer>
+    <!-- Back to Top Button -->
+    <div id="back-to-top" class="d-none">
+      <a href="#" class="btn btn-primary btn-sm rounded-circle">
+        <i class="fas fa-arrow-up"></i>
+      </a>
+    </div>
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      // Back to top button
+      $(window).scroll(function () {
+        if ($(this).scrollTop() > 300) {
+          $('#back-to-top').removeClass('d-none').addClass('d-block');
+        } else {
+          $('#back-to-top').removeClass('d-block').addClass('d-none');
+        }
+      });
+      $('#back-to-top a').click(function (e) {
+        e.preventDefault();
+        $('html, body').animate({
+          scrollTop: 0
+        }, 300);
+        return false;
+      });
+    </script>
+  </body>
+</html>

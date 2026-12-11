@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Graph Databases at the End of 2026: GQL, SQL/PGQ and the Graph Layer Over Your Tables | The Architect</title>
+    <meta name="description" content="Where the ISO GQL and SQL/PGQ standards stand, how BigQuery, Spanner, PostgreSQL, Oracle and Neo4j implement them, and when a graph layer over existing tables is enough."> <!-- CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+    <link rel="stylesheet" href="/css/theme-architect.css?v=mxj2w0zs">
+     <!-- Prism CSS for code syntax highlighting -->
+    <link
+    rel="stylesheet" href="/css/prism.css?v=mxj2w0zs"> <!-- Favicons -->
+    <link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon-16x16.png">
+    <link rel="manifest" href="/site.webmanifest">
+    <link rel="canonical" href="https://www.thearchitect.page/_posts/2026-12-11-graph-databases-gql-2026/">
+    <link rel="alternate" type="application/atom+xml" href="/feed.xml" title="The Architect">
+    <meta property="og:site_name" content="The Architect">
+    <meta property="og:title" content="Graph Databases at the End of 2026: GQL, SQL/PGQ and the Graph Layer Over Your Tables">
+    <meta property="og:description" content="Where the ISO GQL and SQL/PGQ standards stand, how BigQuery, Spanner, PostgreSQL, Oracle and Neo4j implement them, and when a graph layer over existing tables is enough.">
+    <meta property="og:url" content="https://www.thearchitect.page/_posts/2026-12-11-graph-databases-gql-2026/">
+    <meta property="og:type" content="article">
+    <meta property="og:image" content="https://www.thearchitect.page/img/graph_theory.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    
+    <link rel="mask-icon" href="/img/safari-pinned-tab.svg" color="#5bbad5">
+    <link rel="shortcut icon" href="/favicon.ico?v=2" type="image/x-icon">
+    <meta name="msapplication-TileColor" content="#da532c">
+    <meta name="msapplication-config" content="/img/browserconfig.xml">
+    <meta name="theme-color" content="#0c0d10">
+  </head>
+  <body>
+    
+    
+    <a class="announcement-bar" href="/_posts/2026-12-11-ai-agents-architecture-2026/"><span class="announcement-tag">New</span> Architecture of Production AI Agents at the End of 2026: Loops, Protocols, Evaluation and Security <span aria-hidden="true">→</span></a>
+    
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light sticky-top">
+      <div class="container">
+        <a class="navbar-brand" href="/">The Architect</a>
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-toggle="collapse"
+          data-target="#navbarNav"
+          aria-controls="navbarNav"
+          aria-expanded="false"
+          aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ml-auto">
+              <li class="nav-item ">
+                <a class="nav-link" href="/">Home</a>
+              </li>
+              <li class="nav-item ">
+                <a class="nav-link" href="/about/">About</a>
+              </li>
+              <li class="nav-item ">
+                <a class="nav-link" href="/author/">Author</a>
+              </li>
+              <li class="nav-item ">
+                <a class="nav-link" href="/contact/">Contact</a>
+              </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+    <!-- Main Content -->
+    <main>
+      <div class="reading-progress" aria-hidden="true"><span></span></div>
+
+<div class="container">
+  <div class="row">
+    <div class="col-lg-8">
+      <article class="post">
+        <header class="article-header">
+          <h1 class="article-title">Graph Databases at the End of 2026: GQL, SQL/PGQ and the Graph Layer Over Your Tables</h1>
+          <div class="article-meta">
+            <span><i class="far fa-calendar-alt mr-1"></i> 11 Dec 2026</span>
+            <span class="ml-3"><i class="far fa-clock mr-1"></i> 12 min read</span>
+            
+            <span class="ml-3">
+              <i class="far fa-folder-open mr-1"></i><a href="/categories/#database-technology">Database Technology</a>, <a href="/categories/#graph-databases">Graph Databases</a></span>
+            
+          </div>
+        </header>
+
+        
+        <div class="article-image mb-4 is-cover">
+          <img src="/img/covers/graph-databases-gql-2026.svg?v=mxj2w0zs" alt="" class="img-fluid w-100">
+        </div>
+        
+
+        <div class="article-content">
+          <p>For most of the last fifteen years, choosing a graph database also meant choosing a query language: Cypher for Neo4j, Gremlin for TinkerPop-based systems, SPARQL for RDF stores, plus several proprietary dialects. That changed with two ISO standards. SQL/PGQ (2023) added property graph queries to SQL, and GQL (2024) defined a standalone graph query language. By the end of 2026, the major vendors have chosen sides, and a new option has become mainstream: a graph defined as a logical layer over tables you already have, queried inside the warehouse or the relational database.</p>
+<p>This post covers what the two standards contain, how BigQuery, Spanner, PostgreSQL, Oracle, Neo4j and a few others implement them as of December 2026, how graphs are used for retrieval with large language models (GraphRAG), and a decision guide: when a graph layer over existing tables is enough, and when a native graph database is still the better tool.</p>
+<p>All sources are public documentation, release notes, standards catalogue pages and papers, linked at the end. The code examples follow the syntax shown in the official docs; they are illustrative and were not run on a live system. I did not benchmark any of the products.</p>
+<h2 id="1-two-standards-one-pattern-language" tabindex="-1">1. Two standards, one pattern language <a class="direct-link" href="#1-two-standards-one-pattern-language" aria-hidden="true"></a></h2>
+<p>A <strong>property graph</strong> is a set of nodes (also called vertices) and edges. Each node and edge can carry one or more labels (such as <code>Person</code> or <code>Transfers</code>) and a set of key-value properties. Edges are directed and connect a source node to a destination node.</p>
+<p>ISO published two standards for this model:</p>
+<table>
+<thead>
+<tr>
+<th>Standard</th>
+<th>Published</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ISO/IEC 9075-16:2023, <em>SQL/PGQ</em></td>
+<td>June 2023</td>
+<td>Part 16 of SQL:2023. Lets you declare a property graph over existing tables and query it from SQL with the <code>GRAPH_TABLE</code> operator.</td>
+</tr>
+<tr>
+<td>ISO/IEC 39075:2024, <em>GQL</em></td>
+<td>12 April 2024</td>
+<td>A standalone database language (610 pages) for defining, querying and modifying property graphs.</td>
+</tr>
+</tbody>
+</table>
+<p>The ISO catalogue lists a corrigendum for SQL/PGQ (Cor 1:2026) and marks a new draft of part 16 as under development. Both standards come from the same committee (ISO/IEC JTC 1/SC 32), and they share the same <strong>graph pattern</strong> sub-language. A pattern such as <code>(a:Account)-[t:Transfers]-&gt;(b:Account)</code> means the same thing in both. The difference is the surrounding shell:</p>
+<ul>
+<li>In <strong>SQL/PGQ</strong>, a pattern lives inside <code>GRAPH_TABLE(...)</code> in a SQL <code>FROM</code> clause and returns rows. Everything else (joins, aggregation, window functions) is ordinary SQL.</li>
+<li>In <strong>GQL</strong>, the graph query is the whole statement: <code>MATCH</code>, then filters, then <code>RETURN</code>. GQL also covers sessions, transactions, graph types and data modification.</li>
+</ul>
+<p>Two pattern features matter most in practice. <strong>Quantified path patterns</strong> express variable-length traversals, for example “one to three transfers away”, written <code>-&gt;{1,3}</code>. <strong>Path search prefixes</strong> such as <code>ANY SHORTEST</code> select among the matching paths. These are where graph queries stop being simple joins.</p>
+<h2 id="2-graph-inside-the-warehouse-bigquery-graph" tabindex="-1">2. Graph inside the warehouse: BigQuery Graph <a class="direct-link" href="#2-graph-inside-the-warehouse-bigquery-graph" aria-hidden="true"></a></h2>
+<p>BigQuery Graph lets you declare a property graph over existing BigQuery tables or views. The documentation describes the graph as a logical layer: no data is copied, and the graph respects the underlying tables’ column-level security, data masking and row-level security. Google describes its query language as “compatible with the ISO GQL standard and the ISO Property Graph Queries (SQL/PGQ) standard”.</p>
+<p><strong>Status as of December 2026.</strong> The release notes record these steps:</p>
+<ul>
+<li><strong>31 August 2026:</strong> “BigQuery Graph is generally available (GA)”, along with the <code>CALL</code> graph query statement and the <code>IS_ACYCLIC</code>, <code>IS_SIMPLE</code> and <code>IS_TRAIL</code> path functions.</li>
+<li><strong>1 October 2026:</strong> chatting with graphs in conversational analytics became GA.</li>
+<li><strong>6 November 2026:</strong> “You can now use BigQuery Graph and run Graph Query Language (GQL) queries when you use on-demand pricing.”</li>
+<li><strong>10 November 2026:</strong> graph measures, which lock an aggregation to a key to avoid overcounting, became GA.</li>
+</ul>
+<p>Pricing needs care. On 20 and 27 August 2026, Google announced that from 26 April 2027, core graph processing would be restricted to Enterprise and Enterprise Plus edition reservations, deprecating Standard edition and on-demand billing for it. The 6 November entry then added on-demand support without referring back to that notice. The current overview page says GQL queries need “on-demand pricing or a reservation on the Enterprise or Enterprise Plus edition”. My reading is that on-demand works today, Standard edition does not, and the earlier deprecation date has not been explicitly withdrawn on the release notes page. Check the pricing page before committing to on-demand graph workloads beyond April 2027.</p>
+<p>A graph is declared with DDL. This example follows the one in the BigQuery documentation:</p>
+<pre class="code-block language-sql"><code class=" language-sql"><span class="token keyword">CREATE</span> <span class="token operator">OR</span> <span class="token keyword">REPLACE</span> PROPERTY GRAPH graph_db<span class="token punctuation">.</span>FinGraph
+  NODE <span class="token keyword">TABLES</span> <span class="token punctuation">(</span>
+    graph_db<span class="token punctuation">.</span>Account<span class="token punctuation">,</span>
+    graph_db<span class="token punctuation">.</span>Person
+  <span class="token punctuation">)</span>
+  EDGE <span class="token keyword">TABLES</span> <span class="token punctuation">(</span>
+    graph_db<span class="token punctuation">.</span>PersonOwnAccount
+      SOURCE <span class="token keyword">KEY</span> <span class="token punctuation">(</span>id<span class="token punctuation">)</span> <span class="token keyword">REFERENCES</span> Person <span class="token punctuation">(</span>id<span class="token punctuation">)</span>
+      DESTINATION <span class="token keyword">KEY</span> <span class="token punctuation">(</span>account_id<span class="token punctuation">)</span> <span class="token keyword">REFERENCES</span> Account <span class="token punctuation">(</span>id<span class="token punctuation">)</span>
+      LABEL Owns<span class="token punctuation">,</span>
+    graph_db<span class="token punctuation">.</span>AccountTransferAccount
+      SOURCE <span class="token keyword">KEY</span> <span class="token punctuation">(</span>id<span class="token punctuation">)</span> <span class="token keyword">REFERENCES</span> Account <span class="token punctuation">(</span>id<span class="token punctuation">)</span>
+      DESTINATION <span class="token keyword">KEY</span> <span class="token punctuation">(</span>to_id<span class="token punctuation">)</span> <span class="token keyword">REFERENCES</span> Account <span class="token punctuation">(</span>id<span class="token punctuation">)</span>
+      LABEL Transfers
+  <span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre><p>And queried in GQL:</p>
+<pre class="code-block language-sql"><code class=" language-sql">GRAPH graph_db<span class="token punctuation">.</span>FinGraph
+<span class="token keyword">MATCH</span>
+  <span class="token punctuation">(</span>person:Person {name: <span class="token string">"Dana"</span>}<span class="token punctuation">)</span><span class="token operator">-</span><span class="token punctuation">[</span>own:Owns<span class="token punctuation">]</span><span class="token operator">-</span><span class="token operator">></span>
+  <span class="token punctuation">(</span>account:Account<span class="token punctuation">)</span><span class="token operator">-</span><span class="token punctuation">[</span>transfer:Transfers<span class="token punctuation">]</span><span class="token operator">-</span><span class="token operator">></span><span class="token punctuation">(</span>account2:Account<span class="token punctuation">)</span><span class="token operator">&lt;</span><span class="token operator">-</span><span class="token punctuation">[</span>own2:Owns<span class="token punctuation">]</span><span class="token operator">-</span><span class="token punctuation">(</span>person2:Person<span class="token punctuation">)</span>
+<span class="token keyword">RETURN</span>
+  person<span class="token punctuation">.</span>name <span class="token keyword">AS</span> owner<span class="token punctuation">,</span>
+  transfer<span class="token punctuation">.</span>amount <span class="token keyword">AS</span> amount<span class="token punctuation">,</span>
+  person2<span class="token punctuation">.</span>name <span class="token keyword">AS</span> transferred_to
+<span class="token keyword">ORDER</span> <span class="token keyword">BY</span> person2<span class="token punctuation">.</span>name<span class="token punctuation">;</span>
+</code></pre><p>The same graph can be queried from SQL with <code>GRAPH_TABLE</code>, which is how you mix graph patterns with joins and aggregations:</p>
+<pre class="code-block language-sql"><code class=" language-sql"><span class="token keyword">SELECT</span> name<span class="token punctuation">,</span> id
+<span class="token keyword">FROM</span> GRAPH_TABLE<span class="token punctuation">(</span>
+  graph_db<span class="token punctuation">.</span>FinGraph
+  <span class="token keyword">MATCH</span> <span class="token punctuation">(</span>n:Person<span class="token punctuation">)</span>
+  <span class="token keyword">RETURN</span> n<span class="token punctuation">.</span>name <span class="token keyword">AS</span> name<span class="token punctuation">,</span> n<span class="token punctuation">.</span>id <span class="token keyword">AS</span> id
+<span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre><p>Two caveats from the docs are worth knowing. First, BigQuery does not stop you from changing a table that a graph depends on; if you change it without updating the graph, graph queries can break. Second, the overview positions BigQuery Graph for analytical workloads and points to Spanner Graph for “real-time operations, millisecond latency, or k-hop queries from a single node”.</p>
+<h2 id="3-graph-inside-the-operational-database-spanner-graph" tabindex="-1">3. Graph inside the operational database: Spanner Graph <a class="direct-link" href="#3-graph-inside-the-operational-database-spanner-graph" aria-hidden="true"></a></h2>
+<p>Spanner Graph applies the same idea to Spanner, Google’s globally distributed relational database. Google announced it as generally available on 31 January 2025. It offers an “ISO Graph Query Language (GQL)-compatible graph query interface”, interoperability between GQL and SQL, and integrated vector and full-text search. It requires the Spanner Enterprise or Enterprise Plus edition, and it does not support Spanner’s PostgreSQL interface: graphs are a GoogleSQL-dialect feature.</p>
+<p>The 2025–2026 release notes show steady additions: the <code>ANY CHEAPEST</code> path search prefix (December 2025), graphs built on SQL views (January 2026), factorized execution hints for traversals (May 2026), built-in graph algorithms in Preview (May 2026), schemaless dynamic properties without explicit casts (October 2026), and natural-language-to-GQL generation in Preview (November 2026).</p>
+<p>The pattern syntax from the Spanner reference shows both quantifiers and path search prefixes:</p>
+<pre class="code-block language-sql"><code class=" language-sql">GRAPH FinGraph
+<span class="token keyword">MATCH</span> <span class="token keyword">ANY</span> SHORTEST <span class="token punctuation">(</span>a:Account {is_blocked: <span class="token boolean">true</span>}<span class="token punctuation">)</span><span class="token operator">-</span><span class="token punctuation">[</span>t:Transfers<span class="token punctuation">]</span><span class="token operator">-</span><span class="token operator">></span>{<span class="token number">1</span><span class="token punctuation">,</span> <span class="token number">4</span>} <span class="token punctuation">(</span>b:Account<span class="token punctuation">)</span>
+<span class="token keyword">RETURN</span> a<span class="token punctuation">.</span>id <span class="token keyword">AS</span> src<span class="token punctuation">,</span> b<span class="token punctuation">.</span>id <span class="token keyword">AS</span> dst<span class="token punctuation">;</span>
+</code></pre><p>The GA announcement also showed a path variable with a path function:</p>
+<pre class="code-block language-sql"><code class=" language-sql">GRAPH FinGraph
+<span class="token keyword">MATCH</span> p <span class="token operator">=</span> <span class="token punctuation">(</span>:Account<span class="token punctuation">)</span><span class="token operator">-</span><span class="token punctuation">[</span>:Transfers<span class="token punctuation">]</span><span class="token operator">-</span><span class="token operator">></span>{<span class="token number">2</span><span class="token punctuation">,</span><span class="token number">5</span>}<span class="token punctuation">(</span>:Account<span class="token punctuation">)</span>
+<span class="token keyword">RETURN</span> IS_ACYCLIC<span class="token punctuation">(</span>p<span class="token punctuation">)</span> <span class="token keyword">AS</span> is_acyclic_path<span class="token punctuation">,</span> TO_JSON<span class="token punctuation">(</span>p<span class="token punctuation">)</span> <span class="token keyword">AS</span> full_path<span class="token punctuation">;</span>
+</code></pre><p>The BigQuery Graph overview makes the split between the two Google products explicit: Spanner Graph for transactional, low-latency traversals; BigQuery Graph for large analytical scans. Both use the same GoogleSQL graph syntax, so queries move between them with few changes.</p>
+<h2 id="4-postgresql-and-oracle-sql-pgq-in-the-relational-database" tabindex="-1">4. PostgreSQL and Oracle: SQL/PGQ in the relational database <a class="direct-link" href="#4-postgresql-and-oracle-sql-pgq-in-the-relational-database" aria-hidden="true"></a></h2>
+<p><strong>PostgreSQL.</strong> On 16 March 2026, Peter Eisentraut committed an implementation of SQL/PGQ to PostgreSQL’s development branch. The commit message describes it as “according to SQL/PGQ standard (ISO/IEC 9075-16:2023)” and lists the <code>GRAPH_TABLE</code> table function and <code>CREATE/ALTER/DROP PROPERTY GRAPH</code>. On 7 September 2026, a commit titled “Revert SQL Property Graph Queries (SQL/PGQ)” removed it from the <code>REL_19_STABLE</code> branch. PostgreSQL 19 was released on 19 November 2026, and its release notes do not mention property graphs. Neon’s PostgreSQL 19 guide says the earliest return would be PostgreSQL 20; that is a third-party expectation, not a project commitment. The revert commit links to a mailing-list discussion; I did not find a reason stated in the commit itself, so I will not guess at one.</p>
+<p>For reference, this is the syntax the PostgreSQL 19 beta used, as documented by Neon. It is close to the standard and to the BigQuery and Spanner forms:</p>
+<pre class="code-block language-sql"><code class=" language-sql"><span class="token keyword">CREATE</span> PROPERTY GRAPH social_graph
+  VERTEX <span class="token keyword">TABLES</span> <span class="token punctuation">(</span>
+    users LABEL person PROPERTIES <span class="token punctuation">(</span>id<span class="token punctuation">,</span> name<span class="token punctuation">)</span>
+  <span class="token punctuation">)</span>
+  EDGE <span class="token keyword">TABLES</span> <span class="token punctuation">(</span>
+    follows
+      SOURCE <span class="token keyword">KEY</span> <span class="token punctuation">(</span>follower_id<span class="token punctuation">)</span> <span class="token keyword">REFERENCES</span> users <span class="token punctuation">(</span>id<span class="token punctuation">)</span>
+      DESTINATION <span class="token keyword">KEY</span> <span class="token punctuation">(</span>followed_id<span class="token punctuation">)</span> <span class="token keyword">REFERENCES</span> users <span class="token punctuation">(</span>id<span class="token punctuation">)</span>
+      LABEL follows
+  <span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token keyword">SELECT</span> <span class="token operator">*</span> <span class="token keyword">FROM</span> GRAPH_TABLE <span class="token punctuation">(</span>social_graph
+    <span class="token keyword">MATCH</span> <span class="token punctuation">(</span>a <span class="token operator">IS</span> person <span class="token keyword">WHERE</span> a<span class="token punctuation">.</span>name <span class="token operator">=</span> <span class="token string">'Alice'</span><span class="token punctuation">)</span><span class="token operator">-</span><span class="token punctuation">[</span><span class="token operator">IS</span> follows<span class="token punctuation">]</span><span class="token operator">-</span><span class="token operator">></span><span class="token punctuation">(</span>b <span class="token operator">IS</span> person<span class="token punctuation">)</span>
+    <span class="token keyword">COLUMNS</span> <span class="token punctuation">(</span>b<span class="token punctuation">.</span>name <span class="token keyword">AS</span> followed_name<span class="token punctuation">)</span>
+<span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre><p>Note the standard SQL/PGQ form: <code>IS</code> for labels and a <code>COLUMNS</code> clause for output, where GoogleSQL accepts GQL-style <code>:</code> labels and <code>RETURN</code>.</p>
+<p>Until then, the main graph option on PostgreSQL is <strong>Apache AGE</strong>, an extension that adds Cypher queries over graph data stored in PostgreSQL. Its release notes list version 1.7.0 (21 January 2026) with PostgreSQL 18 support.</p>
+<p><strong>Oracle.</strong> Oracle Database 23ai supports SQL property graphs and <code>GRAPH_TABLE</code>. Oracle’s SQL Language Reference has a compliance appendix listing SQL/PGQ feature codes. Most are supported. A few are covered by Oracle-specific equivalents, for example <code>VERTEX_ID</code> and <code>EDGE_ID</code> instead of the standard <code>ELEMENT_ID</code> function. A few are partial, such as the all-properties reference, which is supported only in the <code>COLUMNS</code> clause.</p>
+<h2 id="5-dedicated-graph-databases-neo4j-and-others" tabindex="-1">5. Dedicated graph databases: Neo4j and others <a class="direct-link" href="#5-dedicated-graph-databases-neo4j-and-others" aria-hidden="true"></a></h2>
+<p>Neo4j has said it “will not offer a separate alternative query language to Cypher, but will make Cypher a GQL-compliant implementation”. Several GQL features already exist in Cypher, such as quantified path patterns since Neo4j 5.9 and <code>INSERT</code> as a synonym for <code>CREATE</code> since 5.18.</p>
+<p>Neo4j now versions the language separately from the server. <strong>Cypher 25</strong> was introduced with Neo4j 2025.06 as a clone of Cypher 5 plus new features; Cypher 5 is frozen. The GQL conformance appendix (updated for Neo4j 2026.06) states that “Cypher supports the majority of mandatory GQL features”. The mandatory features listed as unsupported are:</p>
+<ul>
+<li>session management (<code>SESSION SET</code>, <code>SESSION RESET</code>, <code>SESSION CLOSE</code>), handled by the driver session API;</li>
+<li>transaction management (<code>START TRANSACTION</code>, <code>COMMIT</code>, <code>ROLLBACK</code>), handled by the driver transaction API;</li>
+<li>graph expressions (<code>CURRENT_GRAPH</code>, <code>CURRENT_PROPERTY_GRAPH</code>);</li>
+<li>schema references (<code>AT</code>, <code>HOME_SCHEMA</code>, <code>CURRENT_SCHEMA</code>);</li>
+<li>the GQL reserved-word list, which differs from Cypher’s.</li>
+</ul>
+<p>In practice, the query body (patterns, filtering, returning) is where Cypher and GQL already agree most; the gaps are in the session and catalogue layer. A traversal written for Neo4j looks almost identical to the GoogleSQL version:</p>
+<pre class="code-block language-cypher"><code class=" language-cypher"><span class="token keyword">MATCH</span> <span class="token punctuation">(</span>src<span class="token operator">:</span><span class="token class-name">Account</span> <span class="token punctuation">{</span>id<span class="token operator">:</span> <span class="token number">7</span><span class="token punctuation">}</span><span class="token punctuation">)</span><span class="token operator">-</span><span class="token punctuation">[</span><span class="token operator">:</span><span class="token relationship property">Transfers</span><span class="token punctuation">]</span><span class="token operator">-></span><span class="token punctuation">{</span><span class="token number">1</span><span class="token punctuation">,</span><span class="token number">3</span><span class="token punctuation">}</span><span class="token punctuation">(</span>dst<span class="token operator">:</span><span class="token class-name">Account</span><span class="token punctuation">)</span>
+<span class="token keyword">RETURN</span> <span class="token keyword">DISTINCT</span> dst<span class="token punctuation">.</span>id
+</code></pre><p>On the retrieval side, Neo4j’s vector index docs state that “as of Neo4j 2026.01, the preferred way of querying vector indexes is by using the Cypher SEARCH clause”, and the older <code>db.index.vector.queryNodes</code> procedures are deprecated as of 2026.04.</p>
+<p>Not every dedicated engine has moved to GQL. Amazon Neptune’s documentation lists Gremlin and openCypher for property graphs and SPARQL for RDF; it does not list GQL. I did not survey the many other graph engines, so this section is not exhaustive.</p>
+<h2 id="6-graphrag-graphs-as-retrieval-context-for-llms" tabindex="-1">6. GraphRAG: graphs as retrieval context for LLMs <a class="direct-link" href="#6-graphrag-graphs-as-retrieval-context-for-llms" aria-hidden="true"></a></h2>
+<p><strong>Retrieval-augmented generation (RAG)</strong> feeds an LLM with passages retrieved for a question, usually by vector similarity. It works well when the answer sits in a few passages. It works less well for questions that need structure (“which suppliers are two steps from this sanctioned entity?”) or a view of a whole corpus.</p>
+<p>The term <strong>GraphRAG</strong> covers two related ideas:</p>
+<ol>
+<li><strong>LLM-built knowledge graphs.</strong> Microsoft Research’s paper <em>From Local to Global: A Graph RAG Approach to Query-Focused Summarization</em> (Edge et al., 2024) uses an LLM to “derive an entity knowledge graph from the source documents”, then “pregenerate community summaries for all groups of closely related entities”. At query time each community summary produces a partial answer, and these are combined. The authors report substantial gains over a conventional RAG baseline in comprehensiveness and diversity of answers on “global sensemaking” questions over datasets of around one million tokens.</li>
+<li><strong>Vector search plus graph traversal.</strong> Vector or keyword search finds entry points, then a graph query expands to related entities and their properties. The expanded neighbourhood becomes the LLM’s context.</li>
+</ol>
+<p>The second pattern is what the databases above support directly. Spanner Graph’s GA post describes GraphRAG as combining “graph queries with vector search to provide a richer context to the LLM”, with a LangChain integration. BigQuery’s graph search tutorial generates embeddings with <code>AI.EMBED</code> in a generated column, uses <code>AI.SEARCH</code> to find similar <code>Account</code> nodes, stores their IDs, and then filters a <code>GRAPH ... MATCH</code> query with <code>WHERE a.id IN UNNEST(similar_account)</code>. Neo4j does the same within Cypher using vector indexes and the <code>SEARCH</code> clause.</p>
+<p>GraphRAG is not free. Building an entity graph with an LLM costs tokens at indexing time, and extraction quality limits answer quality. If your data already has explicit relationships in tables (accounts, transfers, ownership), you can skip extraction and declare the graph over those tables.</p>
+<h2 id="7-decision-guide-graph-layer-or-native-graph-database" tabindex="-1">7. Decision guide: graph layer or native graph database? <a class="direct-link" href="#7-decision-guide-graph-layer-or-native-graph-database" aria-hidden="true"></a></h2>
+<p>The key change of 2025–2026 is that “we need graph queries” no longer implies “we need a graph database”. The question is where the data lives, how fresh it must be, and what kind of traversal you run.</p>
+<h3 id="a-graph-layer-over-existing-tables-is-usually-enough-when" tabindex="-1">A graph layer over existing tables is usually enough when <a class="direct-link" href="#a-graph-layer-over-existing-tables-is-usually-enough-when" aria-hidden="true"></a></h3>
+<ul>
+<li>The entities and relationships already exist as tables in your warehouse or relational database, and you want to avoid a second copy and a sync pipeline.</li>
+<li>Queries are analytical: fraud rings over a month of transfers, supply-chain exposure, lineage, bounded k-hop expansions that end in aggregations.</li>
+<li>Governance matters: the graph inherits table-level security and masking (documented for BigQuery Graph), and data stays in one place.</li>
+<li>Your team knows SQL. <code>GRAPH_TABLE</code> lets you add one pattern to an existing query instead of moving the whole workload.</li>
+<li>For operational, low-latency traversals on Google Cloud, Spanner Graph covers the same pattern on transactional data.</li>
+</ul>
+<h3 id="a-native-graph-database-is-still-worth-considering-when" tabindex="-1">A native graph database is still worth considering when <a class="direct-link" href="#a-native-graph-database-is-still-worth-considering-when" aria-hidden="true"></a></h3>
+<ul>
+<li>The workload is many short, deep, unbounded traversals from single starting points at low latency, and the graph is the primary data model rather than a view over relational tables.</li>
+<li>The schema is fluid and relationship-heavy, and you would otherwise create join tables for every new relationship type.</li>
+<li>You rely on a mature graph ecosystem: graph algorithms libraries, visual exploration tools, Cypher-specific features and drivers.</li>
+<li>You need features outside the standards that your relational engine lacks.</li>
+</ul>
+<h3 id="adoption-checklist" tabindex="-1">Adoption checklist <a class="direct-link" href="#adoption-checklist" aria-hidden="true"></a></h3>
+<ol>
+<li><strong>Model first.</strong> Decide which tables are nodes and which are edges, and make sure every edge table has clean source and destination keys.</li>
+<li><strong>Check the status of each feature you need.</strong> “GA” for the product does not mean GA for every function. In Spanner Graph, built-in algorithms and natural-language-to-GQL generation are still Preview as of December 2026.</li>
+<li><strong>Check pricing and editions.</strong> Spanner Graph needs Enterprise or Enterprise Plus. BigQuery Graph needs on-demand or Enterprise/Enterprise Plus, with the April 2027 notice above still on record.</li>
+<li><strong>Write portable patterns.</strong> Keep the <code>MATCH</code> part close to the shared GQL/SQL-PGQ pattern syntax, and isolate vendor functions. This is the part most likely to carry over between products.</li>
+<li><strong>Protect the graph definition.</strong> Since BigQuery does not block schema changes to underlying tables, add a test that runs a cheap graph query after migrations.</li>
+<li><strong>Measure on your data.</strong> Variable-length paths can grow fast. Bound quantifiers (<code>{1,4}</code>, not unbounded) and test with realistic fan-out.</li>
+</ol>
+<h3 id="open-questions-and-limits" tabindex="-1">Open questions and limits <a class="direct-link" href="#open-questions-and-limits" aria-hidden="true"></a></h3>
+<ul>
+<li><strong>Portability is partial.</strong> GoogleSQL, Oracle and the PostgreSQL beta all accept the core pattern syntax, but they differ in details (<code>:</code> versus <code>IS</code> labels, <code>RETURN</code> versus <code>COLUMNS</code>, vendor ID functions). I have not seen an independent conformance test suite that compares implementations.</li>
+<li><strong>PostgreSQL’s timeline is unclear.</strong> Native SQL/PGQ did not ship in PostgreSQL 19; any return date is speculation until it is committed again.</li>
+<li><strong>No neutral benchmarks.</strong> I found no independent, recent comparison of graph-over-tables engines against native graph databases on the same workload, and I did not run one.</li>
+</ul>
+<h2 id="sources" tabindex="-1">Sources <a class="direct-link" href="#sources" aria-hidden="true"></a></h2>
+<ul>
+<li><a href="https://docs.cloud.google.com/bigquery/docs/graph-overview">BigQuery Graph overview (Google Cloud docs)</a></li>
+<li><a href="https://docs.cloud.google.com/bigquery/docs/graph-create">Create and query a graph in BigQuery (Google Cloud docs)</a></li>
+<li><a href="https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/graph-sql-queries">BigQuery GRAPH_TABLE operator reference (Google Cloud docs)</a></li>
+<li><a href="https://docs.cloud.google.com/bigquery/docs/graph-search">Search a graph in BigQuery (Google Cloud docs)</a></li>
+<li><a href="https://docs.cloud.google.com/bigquery/docs/release-notes">BigQuery release notes (Google Cloud docs)</a></li>
+<li><a href="https://docs.cloud.google.com/spanner/docs/graph/overview">Spanner Graph overview (Google Cloud docs)</a></li>
+<li><a href="https://docs.cloud.google.com/spanner/docs/reference/standard-sql/graph-patterns">Spanner graph patterns reference (Google Cloud docs)</a></li>
+<li><a href="https://docs.cloud.google.com/spanner/docs/reference/standard-sql/graph-sql-queries">Spanner GRAPH_TABLE reference (Google Cloud docs)</a></li>
+<li><a href="https://docs.cloud.google.com/spanner/docs/release-notes">Spanner release notes (Google Cloud docs)</a></li>
+<li><a href="https://cloud.google.com/blog/products/databases/spanner-graph-is-now-ga">Spanner Graph is now GA (Google Cloud blog, 31 January 2025)</a></li>
+<li><a href="https://webstore.iec.ch/en/publication/94107">ISO/IEC 39075:2024 GQL (IEC webstore)</a></li>
+<li><a href="https://committee.iso.org/es/sites/isoorg/contents/data/standard/07/94/79473.html?browse=ics">ISO/IEC 9075-16:2023 SQL/PGQ (ISO catalogue)</a></li>
+<li><a href="https://www.postgresql.org/message-id/E1w247I-0000Tk-2Y%40gemulon.postgresql.org">PostgreSQL commit: SQL Property Graph Queries (SQL/PGQ), 16 March 2026</a></li>
+<li><a href="https://www.postgresql.org/message-id/E1x3f62-00000003sxF-0zQO@gemulon.postgresql.org">PostgreSQL commit: Revert SQL/PGQ on REL_19_STABLE, 7 September 2026</a></li>
+<li><a href="https://www.postgresql.org/docs/19/release-19.html">PostgreSQL 19 release notes</a></li>
+<li><a href="https://neon.com/postgresql/postgresql-19/sql-pgq-graph-queries">SQL/PGQ in PostgreSQL 19 (Neon guide)</a></li>
+<li><a href="https://age.apache.org/release-notes">Apache AGE release notes</a></li>
+<li><a href="https://docs.oracle.com/en/database/oracle/oracle-database/23/sqlrf/oracle-compliance-sql-pgq.html">Oracle compliance with SQL/PGQ (Oracle Database 23ai SQL Language Reference)</a></li>
+<li><a href="https://neo4j.com/docs/cypher-manual/current/appendix/gql-conformance/">Neo4j Cypher manual: GQL conformance</a></li>
+<li><a href="https://neo4j.com/docs/cypher-manual/current/appendix/gql-conformance/unsupported-mandatory/">Neo4j Cypher manual: currently unsupported mandatory GQL features</a></li>
+<li><a href="https://neo4j.com/docs/cypher-manual/current/queries/select-version/">Neo4j Cypher manual: selecting Cypher 5 or Cypher 25</a></li>
+<li><a href="https://neo4j.com/docs/cypher-manual/current/indexes/semantic-indexes/vector-indexes/">Neo4j Cypher manual: vector indexes</a></li>
+<li><a href="https://neo4j.com/blog/cypher-gql-world/">GQL is here: Your Cypher queries in a GQL world (Neo4j blog)</a></li>
+<li><a href="https://docs.aws.amazon.com/neptune/latest/userguide/intro.html">What is Amazon Neptune? (AWS docs)</a></li>
+<li><a href="https://arxiv.org/abs/2404.16130">Edge et al., From Local to Global: A Graph RAG Approach to Query-Focused Summarization (arXiv 2404.16130)</a></li>
+</ul>
+
+        </div>
+
+        
+
+        <nav class="article-navigation">
+          
+            
+            
+
+            <div class="article-navigation-prev">
+              
+                <span class="article-navigation-label">Previous Article</span>
+                <a href="/_posts/2026-12-11-dbt-fusion-engine-2026/">dbt v2 at the End of 2026: What the Rust Engine (Formerly Fusion) Changes, and How to Migrate</a>
+              
+            </div>
+
+            <div class="article-navigation-next text-right">
+              
+                <span class="article-navigation-label">Next Article</span>
+                <a href="/_posts/2026-12-11-iceberg-v3-google-cloud-lakehouse/">Apache Iceberg V3 on Google Cloud Lakehouse: What the Spec Adds and What Is Actually Supported</a>
+              
+            </div>
+          
+        </nav>
+      </article>
+    </div>
+
+    <div class="col-lg-4">
+      <aside class="sidebar">
+        <div class="sidebar-sticky">
+          <nav class="sidebar-box toc-box" aria-label="Table of contents" hidden>
+            <h3 class="sidebar-title">On this page</h3>
+            <ol class="toc-list"></ol>
+          </nav>
+          <div class="sidebar-box">
+            <h3 class="sidebar-title">About</h3>
+            <p>Modern cloud, data, and AI architecture</p>
+            <a href="/about/" class="btn btn-outline-primary btn-sm">Learn more</a>
+          </div>
+          
+          <div class="sidebar-box">
+            <h3 class="sidebar-title">Stay Connected</h3>
+            <div class="social-media">
+              <a href="https://github.com/AbdelfattahAbouelaoualim" target="_blank" title="GitHub">
+                <i class="fab fa-github"></i>
+              </a>
+              <a href="https://www.linkedin.com/in/ia-ds-bg/" target="_blank" title="LinkedIn">
+                <i class="fab fa-linkedin-in"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div> 
+<script>
+(function () {
+  var content = document.querySelector('.article-content');
+  if (!content) return;
+  // reading progress
+  var bar = document.querySelector('.reading-progress span');
+  function progress() {
+    var r = content.getBoundingClientRect();
+    var total = content.offsetHeight - window.innerHeight;
+    var p = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 1;
+    if (bar) bar.style.transform = 'scaleX(' + p + ')';
+  }
+  window.addEventListener('scroll', progress, { passive: true });
+  window.addEventListener('resize', progress);
+  progress();
+  // table of contents
+  var heads = Array.prototype.slice.call(content.querySelectorAll('h2'));
+  var box = document.querySelector('.toc-box'), list = box && box.querySelector('.toc-list');
+  if (!list || heads.length < 3) return;
+  heads.forEach(function (h, i) {
+    if (!h.id) h.id = 'section-' + (i + 1);
+    var li = document.createElement('li'), a = document.createElement('a');
+    a.href = '#' + h.id;
+    a.textContent = h.textContent.replace(/#\s*$/, '').trim().replace(/^\d+[.)]\s*/, '');
+    li.appendChild(a); list.appendChild(li);
+  });
+  box.hidden = false;
+  var links = list.querySelectorAll('a');
+  function spy() {
+    var idx = 0;
+    heads.forEach(function (h, i) { if (h.getBoundingClientRect().top < 140) idx = i; });
+    links.forEach(function (l, i) { l.classList.toggle('active', i === idx); });
+  }
+  window.addEventListener('scroll', spy, { passive: true });
+  spy();
+})();
+</script>
+
+    </main>
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="container">
+        <div class="row">
+          <div class="col-lg-4 mb-4">
+            <h5>About</h5>
+            <p>Modern cloud, data, and AI architecture</p>
+            <div class="social-media mt-3">
+              <a href="https://github.com/AbdelfattahAbouelaoualim" target="_blank" title="GitHub">
+                <i class="fab fa-github"></i>
+              </a>
+              <a href="https://www.linkedin.com/in/ia-ds-bg/" target="_blank" title="LinkedIn">
+                <i class="fab fa-linkedin-in"></i>
+              </a>
+            </div>
+          </div>
+          <div class="col-lg-4 mb-4">
+            <h5>Quick Links</h5>
+            <ul>
+                <li>
+                  <a href="/">Home</a>
+                </li>
+                <li>
+                  <a href="/about/">About</a>
+                </li>
+                <li>
+                  <a href="/author/">Author</a>
+                </li>
+                <li>
+                  <a href="/contact/">Contact</a>
+                </li>
+            </ul>
+          </div>
+          <div class="col-lg-4">
+            <h5>Categories</h5>
+            <ul>
+                
+                  <li>
+                    <a href="/categories/#computer-science">Computer Science</a>
+                  </li>
+                
+                
+                  <li>
+                    <a href="/categories/#data-engineering">Data Engineering</a>
+                  </li>
+                
+                
+                  <li>
+                    <a href="/categories/#mathematics">Mathematics</a>
+                  </li>
+                
+                
+                  <li>
+                    <a href="/categories/#graph-theory">Graph Theory</a>
+                  </li>
+                
+                
+                  <li>
+                    <a href="/categories/#machine-learning">Machine Learning</a>
+                  </li>
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <p>&copy; 2026 The Architect · Built with Eleventy</p>
+        </div>
+      </div>
+    </footer>
+    <!-- Back to Top Button -->
+    <div id="back-to-top" class="d-none">
+      <a href="#" class="btn btn-primary btn-sm rounded-circle">
+        <i class="fas fa-arrow-up"></i>
+      </a>
+    </div>
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      // Back to top button
+      $(window).scroll(function () {
+        if ($(this).scrollTop() > 300) {
+          $('#back-to-top').removeClass('d-none').addClass('d-block');
+        } else {
+          $('#back-to-top').removeClass('d-block').addClass('d-none');
+        }
+      });
+      $('#back-to-top a').click(function (e) {
+        e.preventDefault();
+        $('html, body').animate({
+          scrollTop: 0
+        }, 300);
+        return false;
+      });
+    </script>
+  </body>
+</html>
