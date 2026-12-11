@@ -2,7 +2,7 @@
 title: "Navigating Continuous Data Pipelines: An Extensive Look into CI/CD with Azure DevOps, dbt, Airflow, GCS, and BigQuery"
 layout: post
 date: 2023-10-27
-image: "azuredevops.png"
+image: "azuredevops.jpg"
 cover: "covers/pipeline.svg"
 mathjax: "true"
 categories: ["DevOps", "Data Engineering", "Cloud Computing"]

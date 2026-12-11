@@ -31,8 +31,6 @@ module.exports = function(eleventyConfig) {
   // Copy les fichiers statiques
   eleventyConfig.addPassthroughCopy("img");
   eleventyConfig.addPassthroughCopy("css");
-  eleventyConfig.addPassthroughCopy("js");
-  eleventyConfig.addPassthroughCopy("fontawesome-free-5.12.1-web");
   eleventyConfig.addPassthroughCopy("favicon.ico");
   eleventyConfig.addPassthroughCopy("CNAME");
   eleventyConfig.addPassthroughCopy("site.webmanifest");
