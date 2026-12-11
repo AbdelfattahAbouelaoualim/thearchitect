@@ -101,6 +101,17 @@ module.exports = function(eleventyConfig) {
       .trim();
   });
 
+  // Meta description for a post without one: the opening words of the
+  // article body, cut at a word boundary.
+  eleventyConfig.addFilter("postDescription", function(content) {
+    if (!content) return "";
+    let body = content.split('class="article-content">')[1] || content;
+    body = body.split(/<(?:div class="article-tags|nav class="article-navigation|aside)/)[0];
+    const text = eleventyConfig.getFilter("cleanExcerpt")(body);
+    if (text.length <= 155) return text;
+    return text.slice(0, 155).replace(/\s+\S*$/, "").replace(/[,;:.\s]+$/, "") + "…";
+  });
+
   // Configuration Markdown améliorée
   let markdownLibrary = markdownIt({
     html: true,
@@ -117,6 +128,10 @@ module.exports = function(eleventyConfig) {
     slugify: eleventyConfig.getFilter("slugify")
   });
   
+  // Only turn explicit URLs (http://, https://, mailto:) into links, so that
+  // file or column names such as "main.tf" are not linked by mistake.
+  markdownLibrary.linkify.set({ fuzzyLink: false, fuzzyEmail: false });
+
   // Configuration des blocs de code
   markdownLibrary.renderer.rules.fence = function(tokens, idx, options, env, self) {
     const token = tokens[idx];
