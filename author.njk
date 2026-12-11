@@ -1,62 +1,113 @@
 ---
 layout: base.njk
 title: Author
-description: "About the author of The Architect: background, education and interests."
+description: "Abdelfattah Abouelaoualim: cloud, data and AI architect, Ph.D. in Computer Science. Background, expertise, education and certifications."
 permalink: /author/
 image: "author-portrait.jpg"
 ---
 
-<section class="hero hero-small mb-5">
+<section class="hero hero-small author-hero mb-5">
   <div class="container">
-    <span class="section-label">Author</span>
-    <h1>Abdelfattah Abouelaoualim</h1>
-    <p class="lead mb-0">Ph.D. in Computer Science · Cloud, data and AI architect</p>
+    <div class="author-hero-grid">
+      <img class="author-hero-portrait" src="{{ '/img/' + image | url }}?v={{ buildId }}" alt="Portrait of Abdelfattah Abouelaoualim" width="400" height="400">
+      <div>
+        <span class="section-label">Author</span>
+        <h1>Abdelfattah Abouelaoualim</h1>
+        <p class="lead">Cloud, data and AI architect · Ph.D. in Computer Science</p>
+        <div class="cta-pair">
+          <a href="https://www.linkedin.com/in/ia-ds-bg/" target="_blank" rel="noopener" class="btn btn-primary"><i class="fab fa-linkedin-in"></i> LinkedIn</a>
+          <a href="https://github.com/AbdelfattahAbouelaoualim" target="_blank" rel="noopener" class="btn btn-outline-primary"><i class="fab fa-github"></i> GitHub</a>
+        </div>
+      </div>
+    </div>
+    <dl class="author-stats">
+      <div><dt>17+</dt><dd>years of experience</dd></div>
+      <div><dt>Ph.D.</dt><dd>Computer Science, Université Paris-Saclay</dd></div>
+      <div><dt>5</dt><dd>architecture and cloud certifications</dd></div>
+      <div><dt>{{ collections.posts.length }}</dt><dd>articles on this blog</dd></div>
+    </dl>
   </div>
 </section>
 
-<div class="container">
+<div class="container author-page">
   <div class="row">
     <div class="col-lg-8">
       <article class="card mb-4">
         <div class="card-body">
-          <div class="author-profile">
-            <img class="author-portrait" src="{{ '/img/' + image | url }}?v={{ buildId }}" alt="Portrait of Abdelfattah Abouelaoualim" width="400" height="400">
-            <div class="author-description">
-              <p>Abdelfattah Abouelaoualim is a seasoned expert in cloud architecture, data engineering, machine learning, and DevOps,
-                boasting over 17 years of extensive experience across multiple industries. Holding a Ph.D. in Computer Science from
-                Université Paris-Saclay, a Master's degree in Mathematics and Computer Science from ENSIMAG, and a Specialized Master's
-                in Big Data from Télécom Paris, Abdelfattah combines deep academic knowledge with practical expertise.</p>
-              <p>Certified as a TOGAF Enterprise Architect and possessing multiple Google Cloud Platform certifications—including
-                Professional Cloud Architect, Data Engineer, Machine Learning Engineer, and DevOps Engineer—he excels in designing
-                sophisticated data platforms, managing high-performance data pipelines, and developing robust machine learning
-                solutions.</p>
-              <p>Throughout his career, Abdelfattah has successfully led transformative projects for prominent organizations such as
-                Vinci Airports, and Bull SAS. His ability to merge cutting-edge technology with strategic insight has consistently
-                enabled teams to achieve efficiency, innovation, and security at scale.</p>
-              <p>Abdelfattah is passionate about data, cloud, and advanced analytics, always staying ahead with continuous learning
-                and innovation.</p>
-              <div class="author-social cta-pair mt-4">
-                <a href="https://github.com/AbdelfattahAbouelaoualim" target="_blank" rel="noopener" class="btn btn-outline-primary">
-                  <i class="fab fa-github"></i>
-                  GitHub
-                </a>
-                <a href="https://www.linkedin.com/in/ia-ds-bg/" target="_blank" rel="noopener" class="btn btn-outline-primary">
-                  <i class="fab fa-linkedin"></i>
-                  LinkedIn
-                </a>
-              </div>
+          <h2 class="author-h2">Profile</h2>
+          <p class="author-intro">Abdelfattah Abouelaoualim is a cloud, data and AI architect with more than 17 years of experience across several industries.</p>
+          <p>His work spans cloud architecture, data engineering, machine learning and DevOps: designing data platforms, running high-performance data pipelines and developing machine learning solutions. He combines an academic background in mathematics and computer science with hands-on delivery.</p>
+          <p>He has led transformation projects for organizations such as Vinci Airports and Bull SAS, with a constant focus on efficiency, innovation and security at scale.</p>
+          <p class="mb-0">This blog is where he writes about the subjects he follows closely: cloud and data platforms, graph data, machine learning and the tooling around them.</p>
+        </div>
+      </article>
+
+      <section class="card mb-4">
+        <div class="card-body">
+          <h2 class="author-h2">Areas of expertise</h2>
+          <div class="expertise-grid">
+            <div class="expertise-item">
+              <span class="expertise-num">01</span>
+              <h3>Cloud architecture</h3>
+              <p>Platform design on Google Cloud, enterprise architecture practice (TOGAF), networking and security foundations.</p>
+            </div>
+            <div class="expertise-item">
+              <span class="expertise-num">02</span>
+              <h3>Data engineering</h3>
+              <p>Data platforms and warehouses, batch and streaming pipelines, analytics engineering and data modelling.</p>
+            </div>
+            <div class="expertise-item">
+              <span class="expertise-num">03</span>
+              <h3>Machine learning</h3>
+              <p>From models to production: classical ML, graph learning and the architecture of AI applications.</p>
+            </div>
+            <div class="expertise-item">
+              <span class="expertise-num">04</span>
+              <h3>DevOps</h3>
+              <p>Infrastructure as code, CI/CD, containers and the automation that keeps platforms reproducible.</p>
             </div>
           </div>
         </div>
-      </article>
+      </section>
+
+      <section class="card mb-4">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="author-h2 mb-0">Recent writing</h2>
+            <a href="{{ '/blog/' | url }}" class="link-chevron">All articles</a>
+          </div>
+          <ul class="author-posts">
+            {%- for post in collections.posts | limit(5) %}
+            <li>
+              <a href="{{ post.url | url }}">{{ post.data.title }}</a>
+              <span>{{ post.date | readableDate }}</span>
+            </li>
+            {%- endfor %}
+          </ul>
+        </div>
+      </section>
     </div>
+
     <div class="col-lg-4">
       <aside class="sidebar">
         <div class="sidebar-sticky">
           <div class="sidebar-box">
-            <h3 class="sidebar-title">The blog</h3>
-            <p>{{ metadata.description }}</p>
-            <a href="{{ '/blog/' | url }}" class="btn btn-outline-primary btn-sm">Read the articles</a>
+            <h3 class="sidebar-title">Education</h3>
+            <ol class="author-timeline">
+              <li><strong>Ph.D. in Computer Science</strong><span>Université Paris-Saclay</span></li>
+              <li><strong>Specialized Master's in Big Data</strong><span>Télécom Paris</span></li>
+              <li><strong>Master's in Mathematics and Computer Science</strong><span>ENSIMAG</span></li>
+            </ol>
+          </div>
+          <div class="sidebar-box">
+            <h3 class="sidebar-title">Certifications</h3>
+            <ul class="author-certs">
+              <li>TOGAF Enterprise Architect</li>
+              <li>Google Cloud Professional Cloud Architect</li>
+              <li>Google Cloud Professional Data Engineer</li>
+              <li>Google Cloud Professional Machine Learning Engineer</li>
+              <li>Google Cloud Professional Cloud DevOps Engineer</li>
+            </ul>
           </div>
           <div class="sidebar-box">
             <h3 class="sidebar-title">Follow Me</h3>

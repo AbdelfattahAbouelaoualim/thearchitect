@@ -96,7 +96,7 @@ Two caveats from the docs are worth knowing. First, BigQuery does not stop you f
 
 Spanner Graph applies the same idea to Spanner, Google's globally distributed relational database. Google announced it as generally available on 31 January 2025. It offers an "ISO Graph Query Language (GQL)-compatible graph query interface", interoperability between GQL and SQL, and integrated vector and full-text search. It requires the Spanner Enterprise or Enterprise Plus edition, and it does not support Spanner's PostgreSQL interface: graphs are a GoogleSQL-dialect feature.
 
-The 2025–2026 release notes show steady additions: the `ANY CHEAPEST` path search prefix (December 2025), graphs built on SQL views (January 2026), factorized execution hints for traversals (May 2026), built-in graph algorithms in Preview (May 2026), schemaless dynamic properties without explicit casts (October 2026), and natural-language-to-GQL generation in Preview (November 2026).
+The 2025-2026 release notes show steady additions: the `ANY CHEAPEST` path search prefix (December 2025), graphs built on SQL views (January 2026), factorized execution hints for traversals (May 2026), built-in graph algorithms in Preview (May 2026), schemaless dynamic properties without explicit casts (October 2026), and natural-language-to-GQL generation in Preview (November 2026).
 
 The pattern syntax from the Spanner reference shows both quantifiers and path search prefixes:
 
@@ -184,7 +184,7 @@ GraphRAG is not free. Building an entity graph with an LLM costs tokens at index
 
 ## 7. Decision guide: graph layer or native graph database?
 
-The key change of 2025–2026 is that "we need graph queries" no longer implies "we need a graph database". The question is where the data lives, how fresh it must be, and what kind of traversal you run.
+The key change of 2025-2026 is that "we need graph queries" no longer implies "we need a graph database". The question is where the data lives, how fresh it must be, and what kind of traversal you run.
 
 ### A graph layer over existing tables is usually enough when
 
