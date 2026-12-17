@@ -1,7 +1,7 @@
 ---
 title: "Graph Learning in 2026: Tuned Baselines, Better Benchmarks and the Foundation Model Question"
 layout: post
-date: 2026-12-07
+date: 2026-12-04
 description: "Recent studies keep finding that well-tuned classic GNNs match newer models. What that says about benchmarks, and where graph foundation models stand at the end of 2026."
 image: "graph.jpg"
 cover: "covers/graph-learning-2026.svg"

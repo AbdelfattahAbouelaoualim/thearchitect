@@ -171,6 +171,20 @@ module.exports = function(eleventyConfig) {
     const posts = collection.getFilteredByGlob("_posts/**/*.md").sort((a, b) => {
       return b.date - a.date;
     });
+    // Publication dates must be spread out: two articles may never share
+    // a day. Fail the build instead of publishing a batch under one date.
+    const byDay = {};
+    posts.forEach(post => {
+      const day = DateTime.fromJSDate(post.date, { zone: "utc" }).toISODate();
+      (byDay[day] = byDay[day] || []).push(post.inputPath);
+    });
+    const clashes = Object.entries(byDay).filter(([, files]) => files.length > 1);
+    if (clashes.length) {
+      throw new Error(
+        "Several articles share a publication date. Give each one its own day:\n" +
+        clashes.map(([day, files]) => `  ${day}: ${files.join(", ")}`).join("\n")
+      );
+    }
     console.log(`📚 Total number of articles: ${posts.length}`);
     return posts;
   });

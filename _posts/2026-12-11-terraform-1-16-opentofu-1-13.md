@@ -1,7 +1,7 @@
 ---
 title: "Terraform 1.16/1.17 vs OpenTofu 1.12/1.13: Where Infrastructure as Code Stands at the End of 2026"
 layout: post
-date: 2026-12-11
+date: 2026-12-13
 description: "What Terraform 1.16 and 1.17 and OpenTofu 1.12 and 1.13 shipped, where the two tools converge and diverge, how far state and modules stay compatible, and how to choose."
 image: "nuage.jpg"
 cover: "covers/terraform-1-16-opentofu-1-13.svg"

@@ -1,7 +1,7 @@
 ---
 title: How to do node classification and choose important features
 layout: post
-date: 2021-04-25
+date: 2021-04-18
 description: "Node classification with GraphSAGE in Python: training the model, calibrating its prediction probabilities and measuring which features matter most."
 image: NodeClassification.jpg
 cover: "covers/node-classification.svg"

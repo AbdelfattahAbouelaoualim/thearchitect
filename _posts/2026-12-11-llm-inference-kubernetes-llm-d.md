@@ -1,7 +1,7 @@
 ---
 title: "Distributed LLM Inference on Kubernetes at the End of 2026: Inference Gateways, llm-d 1.0 and GKE"
 layout: post
-date: 2026-12-11
+date: 2026-11-04
 description: "Why round-robin load balancing fails for LLMs, how the Gateway API Inference Extension and llm-d 1.0 route on KV cache and queue state, and what GKE Inference Gateway manages for you."
 image: "ntop.jpg"
 cover: "covers/llm-inference-kubernetes-llm-d.svg"
@@ -169,7 +169,7 @@ GKE Inference Gateway is Google's managed implementation. Its documentation stat
 
 Documented features include prefix-cache-aware routing, model-aware routing from the request body, multiplexed LoRA adapters, priority-based serving, Horizontal Pod Autoscaler scaling on model server metrics (KV cache hits, GPU or TPU utilization, queue length), and Model Armor safety checks. Predicted latency-based routing is labelled **Preview**. There is no additional charge for the gateway itself; you pay for the underlying resources.
 
-Practical constraints from the docs, as of December 2026:
+Practical constraints from the docs, as of early November 2026:
 
 - Only the `gke-l7-regional-external-managed` and `gke-l7-rilb` GatewayClasses are supported.
 - GKE 1.32.3 or later; the v1 InferencePool CRD is installed by default from 1.34.0-gke.1626000.
@@ -180,7 +180,7 @@ Google's figures, all vendor claims: the GA post says prefix-aware routing "impr
 
 ### 6.2 Multi-cluster
 
-Multi-cluster GKE Inference Gateway was announced in **Preview on March 18, 2026**. I found no public GA announcement as of December 2026, and the docs pages I read carry no launch-stage label, so treat it as Preview until the release notes say otherwise.
+Multi-cluster GKE Inference Gateway was announced in **Preview on March 18, 2026**. I found no public GA announcement as of early November 2026, and the docs pages I read carry no launch-stage label, so treat it as Preview until the release notes say otherwise.
 
 A **config cluster** holds Gateway and HTTPRoute resources; **target clusters** run the models. Annotating an InferencePool in a target cluster with `networking.gke.io/export: "True"` creates a `GCPInferencePoolImport` in the config cluster, which an HTTPRoute references with `group: networking.gke.io`. The setup guide uses the `gke-l7-cross-regional-internal-managed-mc` GatewayClass and requires GKE 1.34.1-gke.1127000 or later. Limits: all clusters in the same VPC network, no Model Armor, and a 50-NEG limit per backend service that, in a typical three-zone setup with a multi-port pool, caps aggregation at two clusters.
 

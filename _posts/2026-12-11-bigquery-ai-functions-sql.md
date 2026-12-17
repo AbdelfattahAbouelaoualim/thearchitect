@@ -1,8 +1,8 @@
 ---
 title: "BigQuery AI Functions in SQL: AI.IF, AI.CLASSIFY, AI.AGG and Friends at the End of 2026"
 layout: post
-date: 2026-12-11
-description: "What BigQuery's SQL AI functions do as of December 2026, which are GA, how authentication, quotas and optimized mode work, and the design patterns that keep cost and quality under control."
+date: 2026-11-19
+description: "What BigQuery's SQL AI functions do as of late November 2026, which are GA, how authentication, quotas and optimized mode work, and the design patterns that keep cost and quality under control."
 image: "bigquery-gcp-advanced.jpg"
 cover: "covers/bigquery-ai-functions-sql.svg"
 categories: ["Data Engineering", "Cloud Computing", "GCP"]
@@ -10,7 +10,7 @@ categories: ["Data Engineering", "Cloud Computing", "GCP"]
 
 BigQuery now lets you call a large language model from a `WHERE` clause. `AI.IF` filters rows on a condition written in plain English, `AI.CLASSIFY` assigns labels, `AI.SCORE` ranks, and `AI.AGG` summarises a whole group of rows the way `STRING_AGG` concatenates them. Around these "managed" functions, Google has added document chunking, translation and a statistical root-cause function, all callable from GoogleSQL. During 2026 most of them moved from Preview to general availability (GA), but the path was not linear: two functions were temporarily disabled during Preview, and blog posts written at different moments disagree on what is GA.
 
-This post sorts that out. It covers what each function does, its status as of December 2026 with the date taken from the official release notes, how authentication works (your own credentials or a connection), how quotas and costs are controlled, and the pitfalls and design patterns that matter once you run these functions on millions of rows.
+This post sorts that out. It covers what each function does, its status as of late November 2026 with the date taken from the official release notes, how authentication works (your own credentials or a connection), how quotas and costs are controlled, and the pitfalls and design patterns that matter once you run these functions on millions of rows.
 
 All sources are public Google Cloud documentation and release notes, plus one Google Cloud blog post, linked at the end. I did not run any of these functions for this post: the SQL examples follow the syntax in the official reference pages and are illustrative, not tested on a live system.
 
@@ -25,7 +25,7 @@ Managed functions trade control for convenience: you describe the intent and Big
 
 Three other functions covered here are not Gemini calls: `AI.CHUNK_DOCUMENT` uses Document AI, `AI.TRANSLATE` the Cloud Translation API, and `AI.KEY_DRIVERS` is statistical.
 
-## 2. Status as of December 2026
+## 2. Status as of late November 2026
 
 The table below comes from the BigQuery release notes. Where third-party articles give different dates, the release notes win.
 
@@ -203,7 +203,7 @@ Use the managed functions to filter, classify or score free text and documents i
 
 ### Open questions
 
-The function pages give no prices, optimized mode has no published savings figures, and DSQ makes throughput hard to predict. Google Drive `ObjectRef` support is still in Preview behind an allowlist as of December 2026.
+The function pages give no prices, optimized mode has no published savings figures, and DSQ makes throughput hard to predict. Google Drive `ObjectRef` support is still in Preview behind an allowlist as of late November 2026.
 
 ## Sources
 

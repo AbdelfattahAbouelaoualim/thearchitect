@@ -1,7 +1,7 @@
 ---
 title: "Sailing the Clouds: Docker, GKE, and Terraform"
 layout: post
-date: 2023-10-25
+date: 2023-10-20
 image: "terraform_docker.png"
 cover: "covers/containers.svg"
 mathjax: "true"

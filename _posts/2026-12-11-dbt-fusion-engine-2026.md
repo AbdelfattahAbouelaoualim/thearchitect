@@ -1,7 +1,7 @@
 ---
 title: "dbt v2 at the End of 2026: What the Rust Engine (Formerly Fusion) Changes, and How to Migrate"
 layout: post
-date: 2026-12-11
+date: 2026-12-08
 description: "The dbt Fusion engine became generally available as dbt v2 in September 2026. What the Rust engine changes, how the licensing split works, BigQuery support, and a migration checklist from dbt Core 1.x."
 image: "data_science.jpg"
 cover: "covers/dbt-fusion-engine-2026.svg"

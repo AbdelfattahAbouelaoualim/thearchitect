@@ -685,6 +685,111 @@ def m_graph_tables():
     return "".join(s)
 
 
+def m_client_server():
+    s = []
+    s.append(cylinder(CX - 55, 150, 110, 90, CU))
+    s.append(text(CX, 205, "server", CU, 11, "middle"))
+    for k, x in enumerate((170, 630)):
+        for j, y in enumerate((150, 215)):
+            s.append(rect(x - 45, y, 90, 44, 8))
+            s.append(rect(x - 30, y + 18, 40 + 12 * j, 7, 3, SOFT, 1, "none"))
+            tx = CX - 62 if x < CX else CX + 62
+            fx = x + 45 if x < CX else x - 45
+            s.append(arrow(fx, y + 22, tx, 195, CU if (k == 0 and j == 0) else SOFT, 1.6 if (k == 0 and j == 0) else 1.1))
+    s.append(line(CX, 250, CX, 318, SOFT, 1.2, "3 5"))
+    s.append(rect(190, 320, 420, 110, 10, LINE, 1.3, "none", "4 6"))
+    for i in range(6):
+        x = 212 + i * 64
+        hot = i == 2
+        s.append(rect(x, 345, 48, 60, 5, CU if hot else LINE, 1.6 if hot else 1.2, CU_WASH if hot else INK))
+        for r in range(3):
+            s.append(line(x + 9, 361 + r * 14, x + 39, 361 + r * 14, CU if hot else FAINT, 1))
+    return "".join(s)
+
+
+def m_task_loop():
+    s = []
+    xs = [150, 290, 430, 570, 680]
+    y = 310
+    for a, b in zip(xs, xs[1:]):
+        s.append(arrow(a + 34, y, b - 34, y, SOFT, 1.3))
+    for k, x in enumerate(xs):
+        hot = k in (1, 2, 3)
+        s.append(rect(x - 30, y - 24, 60, 48, 9, CU if hot else LINE, 1.7 if hot else 1.3, "#17191e" if hot else INK))
+        s.append(rect(x - 16, y - 4, 32, 7, 3, CU if hot else SOFT, 1, "none"))
+    s.append(path(f"M{xs[3]} {y - 26}C{xs[3]} {y - 150} {xs[1]} {y - 150} {xs[1]} {y - 30}", CU, 1.8))
+    s.append(path(f"M{xs[1] - 7} {y - 40}L{xs[1]} {y - 28}L{xs[1] + 7} {y - 40}", CU, 1.8))
+    s.append(text(xs[2], y - 132, "until done", CU, 12, "middle"))
+    for k in range(3):
+        s.append(circle(xs[2] - 22 + 22 * k, y + 70, 5, CU if k == 0 else SOFT, 1.3, CU if k == 0 else INK))
+    return "".join(s)
+
+
+def m_lattice():
+    s = []
+    ax, ay, bx, by = 62, -14, 22, 52
+    for i in range(-5, 6):
+        for j in range(-4, 5):
+            x, y = CX + i * ax + j * bx, CY + i * ay + j * by
+            if 130 < x < 670 and 130 < y < 450:
+                s.append(circle(x, y, 3.2, SOFT, 1, INK))
+    s.append(arrow(CX, CY, CX + 2 * ax + bx, CY + 2 * ay + by, SOFT, 1.2))
+    s.append(arrow(CX, CY, CX - ax + 2 * bx, CY - ay + 2 * by, SOFT, 1.2))
+    s.append(arrow(CX, CY, CX + bx, CY + by, CU, 2))
+    s.append(node(CX, CY, True, 5))
+    tx, ty = CX + 2 * ax - bx + 16, CY + 2 * ay - by - 12
+    s.append(circle(tx, ty, 26, CU, 1.2, "none", "3 5"))
+    s.append(circle(tx, ty, 4, CU, 0, CU))
+    return "".join(s)
+
+
+def m_helm():
+    s = []
+    cx, cy, r = 300, CY, 120
+    pts = [(cx + r * math.cos(math.radians(-90 + i * 360 / 7)), cy + r * math.sin(math.radians(-90 + i * 360 / 7))) for i in range(7)]
+    s.append(path("M" + "L".join(f"{x:.1f} {y:.1f}" for x, y in pts) + "Z", LINE, 1.5))
+    for i, (x, y) in enumerate(pts):
+        s.append(line(cx, cy, x, y, CU if i == 1 else SOFT, 1.6 if i == 1 else 1.1))
+    s.append(circle(cx, cy, 30, CU, 1.8, INK))
+    s.append(circle(cx, cy, 8, CU, 0, CU))
+    s.append(rect(480, 170, 190, 240, 12, LINE, 1.3, "none", "4 6"))
+    s.append(text(575, 160, "pod", SOFT, 12, "middle"))
+    for k, y in enumerate((192, 262, 332)):
+        hot = k == 0
+        s.append(rect(500, y, 150, 56, 8, CU if hot else LINE, 1.6 if hot else 1.3, "#17191e" if hot else INK))
+        s.append(rect(514, y + 34, 122, 8, 4, SOFT, 1, "none"))
+        s.append(rect(514, y + 34, 122 * (0.7, 0.4, 0.55)[k], 8, 4, CU if hot else SOFT, 0, CU if hot else "rgba(255,255,255,0.25)"))
+    s.append(line(pts[1][0], pts[1][1], 478, 220, CU, 1.4, "3 5"))
+    return "".join(s)
+
+
+def m_ontology():
+    s = []
+    cls = {"top": (CX, 150), "a": (CX - 150, 235), "b": (CX + 150, 235)}
+    for k in ("a", "b"):
+        s.append(arrow(cls[k][0], cls[k][1] - 20, cls["top"][0] + (-38 if k == "a" else 38), cls["top"][1] + 20, SOFT, 1.3))
+    s.append(arrow(cls["a"][0] + 52, 235, cls["b"][0] - 52, 235, CU, 1.6))
+    for k, (x, y) in cls.items():
+        hot = k == "a"
+        s.append(rect(x - 50, y - 19, 100, 38, 19, CU if hot else LINE, 1.7 if hot else 1.4, "#17191e" if hot else INK))
+        s.append(rect(x - 24, y - 4, 48, 7, 3, CU if hot else SOFT, 1, "none"))
+    s.append(line(150, 300, 650, 300, FAINT, 1, "2 6"))
+    s.append(text(150, 292, "schema", SOFT, 11))
+    s.append(text(150, 320, "facts", SOFT, 11))
+    g = [(230, 380), (310, 430), (350, 355), (450, 400), (540, 350), (590, 425)]
+    es = [(0, 1), (0, 2), (2, 3), (3, 4), (4, 5), (1, 3), (3, 5)]
+    hot = {(0, 2), (2, 3), (3, 4)}
+    for i, j in es:
+        s.append(line(*g[i], *g[j], CU if (i, j) in hot else SOFT, 1.7 if (i, j) in hot else 1.1))
+    for i in (0, 2):
+        s.append(line(g[i][0], g[i][1] - 10, cls["a"][0], cls["a"][1] + 21, SOFT, 1, "3 5"))
+    for i in (4, 5):
+        s.append(line(g[i][0], g[i][1] - 10, cls["b"][0], cls["b"][1] + 21, SOFT, 1, "3 5"))
+    for i, (x, y) in enumerate(g):
+        s.append(node(x, y, i in (0, 2, 3, 4), 6))
+    return "".join(s)
+
+
 # ---------- one cover per article ----------
 
 COVERS = {
@@ -719,6 +824,11 @@ COVERS = {
     "dbt-fusion-engine-2026": (m_columns, "FIG. 29 · COLUMN LINEAGE"),
     "ai-agents-architecture-2026": (m_agent_loop, "FIG. 30 · AGENT LOOP"),
     "graph-databases-gql-2026": (m_graph_tables, "FIG. 31 · GRAPH OVER TABLES"),
+    "duckdb-2-0-ducklake": (m_client_server, "FIG. 32 · CLIENT, SERVER, LAKE"),
+    "airflow-3-4": (m_task_loop, "FIG. 33 · TASK LOOP"),
+    "post-quantum-tls-migration": (m_lattice, "FIG. 34 · LATTICE CRYPTOGRAPHY"),
+    "kubernetes-1-38": (m_helm, "FIG. 35 · CLUSTER AND PODS"),
+    "ontologies-knowledge-graphs-ai": (m_ontology, "FIG. 36 · ONTOLOGY AND FACTS"),
 }
 
 if __name__ == "__main__":

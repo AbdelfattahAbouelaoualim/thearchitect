@@ -1,7 +1,7 @@
 ---
 title: "Python 3.15 for Data and Platform Engineers: Free Threading, abi3t, the JIT and Lazy Imports"
 layout: post
-date: 2026-12-11
+date: 2026-12-14
 description: "What Python 3.15 changes for data pipelines and platforms: abi3t, JIT gains, lazy imports, UTF-8 by default, frozendict, the removals that break code, and how to plan the upgrade."
 image: "pton.jpg"
 cover: "covers/python-3-15-data-engineers.svg"

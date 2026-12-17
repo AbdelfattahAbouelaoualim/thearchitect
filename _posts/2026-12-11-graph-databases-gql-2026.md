@@ -1,7 +1,7 @@
 ---
 title: "Graph Databases at the End of 2026: GQL, SQL/PGQ and the Graph Layer Over Your Tables"
 layout: post
-date: 2026-12-11
+date: 2026-11-27
 description: "Where the ISO GQL and SQL/PGQ standards stand, how BigQuery, Spanner, PostgreSQL, Oracle and Neo4j implement them, and when a graph layer over existing tables is enough."
 image: "graph_theory.jpg"
 cover: "covers/graph-databases-gql-2026.svg"
@@ -10,7 +10,7 @@ categories: ["Database Technology", "Graph Databases"]
 
 For most of the last fifteen years, choosing a graph database also meant choosing a query language: Cypher for Neo4j, Gremlin for TinkerPop-based systems, SPARQL for RDF stores, plus several proprietary dialects. That changed with two ISO standards. SQL/PGQ (2023) added property graph queries to SQL, and GQL (2024) defined a standalone graph query language. By the end of 2026, the major vendors have chosen sides, and a new option has become mainstream: a graph defined as a logical layer over tables you already have, queried inside the warehouse or the relational database.
 
-This post covers what the two standards contain, how BigQuery, Spanner, PostgreSQL, Oracle, Neo4j and a few others implement them as of December 2026, how graphs are used for retrieval with large language models (GraphRAG), and a decision guide: when a graph layer over existing tables is enough, and when a native graph database is still the better tool.
+This post covers what the two standards contain, how BigQuery, Spanner, PostgreSQL, Oracle, Neo4j and a few others implement them as of late November 2026, how graphs are used for retrieval with large language models (GraphRAG), and a decision guide: when a graph layer over existing tables is enough, and when a native graph database is still the better tool.
 
 All sources are public documentation, release notes, standards catalogue pages and papers, linked at the end. The code examples follow the syntax shown in the official docs; they are illustrative and were not run on a live system. I did not benchmark any of the products.
 
@@ -36,7 +36,7 @@ Two pattern features matter most in practice. **Quantified path patterns** expre
 
 BigQuery Graph lets you declare a property graph over existing BigQuery tables or views. The documentation describes the graph as a logical layer: no data is copied, and the graph respects the underlying tables' column-level security, data masking and row-level security. Google describes its query language as "compatible with the ISO GQL standard and the ISO Property Graph Queries (SQL/PGQ) standard".
 
-**Status as of December 2026.** The release notes record these steps:
+**Status as of late November 2026.** The release notes record these steps:
 
 - **31 August 2026:** "BigQuery Graph is generally available (GA)", along with the `CALL` graph query statement and the `IS_ACYCLIC`, `IS_SIMPLE` and `IS_TRAIL` path functions.
 - **1 October 2026:** chatting with graphs in conversational analytics became GA.
@@ -204,7 +204,7 @@ The key change of 2025-2026 is that "we need graph queries" no longer implies "w
 ### Adoption checklist
 
 1. **Model first.** Decide which tables are nodes and which are edges, and make sure every edge table has clean source and destination keys.
-2. **Check the status of each feature you need.** "GA" for the product does not mean GA for every function. In Spanner Graph, built-in algorithms and natural-language-to-GQL generation are still Preview as of December 2026.
+2. **Check the status of each feature you need.** "GA" for the product does not mean GA for every function. In Spanner Graph, built-in algorithms and natural-language-to-GQL generation are still Preview as of late November 2026.
 3. **Check pricing and editions.** Spanner Graph needs Enterprise or Enterprise Plus. BigQuery Graph needs on-demand or Enterprise/Enterprise Plus, with the April 2027 notice above still on record.
 4. **Write portable patterns.** Keep the `MATCH` part close to the shared GQL/SQL-PGQ pattern syntax, and isolate vendor functions. This is the part most likely to carry over between products.
 5. **Protect the graph definition.** Since BigQuery does not block schema changes to underlying tables, add a test that runs a cheap graph query after migrations.

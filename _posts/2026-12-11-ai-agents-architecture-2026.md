@@ -1,7 +1,7 @@
 ---
 title: "Architecture of Production AI Agents at the End of 2026: Loops, Protocols, Evaluation and Security"
 layout: post
-date: 2026-12-11
+date: 2026-12-01
 description: "A vendor-neutral look at how production AI agents are built in late 2026: the agent loop, workflows vs agents, multi-agent patterns, A2A and MCP, context, evals, tracing and security."
 image: "ml.jpg"
 cover: "covers/ai-agents-architecture-2026.svg"

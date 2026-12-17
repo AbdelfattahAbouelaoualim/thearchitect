@@ -1,7 +1,7 @@
 ---
 title: "MCP Goes Stateless: What the 2026-07-28 Specification Changes for Server Architecture"
 layout: post
-date: 2026-12-11
+date: 2026-12-12
 description: "The 2026-07-28 MCP revision drops sessions and the initialize handshake. What replaces them, what is deprecated, and what it means for load balancing, serverless hosting, auth and migration."
 image: "AI.jpg"
 cover: "covers/mcp-stateless-specification-2026.svg"
