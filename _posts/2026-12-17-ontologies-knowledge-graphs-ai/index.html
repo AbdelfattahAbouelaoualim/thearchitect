@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ontologies, Knowledge Graphs and AI at the End of 2026: What an Ontology Is, and How to Use One with LLMs and Agents | The Architect</title>
+    <meta name="description" content="Why ontologies returned with AI agents, what they are (TBox, ABox, open world), the W3C stack versus property graphs, GraphRAG, SHACL validation, semantic layers, and when not to build one."> <!-- CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+    <link rel="stylesheet" href="/css/theme-architect.css?v=mxs2v7du">
+     <!-- Prism CSS for code syntax highlighting -->
+    <link
+    rel="stylesheet" href="/css/prism.css?v=mxs2v7du"> <!-- Favicons -->
+    <link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon-16x16.png">
+    <link rel="manifest" href="/site.webmanifest">
+    <link rel="canonical" href="https://www.thearchitect.page/_posts/2026-12-17-ontologies-knowledge-graphs-ai/">
+    <link rel="alternate" type="application/atom+xml" href="/feed.xml" title="The Architect">
+    <meta property="og:site_name" content="The Architect">
+    <meta property="og:title" content="Ontologies, Knowledge Graphs and AI at the End of 2026: What an Ontology Is, and How to Use One with LLMs and Agents">
+    <meta property="og:description" content="Why ontologies returned with AI agents, what they are (TBox, ABox, open world), the W3C stack versus property graphs, GraphRAG, SHACL validation, semantic layers, and when not to build one.">
+    <meta property="og:url" content="https://www.thearchitect.page/_posts/2026-12-17-ontologies-knowledge-graphs-ai/">
+    <meta property="og:type" content="article">
+    <meta property="og:image" content="https://www.thearchitect.page/img/graph.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    
+    <link rel="mask-icon" href="/img/safari-pinned-tab.svg" color="#5bbad5">
+    <link rel="shortcut icon" href="/favicon.ico?v=2" type="image/x-icon">
+    <meta name="msapplication-TileColor" content="#da532c">
+    <meta name="msapplication-config" content="/img/browserconfig.xml">
+    <meta name="theme-color" content="#0c0d10">
+  </head>
+  <body>
+    
+    
+    <a class="announcement-bar" href="/_posts/2026-12-17-ontologies-knowledge-graphs-ai/"><span class="announcement-tag">New</span> Ontologies, Knowledge Graphs and AI at the End of 2026: What an Ontology Is, and How to Use One with LLMs and Agents <span aria-hidden="true">→</span></a>
+    
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light sticky-top">
+      <div class="container">
+        <a class="navbar-brand" href="/">The Architect</a>
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-toggle="collapse"
+          data-target="#navbarNav"
+          aria-controls="navbarNav"
+          aria-expanded="false"
+          aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ml-auto">
+              <li class="nav-item ">
+                <a class="nav-link" href="/">Home</a>
+              </li>
+              <li class="nav-item ">
+                <a class="nav-link" href="/about/">About</a>
+              </li>
+              <li class="nav-item ">
+                <a class="nav-link" href="/author/">Author</a>
+              </li>
+              <li class="nav-item ">
+                <a class="nav-link" href="/contact/">Contact</a>
+              </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+    <!-- Main Content -->
+    <main>
+      <div class="reading-progress" aria-hidden="true"><span></span></div>
+
+<div class="container">
+  <div class="row">
+    <div class="col-lg-8">
+      <article class="post">
+        <header class="article-header">
+          <h1 class="article-title">Ontologies, Knowledge Graphs and AI at the End of 2026: What an Ontology Is, and How to Use One with LLMs and Agents</h1>
+          <div class="article-meta">
+            <span><i class="far fa-calendar-alt mr-1"></i> 17 Dec 2026</span>
+            <span class="ml-3"><i class="far fa-clock mr-1"></i> 17 min read</span>
+            
+            <span class="ml-3">
+              <i class="far fa-folder-open mr-1"></i><a href="/categories/#artificial-intelligence">Artificial Intelligence</a>, <a href="/categories/#graph-databases">Graph Databases</a>, <a href="/categories/#data-architecture">Data Architecture</a></span>
+            
+          </div>
+        </header>
+
+        
+        <div class="article-image mb-4 is-cover">
+          <img src="/img/covers/ontologies-knowledge-graphs-ai.svg?v=mxs2v7du" alt="" class="img-fluid w-100">
+        </div>
+        
+
+        <div class="article-content">
+          <p>For about fifteen years, “ontology” was a word most data teams avoided. It was associated with the Semantic Web, long modelling workshops and reasoners that few people ran in production. In 2026 the word is back in analyst notes, vendor roadmaps and research statements, for a practical reason: AI agents now query enterprise data on their own, and a language model that does not know what “customer”, “active” or “supplier” mean in a given company guesses.</p>
+<p>This post explains why the topic returned, what an ontology is and is not, how the two technical families (the W3C stack and labelled property graphs) compare, how language models use ontologies and help build them, and where I would place all this in an architecture, including the cases where an ontology is the wrong investment.</p>
+<p>All sources are public and linked at the end. Standard statuses were checked on w3.org on 17 December 2026. Figures quoted from papers are the authors’ figures on their own benchmarks; I did not reproduce any of them. The code examples are illustrative and were not run.</p>
+<h2 id="1-why-ontologies-are-back" tabindex="-1">1. Why ontologies are back <a class="direct-link" href="#1-why-ontologies-are-back" aria-hidden="true"></a></h2>
+<p>An agent that answers a business question has to map words to data: which tables, which join path, which definition of a metric. A human analyst learns this from colleagues. An agent only has what is in its context window.</p>
+<p>Forrester’s post <em>Build Meaning Before Machines</em> (2 June 2026) puts it bluntly: “Data without meaning is unusable for autonomous systems”, and of agents, “Without explicit context, they guess.” Its advice is ordered: “The semantic layer is the right starting point” and “The knowledge graph is the long-term destination”.</p>
+<p>The academic view is more careful. A joint white paper from the Olympia AI Data Infrastructure Summit (Heraklion, 4 and 5 November 2026; arXiv 2611.41223, 21 authors from knowledge representation, data management and agent research) lists eleven principles. The fifth says that ontologies and knowledge graphs “provide stable identity, typed relations, temporal validity, provenance, constraint checking and auditable updates”, and that they are “best treated as a reliability and structure layer inside hybrid memory architectures, not as a complete memory solution”. Its economic test is one inequality: adopt an ontology-based approach when the gain in quality exceeds the cost to build and maintain it.</p>
+<p>What changed is the consumer, not the logic: ontologies are now also read by models that are good with language and unreliable with unstated assumptions.</p>
+<h2 id="2-precise-definitions" tabindex="-1">2. Precise definitions <a class="direct-link" href="#2-precise-definitions" aria-hidden="true"></a></h2>
+<h3 id="2-1-five-terms-that-get-blurred" tabindex="-1">2.1 Five terms that get blurred <a class="direct-link" href="#2-1-five-terms-that-get-blurred" aria-hidden="true"></a></h3>
+<p>The Olympia paper recalls the classic definition, ontologies as “explicit specifications of a shared conceptualisation”, and gives a minimal formal one: an ontology is a triple O = (C, R, A) of classes, relations and <strong>axioms</strong> (logical statements that constrain how classes and relations may be interpreted), and a knowledge graph is a set of facts G over individuals such that O and G together are consistent. The axioms are what separate an ontology from its neighbours:</p>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>What it contains</th>
+<th>What it does not give you</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Taxonomy</td>
+<td>Terms in a hierarchy (broader, narrower)</td>
+<td>Relations other than hierarchy, formal semantics</td>
+</tr>
+<tr>
+<td>Schema (relational, JSON, graph type)</td>
+<td>The structure stored data must have</td>
+<td>Meaning independent of one database; inference</td>
+</tr>
+<tr>
+<td>Ontology</td>
+<td>Classes, relations and axioms with formal semantics, independent of storage</td>
+<td>The data itself</td>
+</tr>
+<tr>
+<td>Knowledge graph</td>
+<td>Facts about individuals as a graph, usually typed by a schema or ontology</td>
+<td>Guaranteed formal semantics: many have only labels</td>
+</tr>
+<tr>
+<td>Semantic layer</td>
+<td>Metrics, dimensions and join paths mapped to physical tables</td>
+<td>Class hierarchies, entity identity, inference</td>
+</tr>
+</tbody>
+</table>
+<p>A knowledge graph without an ontology is possible and common: Hogan et al.'s survey <em>Knowledge Graphs</em> treats schema, identity and context as separate layers on a graph data model.</p>
+<h3 id="2-2-tbox-and-abox" tabindex="-1">2.2 TBox and ABox <a class="direct-link" href="#2-2-tbox-and-abox" aria-hidden="true"></a></h3>
+<p>Description logics, the family of logics behind OWL (the W3C Web Ontology Language), split a knowledge base in two. The <strong>TBox</strong> (terminological box) holds statements about classes and relations: “every Supplier is an Organization”, “<code>supplies</code> links a Supplier to a Component”. The <strong>ABox</strong> (assertional box) holds statements about individuals: “acme supplies valve42”. In the notation above, the TBox is O and the ABox is G. The two parts change at different speeds and have different owners.</p>
+<h3 id="2-3-open-world-closed-world" tabindex="-1">2.3 Open world, closed world <a class="direct-link" href="#2-3-open-world-closed-world" aria-hidden="true"></a></h3>
+<p>A relational database works under the <strong>closed-world assumption</strong>: a fact that is not stored is false. OWL works under the <strong>open-world assumption</strong>: a fact that is not stated is unknown. OWL also drops the unique name assumption: two identifiers may denote the same thing unless stated otherwise.</p>
+<p>If the ontology says every supplier has exactly one country and the data gives none for acme, an OWL reasoner reports no error: the country exists and is unknown. If the data gives two, the reasoner may infer that the two country identifiers denote the same country. OWL axioms derive knowledge; they do not check data. Checking data is the job of <strong>SHACL</strong> (Shapes Constraint Language), which validates a graph as it stands against “shapes”. Confusing the two is the most common mistake in discussions of ontologies for AI.</p>
+<h3 id="2-4-what-a-reasoner-infers" tabindex="-1">2.4 What a reasoner infers <a class="direct-link" href="#2-4-what-a-reasoner-infers" aria-hidden="true"></a></h3>
+<p>A reasoner computes what follows from TBox plus ABox: whether the whole is consistent, which classes subsume which (classification), which classes an individual belongs to (realisation), and query answers that include inferred facts. With the two TBox statements above and the single fact “acme supplies valve42”, it infers that acme is a Supplier (from the domain of <code>supplies</code>) and therefore an Organization.</p>
+<h2 id="3-two-technical-families" tabindex="-1">3. Two technical families <a class="direct-link" href="#3-two-technical-families" aria-hidden="true"></a></h2>
+<h3 id="3-1-the-w3c-stack" tabindex="-1">3.1 The W3C stack <a class="direct-link" href="#3-1-the-w3c-stack" aria-hidden="true"></a></h3>
+<p><strong>RDF</strong> (Resource Description Framework) represents everything as triples: subject, predicate, object, with global identifiers called IRIs. <strong>RDFS</strong> adds classes, subclass and subproperty relations, domains and ranges. <strong>OWL 2</strong> adds richer axioms: disjointness, cardinality, property characteristics such as transitivity. <strong>SPARQL</strong> is the query language, and SHACL the validation language.</p>
+<p>OWL 2 DL, the variant interpreted with the Direct Semantics, corresponds to the description logic SROIQ. Reasoning over it is expensive, so the standard defines three profiles that trade expressiveness for guaranteed cost. Per the W3C documents: OWL 2 EL “enables polynomial time algorithms for all the standard reasoning tasks”; OWL 2 QL is designed so that data “stored in a standard relational database system can be queried through an ontology”; and for OWL 2 RL, reasoning “can be implemented using a standard Rule Language”. QL is the basis of ontology-based data access, or virtual knowledge graphs: the ontology is mapped to tables (R2RML is the W3C mapping language) and SPARQL is rewritten to SQL, so no data is copied.</p>
+<p>Status as of 17 December 2026, read from the W3C pages:</p>
+<table>
+<thead>
+<tr>
+<th>Specification</th>
+<th>Status</th>
+<th>Date on the page</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OWL 2 (overview, profiles)</td>
+<td>Recommendation, work complete</td>
+<td>11 December 2012</td>
+</tr>
+<tr>
+<td>SHACL (1.0)</td>
+<td>Recommendation</td>
+<td>20 July 2017</td>
+</tr>
+<tr>
+<td>RDF 1.2 Concepts and Abstract Data Model</td>
+<td>Candidate Recommendation Draft</td>
+<td>16 November 2026</td>
+</tr>
+<tr>
+<td>RDF 1.2 Semantics</td>
+<td>Candidate Recommendation track</td>
+<td>17 December 2026</td>
+</tr>
+<tr>
+<td>SPARQL 1.2 Query Language</td>
+<td>Working Draft</td>
+<td>17 December 2026</td>
+</tr>
+<tr>
+<td>SHACL 1.2 Core</td>
+<td>Working Draft</td>
+<td>17 December 2026</td>
+</tr>
+</tbody>
+</table>
+<p>None of the 1.2 documents is a Recommendation yet; the stable references remain RDF 1.1, SPARQL 1.1 and SHACL 1.0. RDF 1.2 adds <strong>triple terms</strong>: a triple can appear as the object of another triple, linked by <code>rdf:reifies</code>, which gives a standard way to attach provenance, time or confidence to a statement (the Turtle 1.2 draft adds an annotation shorthand for it). SHACL 1.2 Core lists 34 changes from the 2017 version, including a <code>sh:reifierShape</code> constraint for such annotated statements, <code>sh:unit</code> for units and currencies, and <code>sh:agentInstruction</code>, defined as a way “to represent textual instructions that can be sent to a software agent”. A validation language now has a field addressed to LLM agents. All of it can still change before Recommendation.</p>
+<h3 id="3-2-labelled-property-graphs" tabindex="-1">3.2 Labelled property graphs <a class="direct-link" href="#3-2-labelled-property-graphs" aria-hidden="true"></a></h3>
+<p>A <strong>labelled property graph</strong> (LPG) has nodes and edges, each with labels and key-value properties. The languages are Cypher (with openCypher as its open specification), ISO GQL (ISO/IEC 39075:2024) and SQL/PGQ, which I covered in <a href="/_posts/2026-12-11-graph-databases-gql-2026/">the post on GQL and SQL/PGQ</a>. GQL can declare the structure of a property graph, but defines no model-theoretic semantics and no inference. An LPG is closed-world, like the relational databases it increasingly sits on.</p>
+<h3 id="3-3-an-honest-comparison" tabindex="-1">3.3 An honest comparison <a class="direct-link" href="#3-3-an-honest-comparison" aria-hidden="true"></a></h3>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>W3C stack (RDF, OWL, SHACL, SPARQL)</th>
+<th>Labelled property graph (GQL, SQL/PGQ, Cypher)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Identity</td>
+<td>Global IRIs, designed for merging sources</td>
+<td>Local identifiers, per database</td>
+</tr>
+<tr>
+<td>Schema</td>
+<td>Optional; ontology is itself RDF data</td>
+<td>Labels, optional graph types and constraints</td>
+</tr>
+<tr>
+<td>Formal semantics</td>
+<td>Yes (RDF Semantics, OWL 2 Direct Semantics)</td>
+<td>No standard inference</td>
+</tr>
+<tr>
+<td>World assumption</td>
+<td>Open for OWL; SHACL validates the graph as given</td>
+<td>Closed</td>
+</tr>
+<tr>
+<td>Data on a relationship</td>
+<td>Reification; triple terms once RDF 1.2 is final</td>
+<td>Native edge properties</td>
+</tr>
+<tr>
+<td>Typical strength</td>
+<td>Integration across owners, shared vocabularies, validation</td>
+<td>Traversal performance, developer familiarity, graph over existing tables</td>
+</tr>
+<tr>
+<td>Typical cost</td>
+<td>Steeper learning curve</td>
+<td>Meaning lives in conventions and code</td>
+</tr>
+</tbody>
+</table>
+<p>Neither family is “more semantic” in daily use: many RDF graphs carry no axioms beyond class labels, and a disciplined LPG with documented labels can be easier for an agent to query than a sprawling OWL model.</p>
+<h3 id="3-4-what-ontology-on-a-property-graph-means" tabindex="-1">3.4 What “ontology on a property graph” means <a class="direct-link" href="#3-4-what-ontology-on-a-property-graph-means" aria-hidden="true"></a></h3>
+<p>In practice, one of three things. First, a documented vocabulary of labels and relationship types, enforced by constraints or a graph type: a schema, with no inference. Second, an ontology imported as data into the property graph, with hierarchy edges that queries traverse explicitly; plugins exist for this (neosemantics, a Neo4j Labs project, lists import of OWL, SKOS and RDFS vocabularies, “Graph validation based on SHACL constraints” and “Basic inferencing”). Third, materialisation: run a reasoner outside, then load the inferred labels and edges. None gives open-world semantics, which is usually fine, provided nobody claims OWL behaviour the system does not have.</p>
+<h2 id="4-how-llms-use-ontologies-and-graphs" tabindex="-1">4. How LLMs use ontologies and graphs <a class="direct-link" href="#4-how-llms-use-ontologies-and-graphs" aria-hidden="true"></a></h2>
+<h3 id="4-1-ontology-guided-extraction" tabindex="-1">4.1 Ontology-guided extraction <a class="direct-link" href="#4-1-ontology-guided-extraction" aria-hidden="true"></a></h3>
+<p>An LLM can turn text into triples. Without a target vocabulary it invents relation names, and the same relation appears under five spellings. Giving the model the classes, relations and their domains and ranges constrains the output and makes it checkable. Text2KGBench (Mihindukulasooriya et al., 2023) formalised this task, with seven metrics covering extraction quality, ontology conformance and hallucination. Its baselines were two 13-billion-parameter open models, so it defines the task; it is not evidence about current models.</p>
+<h3 id="4-2-graphrag-and-its-variants" tabindex="-1">4.2 GraphRAG and its variants <a class="direct-link" href="#4-2-graphrag-and-its-variants" aria-hidden="true"></a></h3>
+<p>Retrieval-augmented generation (RAG) retrieves passages for a question and gives them to the model. Microsoft Research’s GraphRAG paper (Edge et al., 2024) has an LLM extract an entity graph from the corpus and pre-compute summaries of communities of related entities; it targets questions about a whole corpus, where the authors note that “RAG fails on global questions”.</p>
+<p>Independent evaluation is more nuanced. <em>RAG vs. GraphRAG: A Systematic Evaluation and Key Insights</em> (Han et al., last revised 7 November 2026) compares both under one protocol. Plain RAG was stronger on single-hop questions; graph methods were stronger on multi-hop and temporal questions; in one of the tested setups (Llama 3.1-8B on MultiHop-RAG), a global community-summary variant scored 19.27 against RAG’s 96.01 on questions whose correct answer is “no information”, which points to a hallucination risk. It also shows position bias in LLM-as-judge comparisons: swapping the order of the two answers can flip the verdict. Note that these LLM-built graphs usually have no ontology: entity and relation types are whatever the extractor emitted.</p>
+<h3 id="4-3-text-to-query-constrained-by-an-ontology" tabindex="-1">4.3 Text-to-query constrained by an ontology <a class="direct-link" href="#4-3-text-to-query-constrained-by-an-ontology" aria-hidden="true"></a></h3>
+<p>The most direct evidence for ontologies comes from question answering over enterprise SQL data. Sequeda, Allemang and Jacob (2023) built a benchmark on an insurance schema: GPT-4 zero-shot reached 16% accuracy generating SQL against the database, and 54% generating SPARQL against a knowledge graph view of the same data. Allemang and Sequeda (2024) then added an Ontology-Based Query Check: deterministic rules compare the generated SPARQL with the ontology (for example, a variable used as subject of a property must be compatible with that property’s domain), and the explanation of each violation is sent back to the LLM for repair.</p>
+<table>
+<thead>
+<tr>
+<th>Setup (same benchmark, GPT-4)</th>
+<th>Accuracy</th>
+<th>Error</th>
+<th>“I don’t know”</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Text-to-SPARQL on the knowledge graph</td>
+<td>54.2%</td>
+<td>45.8%</td>
+<td>n/a</td>
+</tr>
+<tr>
+<td>With ontology check and LLM repair</td>
+<td>72.55%</td>
+<td>19.44%</td>
+<td>8%</td>
+</tr>
+</tbody>
+</table>
+<p>The limits travel with the numbers: one benchmark in one domain, checks covering a subset of RDFS, clauses such as <code>OPTIONAL</code>, <code>FILTER</code> and <code>UNION</code> excluded, and 60.62% accuracy on complex questions over the complex part of the schema. The design lesson holds regardless: an ontology gives a deterministic checker something to check, and “I don’t know” is a better outcome than a wrong number.</p>
+<h3 id="4-4-ontologies-as-tools-for-agents" tabindex="-1">4.4 Ontologies as tools for agents <a class="direct-link" href="#4-4-ontologies-as-tools-for-agents" aria-hidden="true"></a></h3>
+<p>An agent does not need the whole ontology in its prompt; it can fetch the relevant part through tools, the just-in-time retrieval pattern described in <a href="/_posts/2026-12-11-ai-agents-architecture-2026/">the post on agent architecture</a>. Metadata platforms now expose this through MCP (Model Context Protocol) servers. As one example of the category, the OpenMetadata MCP reference lists a knowledge graph group of tools: <code>ontology_describe</code> (return the ontology or one class or property), <code>sparql_query</code> (read-only), <code>entity_neighborhood</code> (multi-hop neighbourhood as RDF triples) and <code>shacl_validate</code>.</p>
+<h3 id="4-5-validating-llm-output-with-shacl" tabindex="-1">4.5 Validating LLM output with SHACL <a class="direct-link" href="#4-5-validating-llm-output-with-shacl" aria-hidden="true"></a></h3>
+<p>A SHACL validation report is a structured list of violations: which node, which constraint, which value. That makes it good feedback for a model. A generate, validate, repair loop:</p>
+<pre class="code-block language-python"><code class=" language-python"><span class="token comment"># Illustrative pseudocode</span>
+<span class="token keyword">def</span> <span class="token function">extract_validated</span><span class="token punctuation">(</span>text<span class="token punctuation">,</span> ontology<span class="token punctuation">,</span> shapes<span class="token punctuation">,</span> max_rounds<span class="token operator">=</span><span class="token number">3</span><span class="token punctuation">)</span><span class="token punctuation">:</span>
+    triples <span class="token operator">=</span> llm_extract<span class="token punctuation">(</span>text<span class="token punctuation">,</span> vocabulary<span class="token operator">=</span>ontology<span class="token punctuation">)</span>
+    <span class="token keyword">for</span> _ <span class="token keyword">in</span> <span class="token builtin">range</span><span class="token punctuation">(</span>max_rounds<span class="token punctuation">)</span><span class="token punctuation">:</span>
+        report <span class="token operator">=</span> shacl_validate<span class="token punctuation">(</span>triples<span class="token punctuation">,</span> shapes<span class="token punctuation">)</span>
+        <span class="token keyword">if</span> report<span class="token punctuation">.</span>conforms<span class="token punctuation">:</span>
+            <span class="token keyword">return</span> triples
+        triples <span class="token operator">=</span> llm_repair<span class="token punctuation">(</span>triples<span class="token punctuation">,</span> violations<span class="token operator">=</span>report<span class="token punctuation">.</span>results<span class="token punctuation">)</span>
+    <span class="token keyword">return</span> quarantine<span class="token punctuation">(</span>triples<span class="token punctuation">,</span> report<span class="token punctuation">)</span>   <span class="token comment"># never load unvalidated facts</span>
+</code></pre><p>How well LLMs repair is still being measured: Lin et al. (<em>A Formal Diagnostic Framework for Graph Repair Systems</em>, revised October 2026) inject violations with provable coverage of a schema’s constraints and find that repair methods, LLM-based ones included, differ by constraint type. And conformance is not truth: a fact can satisfy every shape and be wrong.</p>
+<h3 id="4-6-agent-memory-as-a-graph" tabindex="-1">4.6 Agent memory as a graph <a class="direct-link" href="#4-6-agent-memory-as-a-graph" aria-hidden="true"></a></h3>
+<p>Long-running agents need memory outside the context window, and a graph with timestamps is one way to store it. The Zep paper (Rasmussen et al., 2025), written by the authors of that system, describes a temporal knowledge graph and reports accuracy gains of up to 18.5% on the LongMemEval benchmark: the system authors’ own figures and baselines. The Olympia statement gives the neutral framing: “agent memory is a decision problem over information, not merely a storage problem”, and “logical consistency alone does not establish factual correctness”.</p>
+<h2 id="5-how-llms-help-build-ontologies-and-where-that-fails" tabindex="-1">5. How LLMs help build ontologies, and where that fails <a class="direct-link" href="#5-how-llms-help-build-ontologies-and-where-that-fails" aria-hidden="true"></a></h2>
+<p>Cost was always the objection to ontologies. LLMs change part of it.</p>
+<p><strong>Drafting from requirements.</strong> A <strong>competency question</strong> is a question the ontology must be able to answer (“which suppliers provide parts of this unit?”); a set of them is the ontology’s requirements. Lippolis et al. (2025) tested LLMs on generating OWL drafts from user stories and competency questions (ten ontologies, 100 questions, 29 stories). Their best combination produced drafts they judged good enough for ontology engineers’ requirements, which “significantly outperformed novice ontology engineers”, while the models still made recurring errors and quality varied.</p>
+<p><strong>Alignment.</strong> Matching two ontologies (finding that <code>Client</code> here is <code>Customer</code> there) suits language models. Agent-OM (Qiang et al., first version 2023, revised in November 2026) reports results close to the long-standing best systems on simple matching tasks and significant improvements on complex and few-shot ones.</p>
+<p><strong>Where it fails.</strong> Zhang et al. (arXiv 2608.22974, of which I read only the abstract) name the trap: automatically built ontologies can look plausible while lacking the relational structure a decision needs. I would add three failure modes. Models write axioms as if the world were closed, using domain and range as constraints when they are inference rules. They over-model: fifty classes where ten are queried. And they cannot supply agreement: an ontology is a <em>shared</em> conceptualisation, and no model can decide for two departments what “active customer” means. LLMs reduce typing, not negotiation.</p>
+<h2 id="6-semantic-layers-metric-standards-and-what-an-ontology-adds" tabindex="-1">6. Semantic layers, metric standards and what an ontology adds <a class="direct-link" href="#6-semantic-layers-metric-standards-and-what-an-ontology-adds" aria-hidden="true"></a></h2>
+<p>A metrics semantic layer defines measures, dimensions and joins once, so every tool computes “net revenue” the same way. The interchange standard here is <strong>Apache Ossie</strong> (incubating), which per its site “was previously known as Open Semantic Interchange (OSI)” and entered the Apache Incubator on 10 July 2026. Its core specification is a YAML format; the draft I read (<code>0.3.0.dev0</code>) has datasets, fields, relationships, metrics and an <code>ai_context</code> block with recommended keys <code>instructions</code>, <code>synonyms</code> and <code>examples</code>. Relationships are join conditions, and the spec is frank about their strength: “Cardinality is informational and does not imply referential integrity, join type, or filter propagation.”</p>
+<p>The project also has an ontology working group and a separate, unreleased ontology specification with concepts, an <code>extends</code> keyword for subtypes, relationships with multiplicities, mappings from datasets to concepts, and an optional <code>iri</code> pointing to “a class or property in an existing RDF or OWL vocabulary”. The two worlds are meeting inside one project, though the ontology part is the less mature.</p>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Metrics semantic layer</th>
+<th>Ontology with a knowledge graph</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>“What is net revenue by region?”</td>
+<td>Yes: this is its purpose</td>
+<td>Poor fit: aggregation is not its strength</td>
+</tr>
+<tr>
+<td>“Is a reseller a kind of customer?”</td>
+<td>No class hierarchy</td>
+<td>Yes: subclass axioms</td>
+</tr>
+<tr>
+<td>“Are these two records the same supplier?”</td>
+<td>No</td>
+<td>Identity and <code>owl:sameAs</code>, with care</td>
+</tr>
+<tr>
+<td>“Which suppliers are three steps upstream?”</td>
+<td>No</td>
+<td>Yes: path queries</td>
+</tr>
+</tbody>
+</table>
+<p>Forrester’s ordering is sensible: start with the semantic layer, because metrics are where wrong answers are most visible and agreement is easiest to reach.</p>
+<h2 id="7-architecture-guidance" tabindex="-1">7. Architecture guidance <a class="direct-link" href="#7-architecture-guidance" aria-hidden="true"></a></h2>
+<h3 id="7-1-a-reference-architecture-in-prose" tabindex="-1">7.1 A reference architecture in prose <a class="direct-link" href="#7-1-a-reference-architecture-in-prose" aria-hidden="true"></a></h3>
+<p>Source data stays where it is. A small ontology (TBox) is kept in version control and reviewed like code. Mappings connect it to the data, either virtually (queries rewritten to SQL, or a property graph declared over tables) or by materialising a graph. Facts extracted from documents by LLMs enter through a validation gate (section 4.5) and carry provenance. A metrics layer sits beside the ontology for aggregations. Agents reach all of it through a few tools: describe a concept, run a read-only query, validate. Every answer cites the query that produced it.</p>
+<h3 id="7-2-a-minimal-worked-example" tabindex="-1">7.2 A minimal worked example <a class="direct-link" href="#7-2-a-minimal-worked-example" aria-hidden="true"></a></h3>
+<p>A small ontology in Turtle, with three facts:</p>
+<pre class="code-block"><code class="">@prefix ex:   &lt;https://example.org/supply#&gt; .
+@prefix rdfs: &lt;http://www.w3.org/2000/01/rdf-schema#&gt; .
+@prefix owl:  &lt;http://www.w3.org/2002/07/owl#&gt; .
+@prefix xsd:  &lt;http://www.w3.org/2001/XMLSchema#&gt; .
+
+# TBox
+ex:Supplier  a owl:Class ; rdfs:subClassOf ex:Organization .
+ex:Component a owl:Class .
+ex:supplies  a owl:ObjectProperty ;
+    rdfs:domain ex:Supplier ; rdfs:range ex:Component .
+ex:partOf    a owl:ObjectProperty , owl:TransitiveProperty ;
+    rdfs:domain ex:Component ; rdfs:range ex:Component .
+ex:countryCode a owl:DatatypeProperty ; rdfs:range xsd:string .
+
+# ABox
+ex:acme    ex:supplies ex:valve42 .
+ex:valve42 ex:partOf   ex:pump7 .
+ex:pump7   ex:partOf   ex:coolingUnit1 .
+</code></pre><p>A reasoner infers that <code>ex:acme</code> is a Supplier and that <code>ex:valve42</code> is part of <code>ex:coolingUnit1</code>. It does not complain that acme has no country. That rule belongs in a SHACL shape:</p>
+<pre class="code-block"><code class="">@prefix sh: &lt;http://www.w3.org/ns/shacl#&gt; .
+
+ex:SupplierShape a sh:NodeShape ;
+    sh:targetClass ex:Supplier ;
+    sh:property [
+        sh:path ex:countryCode ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:pattern &quot;^[A-Z][A-Z]$&quot; ;
+        sh:message &quot;A supplier needs exactly one two-letter country code.&quot;
+    ] .
+</code></pre><p>One subtlety: SHACL targets nodes by the types present in the data graph. The type of <code>ex:acme</code> is only inferred, so the shape finds acme only if inference results are materialised before validation (or if the shape uses <code>sh:targetSubjectsOf ex:supplies</code>). “Infer, then validate” is an architecture decision.</p>
+<p>A competency question, “which suppliers are upstream of cooling unit 1?”, in SPARQL:</p>
+<pre class="code-block"><code class="">PREFIX ex: &lt;https://example.org/supply#&gt;
+
+SELECT ?supplier ?component
+WHERE {
+  ?supplier  ex:supplies ?component .
+  ?component ex:partOf+  ex:coolingUnit1 .
+}
+</code></pre><p>The <code>+</code> property path walks <code>partOf</code> one or more times, so no reasoner is needed. The same idea on a property graph, in Cypher with a GQL-style quantified path:</p>
+<pre class="code-block language-cypher"><code class=" language-cypher"><span class="token keyword">MATCH</span> <span class="token punctuation">(</span>s<span class="token operator">:</span><span class="token class-name">Supplier</span><span class="token punctuation">)</span><span class="token operator">-</span><span class="token punctuation">[</span><span class="token operator">:</span><span class="token relationship property">SUPPLIES</span><span class="token punctuation">]</span><span class="token operator">-></span><span class="token punctuation">(</span>c<span class="token operator">:</span><span class="token class-name">Component</span><span class="token punctuation">)</span>
+      <span class="token operator">-</span><span class="token punctuation">[</span><span class="token operator">:</span><span class="token relationship property">PART_OF</span><span class="token punctuation">]</span><span class="token operator">-></span><span class="token punctuation">{</span><span class="token number">1</span><span class="token punctuation">,</span><span class="token number">8</span><span class="token punctuation">}</span><span class="token punctuation">(</span>u<span class="token operator">:</span><span class="token class-name">Component</span> <span class="token punctuation">{</span>id<span class="token operator">:</span> <span class="token string">'coolingUnit1'</span><span class="token punctuation">}</span><span class="token punctuation">)</span>
+<span class="token keyword">RETURN</span> <span class="token keyword">DISTINCT</span> s<span class="token punctuation">.</span>name <span class="token keyword">AS</span> supplier<span class="token punctuation">,</span> c<span class="token punctuation">.</span>id <span class="token keyword">AS</span> component
+</code></pre><p>Here the label <code>Supplier</code> must be set at load time, and the country rule becomes a database constraint or application code.</p>
+<h3 id="7-3-when-not-to-build-an-ontology" tabindex="-1">7.3 When not to build an ontology <a class="direct-link" href="#7-3-when-not-to-build-an-ontology" aria-hidden="true"></a></h3>
+<ul>
+<li>One team, one warehouse, mostly aggregate questions: a metrics layer and good column descriptions go further for less.</li>
+<li>No named owner for each concept. An unowned ontology is out of date within a quarter.</li>
+<li>The goal is “better RAG” over one document set with single-hop questions; the evaluation in section 4.2 favours plain retrieval there.</li>
+<li>You cannot write ten competency questions: there are no requirements yet.</li>
+</ul>
+<h3 id="7-4-governance-and-cost" tabindex="-1">7.4 Governance and cost <a class="direct-link" href="#7-4-governance-and-cost" aria-hidden="true"></a></h3>
+<p>The Olympia paper notes that enterprises “rarely have the governance structures of standardisation bodies”. The real costs are agreement between domain owners, mapping maintenance when sources change, and review of LLM-proposed changes. Keep the model small, and choose the weakest formalism that answers the competency questions (often RDFS plus SHACL; an OWL 2 profile when inference earns its cost).</p>
+<h3 id="7-5-a-starting-checklist" tabindex="-1">7.5 A starting checklist <a class="direct-link" href="#7-5-a-starting-checklist" aria-hidden="true"></a></h3>
+<ol>
+<li>Write 10 to 20 competency questions with the people who will ask them.</li>
+<li>Put the metric definitions those questions need in a semantic layer first.</li>
+<li>Model only the classes and relations the questions use; name an owner for each.</li>
+<li>Decide which rules are inference (OWL) and which are validation (SHACL), and in which order they run.</li>
+<li>Map to existing tables before copying data.</li>
+<li>Expose three agent tools: describe, query (read-only), validate. Log every query.</li>
+<li>Gate LLM-extracted facts behind validation and keep their provenance.</li>
+<li>Turn the competency questions into an evaluation set; track accuracy, error and “I don’t know” rates separately.</li>
+<li>Version the ontology and review every change like code, including changes drafted by a model.</li>
+</ol>
+<h3 id="7-6-open-questions" tabindex="-1">7.6 Open questions <a class="direct-link" href="#7-6-open-questions" aria-hidden="true"></a></h3>
+<ul>
+<li>RDF 1.2, SPARQL 1.2 and SHACL 1.2 are not final; triple terms and <code>sh:agentInstruction</code> may change.</li>
+<li>Evidence is thin: the clearest accuracy results come from one benchmark in one domain, and GraphRAG comparisons depend on task and judging protocol.</li>
+<li>There is no agreed quality measure for an ontology that captures business value and not only logical consistency (an open question in the Olympia paper).</li>
+<li>Which ontology changes can be delegated to LLMs is not known (another Olympia open question). I would not delegate acceptance.</li>
+</ul>
+<h2 id="sources" tabindex="-1">Sources <a class="direct-link" href="#sources" aria-hidden="true"></a></h2>
+<ul>
+<li><a href="https://www.forrester.com/blogs/build-meaning-before-machines-why-semantics-ontologies-and-knowledge-graphs-matter-for-agentic-ai/">Forrester: Build Meaning Before Machines: Why Semantics, Ontologies, And Knowledge Graphs Matter For Agentic AI (2 June 2026)</a></li>
+<li><a href="https://arxiv.org/abs/2611.41223">Tzitzikas, Ntarmos et al., Towards Trustworthy AI Agents through Ontologies, Knowledge Graphs and Agent Memory Management (arXiv 2611.41223)</a></li>
+<li><a href="https://arxiv.org/abs/2003.02320">Hogan et al., Knowledge Graphs (arXiv 2003.02320)</a></li>
+<li><a href="https://www.w3.org/TR/rdf12-concepts/">W3C: RDF 1.2 Concepts and Abstract Data Model</a></li>
+<li><a href="https://www.w3.org/TR/rdf12-turtle/">W3C: RDF 1.2 Turtle</a></li>
+<li><a href="https://www.w3.org/TR/?filter-tr-name=rdf+1.2">W3C: list of RDF 1.2 documents and statuses</a></li>
+<li><a href="https://www.w3.org/TR/sparql12-query/">W3C: SPARQL 1.2 Query Language</a></li>
+<li><a href="https://www.w3.org/TR/?filter-tr-name=sparql+1.2">W3C: list of SPARQL 1.2 documents and statuses</a></li>
+<li><a href="https://www.w3.org/TR/shacl12-core/">W3C: SHACL 1.2 Core</a></li>
+<li><a href="https://www.w3.org/TR/?filter-tr-name=shacl">W3C: list of SHACL documents and statuses</a></li>
+<li><a href="https://www.w3.org/TR/owl2-overview/">W3C: OWL 2 Document Overview (Second Edition)</a></li>
+<li><a href="https://www.w3.org/TR/owl2-profiles/">W3C: OWL 2 Profiles (Second Edition)</a></li>
+<li><a href="https://www.w3.org/TR/r2rml/">W3C: R2RML, RDB to RDF Mapping Language</a></li>
+<li><a href="https://webstore.iec.ch/en/publication/94107">ISO/IEC 39075:2024 GQL (IEC webstore)</a></li>
+<li><a href="https://neo4j.com/labs/neosemantics/">neosemantics (n10s), Neo4j Labs</a></li>
+<li><a href="https://arxiv.org/abs/2308.02357">Mihindukulasooriya et al., Text2KGBench (arXiv 2308.02357)</a></li>
+<li><a href="https://arxiv.org/abs/2404.16130">Edge et al., From Local to Global: A Graph RAG Approach to Query-Focused Summarization (arXiv 2404.16130)</a></li>
+<li><a href="https://arxiv.org/abs/2502.11371">Han et al., RAG vs. GraphRAG: A Systematic Evaluation and Key Insights (arXiv 2502.11371)</a></li>
+<li><a href="https://arxiv.org/abs/2311.07509">Sequeda, Allemang, Jacob, benchmark on the role of knowledge graphs in LLM question answering over enterprise SQL databases (arXiv 2311.07509)</a></li>
+<li><a href="https://arxiv.org/abs/2405.11706">Allemang, Sequeda, Increasing the LLM Accuracy for Question Answering: Ontologies to the Rescue! (arXiv 2405.11706)</a></li>
+<li><a href="https://docs.open-metadata.org/latest/how-to-guides/mcp/reference">OpenMetadata documentation: MCP tools reference</a></li>
+<li><a href="https://arxiv.org/abs/2507.22419">Lin et al., A Formal Diagnostic Framework for Graph Repair Systems (arXiv 2507.22419)</a></li>
+<li><a href="https://arxiv.org/abs/2501.13956">Rasmussen et al., Zep: A Temporal Knowledge Graph Architecture for Agent Memory (arXiv 2501.13956)</a></li>
+<li><a href="https://arxiv.org/abs/2503.05388">Lippolis et al., Ontology Generation using Large Language Models (arXiv 2503.05388)</a></li>
+<li><a href="https://arxiv.org/abs/2312.00326">Qiang, Wang, Taylor, Agent-OM: Leveraging LLM Agents for Ontology Matching (arXiv 2312.00326)</a></li>
+<li><a href="https://arxiv.org/abs/2608.22974">Zhang et al., Toward Effective and Reliable LLM Agents via Dynamic Ontology (arXiv 2608.22974)</a></li>
+<li><a href="https://ossie.apache.org/">Apache Ossie (incubating): project site</a></li>
+<li><a href="https://ossie.apache.org/updates/ossie-enters-apache-incubator/">Apache Ossie: The New Name for Open Semantic Interchange (10 July 2026)</a></li>
+<li><a href="https://github.com/apache/ossie/blob/main/core-spec/spec.md">Apache Ossie core specification (draft)</a></li>
+<li><a href="https://github.com/apache/ossie/blob/main/ontology/ontology.md">Apache Ossie ontology specification (unreleased)</a></li>
+</ul>
+
+        </div>
+
+        
+
+        <nav class="article-navigation">
+          
+            
+            
+
+            <div class="article-navigation-prev">
+              
+            </div>
+
+            <div class="article-navigation-next text-right">
+              
+                <span class="article-navigation-label">Next Article</span>
+                <a href="/_posts/2026-12-16-kubernetes-1-38/">Kubernetes 1.38 for Platform Architects: Stable Pod-Level Resources, a Swap Trap and a Postponed cgroup Driver Change</a>
+              
+            </div>
+          
+        </nav>
+      </article>
+    </div>
+
+    <div class="col-lg-4">
+      <aside class="sidebar">
+        <div class="sidebar-sticky">
+          <nav class="sidebar-box toc-box" aria-label="Table of contents" hidden>
+            <h3 class="sidebar-title">On this page</h3>
+            <ol class="toc-list"></ol>
+          </nav>
+          <div class="sidebar-box">
+            <h3 class="sidebar-title">About</h3>
+            <p>Modern cloud, data, and AI architecture</p>
+            <a href="/about/" class="btn btn-outline-primary btn-sm">Learn more</a>
+          </div>
+          
+          <div class="sidebar-box">
+            <h3 class="sidebar-title">Stay Connected</h3>
+            <div class="social-media">
+              <a href="https://github.com/AbdelfattahAbouelaoualim" target="_blank" title="GitHub">
+                <i class="fab fa-github"></i>
+              </a>
+              <a href="https://www.linkedin.com/in/ia-ds-bg/" target="_blank" title="LinkedIn">
+                <i class="fab fa-linkedin-in"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div> 
+<script>
+(function () {
+  var content = document.querySelector('.article-content');
+  if (!content) return;
+  // reading progress
+  var bar = document.querySelector('.reading-progress span');
+  function progress() {
+    var r = content.getBoundingClientRect();
+    var total = content.offsetHeight - window.innerHeight;
+    var p = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 1;
+    if (bar) bar.style.transform = 'scaleX(' + p + ')';
+  }
+  window.addEventListener('scroll', progress, { passive: true });
+  window.addEventListener('resize', progress);
+  progress();
+  // table of contents
+  var heads = Array.prototype.slice.call(content.querySelectorAll('h2'));
+  var box = document.querySelector('.toc-box'), list = box && box.querySelector('.toc-list');
+  if (!list || heads.length < 3) return;
+  heads.forEach(function (h, i) {
+    if (!h.id) h.id = 'section-' + (i + 1);
+    var li = document.createElement('li'), a = document.createElement('a');
+    a.href = '#' + h.id;
+    a.textContent = h.textContent.replace(/#\s*$/, '').trim().replace(/^\d+[.)]\s*/, '');
+    li.appendChild(a); list.appendChild(li);
+  });
+  box.hidden = false;
+  var links = list.querySelectorAll('a');
+  function spy() {
+    var idx = 0;
+    heads.forEach(function (h, i) { if (h.getBoundingClientRect().top < 140) idx = i; });
+    links.forEach(function (l, i) { l.classList.toggle('active', i === idx); });
+  }
+  window.addEventListener('scroll', spy, { passive: true });
+  spy();
+})();
+</script>
+
+    </main>
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="container">
+        <div class="row">
+          <div class="col-lg-4 mb-4">
+            <h5>About</h5>
+            <p>Modern cloud, data, and AI architecture</p>
+            <div class="social-media mt-3">
+              <a href="https://github.com/AbdelfattahAbouelaoualim" target="_blank" title="GitHub">
+                <i class="fab fa-github"></i>
+              </a>
+              <a href="https://www.linkedin.com/in/ia-ds-bg/" target="_blank" title="LinkedIn">
+                <i class="fab fa-linkedin-in"></i>
+              </a>
+            </div>
+          </div>
+          <div class="col-lg-4 mb-4">
+            <h5>Quick Links</h5>
+            <ul>
+                <li>
+                  <a href="/">Home</a>
+                </li>
+                <li>
+                  <a href="/about/">About</a>
+                </li>
+                <li>
+                  <a href="/author/">Author</a>
+                </li>
+                <li>
+                  <a href="/contact/">Contact</a>
+                </li>
+            </ul>
+          </div>
+          <div class="col-lg-4">
+            <h5>Categories</h5>
+            <ul>
+                
+                  <li>
+                    <a href="/categories/#computer-science">Computer Science</a>
+                  </li>
+                
+                
+                  <li>
+                    <a href="/categories/#data-engineering">Data Engineering</a>
+                  </li>
+                
+                
+                  <li>
+                    <a href="/categories/#mathematics">Mathematics</a>
+                  </li>
+                
+                
+                  <li>
+                    <a href="/categories/#graph-theory">Graph Theory</a>
+                  </li>
+                
+                
+                  <li>
+                    <a href="/categories/#machine-learning">Machine Learning</a>
+                  </li>
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <p>&copy; 2026 The Architect · Built with Eleventy</p>
+        </div>
+      </div>
+    </footer>
+    <!-- Back to Top Button -->
+    <div id="back-to-top" class="d-none">
+      <a href="#" class="btn btn-primary btn-sm rounded-circle">
+        <i class="fas fa-arrow-up"></i>
+      </a>
+    </div>
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      // Back to top button
+      $(window).scroll(function () {
+        if ($(this).scrollTop() > 300) {
+          $('#back-to-top').removeClass('d-none').addClass('d-block');
+        } else {
+          $('#back-to-top').removeClass('d-block').addClass('d-none');
+        }
+      });
+      $('#back-to-top a').click(function (e) {
+        e.preventDefault();
+        $('html, body').animate({
+          scrollTop: 0
+        }, 300);
+        return false;
+      });
+    </script>
+  </body>
+</html>

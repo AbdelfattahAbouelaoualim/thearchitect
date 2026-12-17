@@ -11,10 +11,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
-    <link rel="stylesheet" href="/css/theme-architect.css?v=mxj4fof2">
+    <link rel="stylesheet" href="/css/theme-architect.css?v=mxs2v7du">
      <!-- Prism CSS for code syntax highlighting -->
     <link
-    rel="stylesheet" href="/css/prism.css?v=mxj4fof2"> <!-- Favicons -->
+    rel="stylesheet" href="/css/prism.css?v=mxs2v7du"> <!-- Favicons -->
     <link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon-16x16.png">
@@ -38,7 +38,7 @@
   <body>
     
     
-    <a class="announcement-bar" href="/_posts/2026-12-11-ai-agents-architecture-2026/"><span class="announcement-tag">New</span> Architecture of Production AI Agents at the End of 2026: Loops, Protocols, Evaluation and Security <span aria-hidden="true">→</span></a>
+    <a class="announcement-bar" href="/_posts/2026-12-17-ontologies-knowledge-graphs-ai/"><span class="announcement-tag">New</span> Ontologies, Knowledge Graphs and AI at the End of 2026: What an Ontology Is, and How to Use One with LLMs and Agents <span aria-hidden="true">→</span></a>
     
     <!-- Navigation -->
     <nav class="navbar navbar-expand-lg navbar-light sticky-top">
@@ -83,7 +83,7 @@
         <header class="article-header">
           <h1 class="article-title">Graph Databases at the End of 2026: GQL, SQL/PGQ and the Graph Layer Over Your Tables</h1>
           <div class="article-meta">
-            <span><i class="far fa-calendar-alt mr-1"></i> 11 Dec 2026</span>
+            <span><i class="far fa-calendar-alt mr-1"></i> 27 Nov 2026</span>
             <span class="ml-3"><i class="far fa-clock mr-1"></i> 12 min read</span>
             
             <span class="ml-3">
@@ -94,13 +94,13 @@
 
         
         <div class="article-image mb-4 is-cover">
-          <img src="/img/covers/graph-databases-gql-2026.svg?v=mxj4fof2" alt="" class="img-fluid w-100">
+          <img src="/img/covers/graph-databases-gql-2026.svg?v=mxs2v7du" alt="" class="img-fluid w-100">
         </div>
         
 
         <div class="article-content">
           <p>For most of the last fifteen years, choosing a graph database also meant choosing a query language: Cypher for Neo4j, Gremlin for TinkerPop-based systems, SPARQL for RDF stores, plus several proprietary dialects. That changed with two ISO standards. SQL/PGQ (2023) added property graph queries to SQL, and GQL (2024) defined a standalone graph query language. By the end of 2026, the major vendors have chosen sides, and a new option has become mainstream: a graph defined as a logical layer over tables you already have, queried inside the warehouse or the relational database.</p>
-<p>This post covers what the two standards contain, how BigQuery, Spanner, PostgreSQL, Oracle, Neo4j and a few others implement them as of December 2026, how graphs are used for retrieval with large language models (GraphRAG), and a decision guide: when a graph layer over existing tables is enough, and when a native graph database is still the better tool.</p>
+<p>This post covers what the two standards contain, how BigQuery, Spanner, PostgreSQL, Oracle, Neo4j and a few others implement them as of late November 2026, how graphs are used for retrieval with large language models (GraphRAG), and a decision guide: when a graph layer over existing tables is enough, and when a native graph database is still the better tool.</p>
 <p>All sources are public documentation, release notes, standards catalogue pages and papers, linked at the end. The code examples follow the syntax shown in the official docs; they are illustrative and were not run on a live system. I did not benchmark any of the products.</p>
 <h2 id="1-two-standards-one-pattern-language" tabindex="-1">1. Two standards, one pattern language <a class="direct-link" href="#1-two-standards-one-pattern-language" aria-hidden="true"></a></h2>
 <p>A <strong>property graph</strong> is a set of nodes (also called vertices) and edges. Each node and edge can carry one or more labels (such as <code>Person</code> or <code>Transfers</code>) and a set of key-value properties. Edges are directed and connect a source node to a destination node.</p>
@@ -134,7 +134,7 @@
 <p>Two pattern features matter most in practice. <strong>Quantified path patterns</strong> express variable-length traversals, for example “one to three transfers away”, written <code>-&gt;{1,3}</code>. <strong>Path search prefixes</strong> such as <code>ANY SHORTEST</code> select among the matching paths. These are where graph queries stop being simple joins.</p>
 <h2 id="2-graph-inside-the-warehouse-bigquery-graph" tabindex="-1">2. Graph inside the warehouse: BigQuery Graph <a class="direct-link" href="#2-graph-inside-the-warehouse-bigquery-graph" aria-hidden="true"></a></h2>
 <p>BigQuery Graph lets you declare a property graph over existing BigQuery tables or views. The documentation describes the graph as a logical layer: no data is copied, and the graph respects the underlying tables’ column-level security, data masking and row-level security. Google describes its query language as “compatible with the ISO GQL standard and the ISO Property Graph Queries (SQL/PGQ) standard”.</p>
-<p><strong>Status as of December 2026.</strong> The release notes record these steps:</p>
+<p><strong>Status as of late November 2026.</strong> The release notes record these steps:</p>
 <ul>
 <li><strong>31 August 2026:</strong> “BigQuery Graph is generally available (GA)”, along with the <code>CALL</code> graph query statement and the <code>IS_ACYCLIC</code>, <code>IS_SIMPLE</code> and <code>IS_TRAIL</code> path functions.</li>
 <li><strong>1 October 2026:</strong> chatting with graphs in conversational analytics became GA.</li>
@@ -253,7 +253,7 @@
 <h3 id="adoption-checklist" tabindex="-1">Adoption checklist <a class="direct-link" href="#adoption-checklist" aria-hidden="true"></a></h3>
 <ol>
 <li><strong>Model first.</strong> Decide which tables are nodes and which are edges, and make sure every edge table has clean source and destination keys.</li>
-<li><strong>Check the status of each feature you need.</strong> “GA” for the product does not mean GA for every function. In Spanner Graph, built-in algorithms and natural-language-to-GQL generation are still Preview as of December 2026.</li>
+<li><strong>Check the status of each feature you need.</strong> “GA” for the product does not mean GA for every function. In Spanner Graph, built-in algorithms and natural-language-to-GQL generation are still Preview as of late November 2026.</li>
 <li><strong>Check pricing and editions.</strong> Spanner Graph needs Enterprise or Enterprise Plus. BigQuery Graph needs on-demand or Enterprise/Enterprise Plus, with the April 2027 notice above still on record.</li>
 <li><strong>Write portable patterns.</strong> Keep the <code>MATCH</code> part close to the shared GQL/SQL-PGQ pattern syntax, and isolate vendor functions. This is the part most likely to carry over between products.</li>
 <li><strong>Protect the graph definition.</strong> Since BigQuery does not block schema changes to underlying tables, add a test that runs a cheap graph query after migrations.</li>
@@ -306,14 +306,14 @@
             <div class="article-navigation-prev">
               
                 <span class="article-navigation-label">Previous Article</span>
-                <a href="/_posts/2026-12-11-dbt-fusion-engine-2026/">dbt v2 at the End of 2026: What the Rust Engine (Formerly Fusion) Changes, and How to Migrate</a>
+                <a href="/_posts/2026-12-11-ai-agents-architecture-2026/">Architecture of Production AI Agents at the End of 2026: Loops, Protocols, Evaluation and Security</a>
               
             </div>
 
             <div class="article-navigation-next text-right">
               
                 <span class="article-navigation-label">Next Article</span>
-                <a href="/_posts/2026-12-11-iceberg-v3-google-cloud-lakehouse/">Apache Iceberg V3 on Google Cloud Lakehouse: What the Spec Adds and What Is Actually Supported</a>
+                <a href="/_posts/2026-12-11-postgresql-19/">PostgreSQL 19 for Architects and DBAs: REPACK, Smarter Autovacuum, Plan Advice and Read-Your-Writes</a>
               
             </div>
           

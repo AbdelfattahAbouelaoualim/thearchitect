@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DuckDB 2.0 LTS and DuckLake 1.1 for Data Architects: Server Mode, a New Parser and a Lakehouse with a SQL Catalog | The Architect</title>
+    <meta name="description" content="What DuckDB 2.0.0 LTS changes for data architects: Quack server mode and CONNECT, the PEG parser, async I/O, NEAREST joins, agent mode, the breaking changes, and DuckLake 1.1 next to Iceberg catalogs."> <!-- CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+    <link rel="stylesheet" href="/css/theme-architect.css?v=mxs2v7du">
+     <!-- Prism CSS for code syntax highlighting -->
+    <link
+    rel="stylesheet" href="/css/prism.css?v=mxs2v7du"> <!-- Favicons -->
+    <link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon-16x16.png">
+    <link rel="manifest" href="/site.webmanifest">
+    <link rel="canonical" href="https://www.thearchitect.page/_posts/2026-10-28-duckdb-2-0-ducklake/">
+    <link rel="alternate" type="application/atom+xml" href="/feed.xml" title="The Architect">
+    <meta property="og:site_name" content="The Architect">
+    <meta property="og:title" content="DuckDB 2.0 LTS and DuckLake 1.1 for Data Architects: Server Mode, a New Parser and a Lakehouse with a SQL Catalog">
+    <meta property="og:description" content="What DuckDB 2.0.0 LTS changes for data architects: Quack server mode and CONNECT, the PEG parser, async I/O, NEAREST joins, agent mode, the breaking changes, and DuckLake 1.1 next to Iceberg catalogs.">
+    <meta property="og:url" content="https://www.thearchitect.page/_posts/2026-10-28-duckdb-2-0-ducklake/">
+    <meta property="og:type" content="article">
+    <meta property="og:image" content="https://www.thearchitect.page/img/data_science.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    
+    <link rel="mask-icon" href="/img/safari-pinned-tab.svg" color="#5bbad5">
+    <link rel="shortcut icon" href="/favicon.ico?v=2" type="image/x-icon">
+    <meta name="msapplication-TileColor" content="#da532c">
+    <meta name="msapplication-config" content="/img/browserconfig.xml">
+    <meta name="theme-color" content="#0c0d10">
+  </head>
+  <body>
+    
+    
+    <a class="announcement-bar" href="/_posts/2026-12-17-ontologies-knowledge-graphs-ai/"><span class="announcement-tag">New</span> Ontologies, Knowledge Graphs and AI at the End of 2026: What an Ontology Is, and How to Use One with LLMs and Agents <span aria-hidden="true">→</span></a>
+    
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light sticky-top">
+      <div class="container">
+        <a class="navbar-brand" href="/">The Architect</a>
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-toggle="collapse"
+          data-target="#navbarNav"
+          aria-controls="navbarNav"
+          aria-expanded="false"
+          aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ml-auto">
+              <li class="nav-item ">
+                <a class="nav-link" href="/">Home</a>
+              </li>
+              <li class="nav-item ">
+                <a class="nav-link" href="/about/">About</a>
+              </li>
+              <li class="nav-item ">
+                <a class="nav-link" href="/author/">Author</a>
+              </li>
+              <li class="nav-item ">
+                <a class="nav-link" href="/contact/">Contact</a>
+              </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+    <!-- Main Content -->
+    <main>
+      <div class="reading-progress" aria-hidden="true"><span></span></div>
+
+<div class="container">
+  <div class="row">
+    <div class="col-lg-8">
+      <article class="post">
+        <header class="article-header">
+          <h1 class="article-title">DuckDB 2.0 LTS and DuckLake 1.1 for Data Architects: Server Mode, a New Parser and a Lakehouse with a SQL Catalog</h1>
+          <div class="article-meta">
+            <span><i class="far fa-calendar-alt mr-1"></i> 28 Oct 2026</span>
+            <span class="ml-3"><i class="far fa-clock mr-1"></i> 12 min read</span>
+            
+            <span class="ml-3">
+              <i class="far fa-folder-open mr-1"></i><a href="/categories/#database-technology">Database Technology</a>, <a href="/categories/#data-engineering">Data Engineering</a></span>
+            
+          </div>
+        </header>
+
+        
+        <div class="article-image mb-4 is-cover">
+          <img src="/img/covers/duckdb-2-0-ducklake.svg?v=mxs2v7du" alt="" class="img-fluid w-100">
+        </div>
+        
+
+        <div class="article-content">
+          <p>DuckDB 2.0.0 “Cinnamon Teal” was released on 21 October 2026 as a long-term support (LTS) release. The project calls it “above all a feature release”. DuckDB is an in-process analytical database (it runs inside the application as a library, with no server), and the largest change is that it can now also act as a server: the Quack protocol and the new <code>CONNECT</code> statement let one instance run queries on another. DuckLake 1.1, a new version of the lakehouse format maintained by the same team, shipped the same day.</p>
+<p>This post covers what affects architecture decisions: server mode, the new SQL parser, asynchronous I/O, <code>NEAREST</code> joins, the agent mode of the command-line client (CLI), the breaking changes and the support policy. It then looks at DuckLake, a lakehouse format whose catalog is a SQL database, compares it with Iceberg-style catalogs, and ends with an upgrade checklist and open questions. Statuses are as of late October 2026.</p>
+<p>All sources are public and linked at the end: the release announcement, the August preview post, the DuckDB 2.0 documentation and the DuckLake site. I did not run or benchmark DuckDB 2.0 or DuckLake 1.1 for this post; the snippets follow the documented syntax but were not run on a live system. Every performance figure quoted is the project’s own.</p>
+<h2 id="1-the-release-at-a-glance" tabindex="-1">1. The release at a glance <a class="direct-link" href="#1-the-release-at-a-glance" aria-hidden="true"></a></h2>
+<p>The August preview announced “a small number of carefully chosen breaking changes”. Sections 2 to 6 cover what is new, sections 7 and 8 the breaking changes and the support policy, and section 9 DuckLake. The announcement also describes features I leave out: a first-class <code>VARIANT</code> type for semi-structured data, triggers, data-modifying CTEs, nested schemas, self-hosted extension repositories (still a work in progress) and a C API v2 that is “not yet stable”.</p>
+<h2 id="2-quack-and-connect-duckdb-as-a-server" tabindex="-1">2. Quack and CONNECT: DuckDB as a server <a class="direct-link" href="#2-quack-and-connect-duckdb-as-a-server" aria-hidden="true"></a></h2>
+<h3 id="2-1-what-quack-is" tabindex="-1">2.1 What Quack is <a class="direct-link" href="#2-1-what-quack-is" aria-hidden="true"></a></h3>
+<p>Quack is DuckDB’s native client-server protocol. The documentation says it “turns a DuckDB instance into a server that other DuckDB instances (clients) can connect to over HTTP.” It became a core extension in 1.5.3; the 2.0 announcement says the release “ships a polished version of the Quack protocol” and adds the <code>CONNECT</code> statement on top.</p>
+<p>The default port is 9494 and the server listens on <code>localhost</code> only:</p>
+<pre class="code-block language-sql"><code class=" language-sql"><span class="token comment">-- Server side, from the docs</span>
+<span class="token keyword">CALL</span> quack_serve<span class="token punctuation">(</span>token <span class="token operator">=</span> <span class="token string">'my_token'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token comment">-- Client side</span>
+ATTACH <span class="token string">'quack:localhost'</span> <span class="token keyword">AS</span> qk <span class="token punctuation">(</span>TOKEN <span class="token string">'my_token'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token keyword">CONNECT</span> qk<span class="token punctuation">;</span>
+<span class="token keyword">SELECT</span> <span class="token function">count</span><span class="token punctuation">(</span><span class="token operator">*</span><span class="token punctuation">)</span> <span class="token keyword">FROM</span> events<span class="token punctuation">;</span>   <span class="token comment">-- executes on the server, results stream back</span>
+DISCONNECT<span class="token punctuation">;</span>
+</code></pre><p>In the CLI, <code>duckdb analytics.duckdb -serve</code> serves a database file and <code>duckdb -connect</code> connects to the local server.</p>
+<h3 id="2-2-three-ways-to-be-a-client" tabindex="-1">2.2 Three ways to be a client <a class="direct-link" href="#2-2-three-ways-to-be-a-client" aria-hidden="true"></a></h3>
+<p>The Quack overview lists three client methods:</p>
+<ul>
+<li><strong><code>ATTACH</code> then <code>CONNECT</code></strong> (the recommended one): the whole session is routed to the remote. Queries that do not explicitly name another database run on the server.</li>
+<li><strong><code>ATTACH</code> alone</strong>: the remote appears as one more catalog, queried with qualified names next to local data.</li>
+<li><strong><code>quack_query(uri, query)</code></strong>: a stateless function for a single query.</li>
+</ul>
+<p><code>CONNECT</code> also accepts PostgreSQL and MySQL connection strings, where a new remote pushdown optimizer, in the announcement’s words, “ships queries directly to the remote server instead of pulling tables over the wire”:</p>
+<pre class="code-block language-sql"><code class=" language-sql"><span class="token comment">-- From the CONNECT docs</span>
+<span class="token keyword">CONNECT</span> <span class="token string">'postgres:dbname=mydb host=localhost'</span><span class="token punctuation">;</span>
+<span class="token keyword">SELECT</span> <span class="token function">count</span><span class="token punctuation">(</span><span class="token operator">*</span><span class="token punctuation">)</span> <span class="token keyword">FROM</span> orders<span class="token punctuation">;</span>   <span class="token comment">-- runs on the PostgreSQL server</span>
+DISCONNECT<span class="token punctuation">;</span>
+</code></pre><h3 id="2-3-security-model" tabindex="-1">2.3 Security model <a class="direct-link" href="#2-3-security-model" aria-hidden="true"></a></h3>
+<p>The security page states that a Quack server exposes the full SQL surface of the instance; the defaults only prevent accidental exposure:</p>
+<ul>
+<li><strong>Network</strong>: binding to a non-local hostname requires <code>allow_other_hostname = true</code>, which the announcement calls “only meant for testing”. The recommendation is to keep the server on <code>localhost</code> behind a TLS-terminating reverse proxy and never expose it directly to the internet.</li>
+<li><strong>Authentication</strong>: a shared token by default, passed with the <code>TOKEN</code> option or a <code>quack</code> secret. It can be replaced through the <code>quack_authentication_function</code> setting.</li>
+<li><strong>Authorization</strong>: permissive by default. A callback set in <code>quack_authorization_function</code> receives each query and can reject or rewrite it. The docs warn that a regex prefix check is not a robust read-only filter.</li>
+</ul>
+<p>There is no built-in user and role model, and the security page does not mention row-level or column-level security. The pages I read do not describe behaviour under many concurrent writers or a high-availability setup. Quack makes DuckDB a shareable query service for a team or an application backend; it does not turn it into a multi-tenant warehouse with governance.</p>
+<h2 id="3-a-new-extensible-sql-parser" tabindex="-1">3. A new, extensible SQL parser <a class="direct-link" href="#3-a-new-extensible-sql-parser" aria-hidden="true"></a></h2>
+<p>Until 2.0, DuckDB parsed SQL with a parser derived from PostgreSQL’s, generated by YACC/Bison. The default is now a parser based on <strong>PEG</strong> (parsing expression grammars, a way to describe a language as ordered rules that can be composed at run time). It shipped as experimental in 1.5. The documentation gives three benefits: better autocomplete suggestions, error messages with precise source locations, and a grammar that extensions can extend with new rules and new SQL syntax.</p>
+<p>The SQL dialect is meant to be unchanged, but the migration guide lists expressions that now return different results without an error:</p>
+<ul>
+<li><code>~</code> and <code>!~</code> do partial regex matching, as in PostgreSQL, so <code>'abc' ~ 'b'</code> is now <code>true</code>.</li>
+<li>Factorial binds more tightly: <code>2 * 3!</code> returns <code>12</code>, not <code>720</code>.</li>
+<li><code>X'...'</code> and <code>B'...'</code> literals produce <code>BLOB</code> and <code>BITSTRING</code> values, not <code>VARCHAR</code>.</li>
+</ul>
+<p>The old parser remains available as a best-effort fallback:</p>
+<pre class="code-block language-sql"><code class=" language-sql">INSTALL <span class="token operator">AND</span> <span class="token keyword">LOAD</span> legacy_parser<span class="token punctuation">;</span>
+<span class="token keyword">SET</span> enable_legacy_parser <span class="token operator">=</span> <span class="token boolean">true</span><span class="token punctuation">;</span>
+</code></pre><h2 id="4-asynchronous-i-o" tabindex="-1">4. Asynchronous I/O <a class="direct-link" href="#4-asynchronous-i-o" aria-hidden="true"></a></h2>
+<p>Previously, a worker thread that needed data issued a read and waited. DuckDB 2.0 works by “issuing reads in the background and keeping multiple requests in flight”. The I/O documentation says it helps most when synchronous reads do not saturate the available bandwidth, as on object storage such as S3. It applies to Parquet, to uncompressed seekable UTF-8 CSV files and to DuckDB’s own format, including through DuckLake. JSON still uses synchronous I/O.</p>
+<p>Two settings control it. <code>async_threads</code> sizes a separate pool for blocking I/O (default: four times the system thread count, capped at 256). <code>read_ahead_depth</code> controls how many upcoming scan jobs, such as Parquet row groups, are fetched in advance (default <code>-1</code>, bounded only by memory; <code>0</code> turns it off).</p>
+<pre class="code-block language-sql"><code class=" language-sql"><span class="token comment">-- Illustrative, from the I/O docs</span>
+<span class="token keyword">SET</span> async_threads <span class="token operator">=</span> <span class="token number">48</span><span class="token punctuation">;</span>
+<span class="token keyword">SET</span> read_ahead_depth <span class="token operator">=</span> <span class="token number">5</span><span class="token punctuation">;</span>
+</code></pre><p>The announcement shows throughput charts but no single headline figure, so I quote none.</p>
+<h2 id="5-nearest-joins" tabindex="-1">5. NEAREST joins <a class="direct-link" href="#5-nearest-joins" aria-hidden="true"></a></h2>
+<p>A <code>NEAREST</code> join, per the docs, “matches each left side row with the top-k right side rows according to a similarity or distance measure.” It expresses top-k similarity search (for example finding the closest embeddings, the vectors a model produces to represent text or images) as a join clause. The forms are <code>NEAREST k BY SIMILARITY expression</code> (higher is closer) and <code>NEAREST k BY DISTANCE expression</code> (lower is closer), optionally prefixed with <code>APPROX</code>:</p>
+<pre class="code-block language-sql"><code class=" language-sql"><span class="token comment">-- From the FROM clause docs</span>
+<span class="token keyword">SELECT</span> q<span class="token punctuation">.</span>user_id<span class="token punctuation">,</span> t<span class="token punctuation">.</span>product_id
+<span class="token keyword">FROM</span> users q
+    <span class="token keyword">INNER</span> <span class="token keyword">JOIN</span> products t APPROX NEAREST <span class="token number">2</span>
+    <span class="token keyword">BY</span> SIMILARITY array_cosine_similarity<span class="token punctuation">(</span>q<span class="token punctuation">.</span>embedding<span class="token punctuation">,</span> t<span class="token punctuation">.</span>embedding<span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre><p>The docs say <code>APPROX</code> “performs an approximate search, which can be faster for large inputs”. They do not state the algorithm, the accuracy trade-off, or whether an index is used. I would measure recall before relying on it.</p>
+<h2 id="6-agent-mode-in-the-cli" tabindex="-1">6. Agent mode in the CLI <a class="direct-link" href="#6-agent-mode-in-the-cli" aria-hidden="true"></a></h2>
+<p>The CLI now “detects when it is being run by an agent”, meaning an AI coding agent that runs shell commands and reads their output. Agent mode turns on when three conditions hold: a known agent environment variable is set (<code>AI_AGENT</code> is the example given), standard output is not a terminal, and no output mode flag such as <code>-csv</code> or <code>-json</code> is present. It can be forced with <code>-agent</code> or <code>-no-agent</code>.</p>
+<p>In this mode, results are compact Markdown tables with a row count footer, errors are JSON on stderr, and large results are truncated explicitly (by default beyond 1,000 rows or 10,000 bytes). The announcement reports that on TPC-H, agent mode “cut the amount of DuckDB output the model had to read by 59%”.</p>
+<p>A script that parses default CLI output can therefore see a different format when an agent launches it. Scripts should request <code>-csv</code> or <code>-json</code> explicitly, which also keeps agent mode off.</p>
+<h2 id="7-breaking-changes" tabindex="-1">7. Breaking changes <a class="direct-link" href="#7-breaking-changes" aria-hidden="true"></a></h2>
+<p>The announcement states: “DuckDB versions before 2.0 cannot read database files created by DuckDB 2.0.” DuckDB 2.0 reads and writes older files and leaves them in their original storage version, so the risk lies in new files shared with older processes. The table summarises the migration guide.</p>
+<table>
+<thead>
+<tr>
+<th>Change</th>
+<th>Effect</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>New default storage format (version 69)</td>
+<td>Pre-2.0 processes fail with an IO error on files created by 2.0</td>
+<td>Pin the version while 1.x readers remain</td>
+</tr>
+<tr>
+<td>Single-arrow lambdas (<code>x -&gt; x + 1</code>) disabled</td>
+<td>Queries fail; syntax and flag removed in 2.1</td>
+<td>Rewrite to <code>lambda x : x + 1</code></td>
+</tr>
+<tr>
+<td>PEG parser</td>
+<td><code>~</code>, <code>!</code> and <code>X'...'</code> literals behave differently</td>
+<td>Search code for these; test with both parsers</td>
+</tr>
+<tr>
+<td>Errors inside explicit transactions</td>
+<td>Any error aborts the transaction until <code>ROLLBACK</code></td>
+<td>Review code that continues after an error</td>
+</tr>
+<tr>
+<td>Integer <code>//</code> and <code>%</code> by zero</td>
+<td>Raise an error, no longer <code>NULL</code></td>
+<td>Use <code>TRY(...)</code> or <code>error_on_division_by_zero</code></td>
+</tr>
+<tr>
+<td>S3 credentials in URL parameters</td>
+<td>Disabled</td>
+<td>Use secrets</td>
+</tr>
+<tr>
+<td>Python client</td>
+<td>Requires Python 3.11 or newer, several API changes</td>
+<td>Read the Python migration guide</td>
+</tr>
+</tbody>
+</table>
+<p>Storage pinning is the item I would handle first, because one upgraded writer can lock every older reader out of a shared file:</p>
+<pre class="code-block language-sql"><code class=" language-sql"><span class="token comment">-- Keep a new file readable by 1.x</span>
+ATTACH <span class="token string">'file.db'</span> <span class="token punctuation">(</span>STORAGE_VERSION <span class="token string">'v1.5.6'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+<span class="token comment">-- Temporary escape hatch for old lambdas (removed in 2.1)</span>
+<span class="token keyword">SET</span> lambda_syntax <span class="token operator">=</span> <span class="token string">'enable_single_arrow'</span><span class="token punctuation">;</span>
+</code></pre><p>Converting an existing file to the new format is an explicit step (<code>EXPORT DATABASE</code> with the old binary, <code>IMPORT DATABASE</code> with the new one, or <code>COPY FROM DATABASE</code>). Also note that <code>osx_amd64</code> (Intel macOS) is being phased out, with removal planned for 2.1.</p>
+<h2 id="8-lts-and-support-policy" tabindex="-1">8. LTS and support policy <a class="direct-link" href="#8-lts-and-support-policy" aria-hidden="true"></a></h2>
+<p>The announcement states: “DuckDB 2.0 is a long-term support (LTS) release with support until at least October 2027.” The release calendar describes the general policy: starting with v1.4.0, every other DuckDB version is an LTS edition, with one year of community support. Two exceptions apply now. DuckDB 1.4, the previous LTS, is supported until 17 November 2026. DuckDB 1.5, not an LTS, has its support extended to March 2027.</p>
+<p>The migration guide advises that mission-critical workloads consider waiting for the early patch releases, and recommends a shadow system that replays the existing workload on 2.0.0 before production is switched.</p>
+<h2 id="9-ducklake-a-lakehouse-format-with-a-sql-catalog" tabindex="-1">9. DuckLake: a lakehouse format with a SQL catalog <a class="direct-link" href="#9-ducklake-a-lakehouse-format-with-a-sql-catalog" aria-hidden="true"></a></h2>
+<h3 id="9-1-the-design" tabindex="-1">9.1 The design <a class="direct-link" href="#9-1-the-design" aria-hidden="true"></a></h3>
+<p>A <strong>lakehouse format</strong> (or open table format) adds table semantics, such as transactions, snapshots and schema evolution, on top of data files in object storage. Apache Iceberg and Delta Lake store their metadata as files next to the data, and then rely on a <strong>catalog</strong> service to say which metadata file is current. DuckLake’s manifesto, published in May 2025, argues that once a database is needed for the catalog anyway, all metadata should live in it. In DuckLake, data stays in Parquet files and every piece of metadata (snapshots, file lists, statistics, schemas) is a row in ordinary SQL tables. A commit is a SQL transaction, which gives ACID transactions across several tables.</p>
+<p>DuckLake 1.0 was released on 13 April 2026 as “a production-ready release with guaranteed backward-compatibility”. The specification and the extension are MIT-licensed. Small writes can be inlined in the catalog to avoid small files (on by default, with a threshold of 10 rows in 1.0), and deletion vectors follow the Iceberg v3 approach (experimental in 1.0).</p>
+<pre class="code-block language-sql"><code class=" language-sql"><span class="token comment">-- From the DuckLake docs: PostgreSQL as the catalog database</span>
+INSTALL ducklake<span class="token punctuation">;</span>
+INSTALL postgres<span class="token punctuation">;</span>
+ATTACH <span class="token string">'ducklake:postgres:dbname=ducklake_catalog host=localhost'</span> <span class="token keyword">AS</span> my_ducklake
+    <span class="token punctuation">(</span>DATA_PATH <span class="token string">'data_files/'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token keyword">USE</span> my_ducklake<span class="token punctuation">;</span>
+</code></pre><p>The choice of catalog database determines concurrency. A DuckDB file suits a single client. SQLite allows several local clients with one writer at a time. PostgreSQL (12 or newer) is the option the docs recommend for a multi-user lakehouse. MySQL is listed but not recommended.</p>
+<h3 id="9-2-what-1-1-adds" tabindex="-1">9.2 What 1.1 adds <a class="direct-link" href="#9-2-what-1-1-adds" aria-hidden="true"></a></h3>
+<p>DuckLake 1.1 was released on 21 October 2026 and requires DuckDB 2.0.0 or later. The new extension still reads and writes 1.0 catalogs, and migration to the 1.1 specification is opt-in:</p>
+<pre class="code-block language-sql"><code class=" language-sql">ATTACH <span class="token string">'ducklake:metadata.ducklake'</span> <span class="token keyword">AS</span> lake <span class="token punctuation">(</span>AUTOMATIC_MIGRATION <span class="token boolean">true</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+</code></pre><p>The post advises backing up the catalog and testing first. Features that need the migrated catalog include nested schemas, <code>VARIANT</code> inlining for PostgreSQL and SQLite catalogs, and partition transforms that follow the Iceberg convention. Better file pruning and finer compaction control work without migrating.</p>
+<p>The post reports “more than 200 bug fixes” since 1.0 and faster catalog operations. On one laptop with a local PostgreSQL 17, attaching and listing 10,000 tables on a PostgreSQL catalog went from 21.8 s to 0.82 s, and committing 100,000 inlined rows from 12.8 s to 0.13 s. A remote catalog adds network latency.</p>
+<h3 id="9-3-compared-with-iceberg-style-catalogs" tabindex="-1">9.3 Compared with Iceberg-style catalogs <a class="direct-link" href="#9-3-compared-with-iceberg-style-catalogs" aria-hidden="true"></a></h3>
+<p>The DuckLake FAQ gives the right unit of comparison: “DuckLake is similar to Delta Lake with Unity Catalog and Iceberg with Lakekeeper or Polaris.” It is a format plus a catalog, not a format alone.</p>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>DuckLake</th>
+<th>Iceberg with a REST catalog</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Where metadata lives</td>
+<td>Rows in a SQL database</td>
+<td>Metadata files in object storage; the catalog tracks the current one</td>
+</tr>
+<tr>
+<td>Catalog interface</td>
+<td>SQL on the catalog database, no separate service</td>
+<td>A catalog service with an HTTP API</td>
+</tr>
+<tr>
+<td>Multi-table transactions</td>
+<td>Yes, one SQL transaction</td>
+<td>The manifesto says Iceberg and Delta “only really know about a single table”</td>
+</tr>
+<tr>
+<td>Small, frequent writes</td>
+<td>Inlined in the catalog, flushed to Parquet later</td>
+<td>Each commit writes new metadata files; compaction needed</td>
+</tr>
+<tr>
+<td>Access control</td>
+<td>Delegated to the catalog database and to storage</td>
+<td>Provided by the catalog service</td>
+</tr>
+<tr>
+<td>Engines</td>
+<td>DuckDB is the reference; the 1.0 post lists early DataFusion, Spark, Trino and Pandas implementations</td>
+<td>A much wider set of engines and vendors</td>
+</tr>
+</tbody>
+</table>
+<p>Three caveats apply. First, the manifesto is DuckLake’s own argument. Second, the catalog database becomes a critical component that needs backups, access rules and capacity planning. DuckLake tables also have no indexes, primary keys, foreign keys, or <code>UNIQUE</code> and <code>CHECK</code> constraints. Third, ecosystem breadth is the main cost: if several engines from different vendors must write the same tables, Iceberg remains the safer choice as of late October 2026. The two are not exclusive: the FAQ says data can be copied from DuckLake to Iceberg, and DuckDB 2.0 also improves its Iceberg and Delta extensions.</p>
+<h2 id="10-adoption-guidance" tabindex="-1">10. Adoption guidance <a class="direct-link" href="#10-adoption-guidance" aria-hidden="true"></a></h2>
+<h3 id="10-1-when-to-adopt" tabindex="-1">10.1 When to adopt <a class="direct-link" href="#10-1-when-to-adopt" aria-hidden="true"></a></h3>
+<ul>
+<li><strong>New projects</strong>: start on 2.0, the LTS line.</li>
+<li><strong>Workloads on 1.4</strong>: support ends on 17 November 2026. Move to 2.0 after a shadow run, or to 1.5 as an intermediate step.</li>
+<li><strong>Workloads on 1.5 with shared database files</strong>: no urgency before March 2027. Upgrade readers first and pin <code>STORAGE_VERSION</code> until every process runs 2.0.</li>
+<li><strong>Quack</strong>: for a team server or application backend on a private network, behind a reverse proxy. Not a substitute for a warehouse with users and roles.</li>
+<li><strong>DuckLake</strong>: when DuckDB is the main engine, a PostgreSQL catalog can be operated properly, and small writes or multi-table transactions matter. Prefer Iceberg when engine diversity comes first.</li>
+</ul>
+<h3 id="10-2-upgrade-checklist" tabindex="-1">10.2 Upgrade checklist <a class="direct-link" href="#10-2-upgrade-checklist" aria-hidden="true"></a></h3>
+<ol>
+<li>Read the full migration guide, not only this summary.</li>
+<li>Inventory every process that opens each shared database file, with its DuckDB version.</li>
+<li>Search SQL for <code>-&gt;</code> lambdas, <code>~</code>, <code>!~</code>, <code>!</code>, <code>X'...'</code>, <code>//</code> and <code>%</code>.</li>
+<li>Review code that continues after an error inside an explicit transaction.</li>
+<li>Replace S3 URL parameters with secrets; check Python versions.</li>
+<li>Make scripts that parse CLI output request <code>-csv</code> or <code>-json</code> explicitly.</li>
+<li>Run the workload on a shadow system with 2.0.0 and compare results, not only run times.</li>
+<li>Convert files to the new storage format one by one, keeping the old file until validated.</li>
+<li>For DuckLake, back up the catalog, upgrade the extension first, and enable <code>AUTOMATIC_MIGRATION</code> only after testing.</li>
+</ol>
+<h3 id="10-3-open-questions" tabindex="-1">10.3 Open questions <a class="direct-link" href="#10-3-open-questions" aria-hidden="true"></a></h3>
+<p>Open questions remain. How Quack behaves under many concurrent writers, and what a high-availability setup looks like, is not described in the pages I read. The algorithm and accuracy of <code>APPROX NEAREST</code> are not documented. The async I/O gains will depend on storage, network and file layout. For DuckLake, the maturity of the non-DuckDB implementations and the behaviour of a remote PostgreSQL catalog under heavy concurrent commits will only become clear from production reports.</p>
+<h2 id="sources" tabindex="-1">Sources <a class="direct-link" href="#sources" aria-hidden="true"></a></h2>
+<ul>
+<li><a href="https://duckdb.org/2026/10/21/announcing-duckdb-200">Announcing DuckDB 2.0.0 (official announcement, 21 October 2026)</a></li>
+<li><a href="https://duckdb.org/2026/08/17/duckdb-20-highlights">A Preview of DuckDB v2.0 (17 August 2026)</a></li>
+<li><a href="https://duckdb.org/docs/2.0/operations_manual/migration.html">Migrating to DuckDB 2.0 (migration guide)</a></li>
+<li><a href="https://duckdb.org/release_calendar">DuckDB release calendar and support policy</a></li>
+<li><a href="https://duckdb.org/docs/2.0/quack/overview">Quack Remote Protocol: overview</a></li>
+<li><a href="https://www.duckdb.org/docs/2.0/quack/security">Quack security</a></li>
+<li><a href="https://duckdb.org/docs/2.0/sql/statements/connect.html">CONNECT and DISCONNECT statements</a></li>
+<li><a href="https://duckdb.org/docs/2.0/clients/cli/arguments.html">CLI arguments</a></li>
+<li><a href="https://duckdb.org/docs/2.0/clients/cli/agent_mode.html">CLI agent mode</a></li>
+<li><a href="https://duckdb.org/docs/2.0/sql/peg_parser.html">PEG parser</a></li>
+<li><a href="https://duckdb.org/docs/2.0/data/io.html">Asynchronous I/O</a></li>
+<li><a href="https://duckdb.org/docs/2.0/sql/query_syntax/from">FROM and JOIN clauses, including NEAREST joins</a></li>
+<li><a href="https://duckdb.org/docs/2.0/internals/storage.html">Storage versions and format</a></li>
+<li><a href="https://duckdb.org/docs/2.0/core_extensions/ducklake.html">DuckLake extension (DuckDB 2.0 docs)</a></li>
+<li><a href="https://ducklake.select/2026/04/13/ducklake-10/">DuckLake v1.0 announcement (13 April 2026)</a></li>
+<li><a href="https://ducklake.select/2026/10/21/ducklake-11/">What’s New in DuckLake 1.1 (21 October 2026)</a></li>
+<li><a href="https://ducklake.select/manifesto/">DuckLake manifesto</a></li>
+<li><a href="https://ducklake.select/faq">DuckLake FAQ</a></li>
+<li><a href="https://ducklake.select/docs/stable/duckdb/introduction">DuckLake: introduction to the DuckDB extension</a></li>
+<li><a href="https://ducklake.select/docs/stable/duckdb/usage/choosing_a_catalog_database">DuckLake: choosing a catalog database</a></li>
+<li><a href="https://ducklake.select/docs/stable/duckdb/unsupported_features">DuckLake: unsupported features</a></li>
+</ul>
+
+        </div>
+
+        
+
+        <nav class="article-navigation">
+          
+            
+            
+
+            <div class="article-navigation-prev">
+              
+                <span class="article-navigation-label">Previous Article</span>
+                <a href="/_posts/2026-12-11-llm-inference-kubernetes-llm-d/">Distributed LLM Inference on Kubernetes at the End of 2026: Inference Gateways, llm-d 1.0 and GKE</a>
+              
+            </div>
+
+            <div class="article-navigation-next text-right">
+              
+                <span class="article-navigation-label">Next Article</span>
+                <a href="/_posts/2025-02-28-bigquery-gcp-advanced/">BigQuery: Advanced Data Management on GCP</a>
+              
+            </div>
+          
+        </nav>
+      </article>
+    </div>
+
+    <div class="col-lg-4">
+      <aside class="sidebar">
+        <div class="sidebar-sticky">
+          <nav class="sidebar-box toc-box" aria-label="Table of contents" hidden>
+            <h3 class="sidebar-title">On this page</h3>
+            <ol class="toc-list"></ol>
+          </nav>
+          <div class="sidebar-box">
+            <h3 class="sidebar-title">About</h3>
+            <p>Modern cloud, data, and AI architecture</p>
+            <a href="/about/" class="btn btn-outline-primary btn-sm">Learn more</a>
+          </div>
+          
+          <div class="sidebar-box">
+            <h3 class="sidebar-title">Stay Connected</h3>
+            <div class="social-media">
+              <a href="https://github.com/AbdelfattahAbouelaoualim" target="_blank" title="GitHub">
+                <i class="fab fa-github"></i>
+              </a>
+              <a href="https://www.linkedin.com/in/ia-ds-bg/" target="_blank" title="LinkedIn">
+                <i class="fab fa-linkedin-in"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div> 
+<script>
+(function () {
+  var content = document.querySelector('.article-content');
+  if (!content) return;
+  // reading progress
+  var bar = document.querySelector('.reading-progress span');
+  function progress() {
+    var r = content.getBoundingClientRect();
+    var total = content.offsetHeight - window.innerHeight;
+    var p = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 1;
+    if (bar) bar.style.transform = 'scaleX(' + p + ')';
+  }
+  window.addEventListener('scroll', progress, { passive: true });
+  window.addEventListener('resize', progress);
+  progress();
+  // table of contents
+  var heads = Array.prototype.slice.call(content.querySelectorAll('h2'));
+  var box = document.querySelector('.toc-box'), list = box && box.querySelector('.toc-list');
+  if (!list || heads.length < 3) return;
+  heads.forEach(function (h, i) {
+    if (!h.id) h.id = 'section-' + (i + 1);
+    var li = document.createElement('li'), a = document.createElement('a');
+    a.href = '#' + h.id;
+    a.textContent = h.textContent.replace(/#\s*$/, '').trim().replace(/^\d+[.)]\s*/, '');
+    li.appendChild(a); list.appendChild(li);
+  });
+  box.hidden = false;
+  var links = list.querySelectorAll('a');
+  function spy() {
+    var idx = 0;
+    heads.forEach(function (h, i) { if (h.getBoundingClientRect().top < 140) idx = i; });
+    links.forEach(function (l, i) { l.classList.toggle('active', i === idx); });
+  }
+  window.addEventListener('scroll', spy, { passive: true });
+  spy();
+})();
+</script>
+
+    </main>
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="container">
+        <div class="row">
+          <div class="col-lg-4 mb-4">
+            <h5>About</h5>
+            <p>Modern cloud, data, and AI architecture</p>
+            <div class="social-media mt-3">
+              <a href="https://github.com/AbdelfattahAbouelaoualim" target="_blank" title="GitHub">
+                <i class="fab fa-github"></i>
+              </a>
+              <a href="https://www.linkedin.com/in/ia-ds-bg/" target="_blank" title="LinkedIn">
+                <i class="fab fa-linkedin-in"></i>
+              </a>
+            </div>
+          </div>
+          <div class="col-lg-4 mb-4">
+            <h5>Quick Links</h5>
+            <ul>
+                <li>
+                  <a href="/">Home</a>
+                </li>
+                <li>
+                  <a href="/about/">About</a>
+                </li>
+                <li>
+                  <a href="/author/">Author</a>
+                </li>
+                <li>
+                  <a href="/contact/">Contact</a>
+                </li>
+            </ul>
+          </div>
+          <div class="col-lg-4">
+            <h5>Categories</h5>
+            <ul>
+                
+                  <li>
+                    <a href="/categories/#computer-science">Computer Science</a>
+                  </li>
+                
+                
+                  <li>
+                    <a href="/categories/#data-engineering">Data Engineering</a>
+                  </li>
+                
+                
+                  <li>
+                    <a href="/categories/#mathematics">Mathematics</a>
+                  </li>
+                
+                
+                  <li>
+                    <a href="/categories/#graph-theory">Graph Theory</a>
+                  </li>
+                
+                
+                  <li>
+                    <a href="/categories/#machine-learning">Machine Learning</a>
+                  </li>
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <p>&copy; 2026 The Architect · Built with Eleventy</p>
+        </div>
+      </div>
+    </footer>
+    <!-- Back to Top Button -->
+    <div id="back-to-top" class="d-none">
+      <a href="#" class="btn btn-primary btn-sm rounded-circle">
+        <i class="fas fa-arrow-up"></i>
+      </a>
+    </div>
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      // Back to top button
+      $(window).scroll(function () {
+        if ($(this).scrollTop() > 300) {
+          $('#back-to-top').removeClass('d-none').addClass('d-block');
+        } else {
+          $('#back-to-top').removeClass('d-block').addClass('d-none');
+        }
+      });
+      $('#back-to-top a').click(function (e) {
+        e.preventDefault();
+        $('html, body').animate({
+          scrollTop: 0
+        }, 300);
+        return false;
+      });
+    </script>
+  </body>
+</html>

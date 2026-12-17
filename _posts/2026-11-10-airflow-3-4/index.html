@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apache Airflow 3.4 for Data Platform Architects: Task Loops, Dags Beyond Python, AI Tasks and the Upgrade Traps | The Architect</title>
+    <meta name="description" content="What Airflow 3.4.0 changes for platform teams: task loops, Dags in TypeScript, Java, Go and YAML, the Common AI provider, Dag draining, AssetAndTimeSchedule, and the upgrade-sensitive changes."> <!-- CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+    <link rel="stylesheet" href="/css/theme-architect.css?v=mxs2v7du">
+     <!-- Prism CSS for code syntax highlighting -->
+    <link
+    rel="stylesheet" href="/css/prism.css?v=mxs2v7du"> <!-- Favicons -->
+    <link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon-16x16.png">
+    <link rel="manifest" href="/site.webmanifest">
+    <link rel="canonical" href="https://www.thearchitect.page/_posts/2026-11-10-airflow-3-4/">
+    <link rel="alternate" type="application/atom+xml" href="/feed.xml" title="The Architect">
+    <meta property="og:site_name" content="The Architect">
+    <meta property="og:title" content="Apache Airflow 3.4 for Data Platform Architects: Task Loops, Dags Beyond Python, AI Tasks and the Upgrade Traps">
+    <meta property="og:description" content="What Airflow 3.4.0 changes for platform teams: task loops, Dags in TypeScript, Java, Go and YAML, the Common AI provider, Dag draining, AssetAndTimeSchedule, and the upgrade-sensitive changes.">
+    <meta property="og:url" content="https://www.thearchitect.page/_posts/2026-11-10-airflow-3-4/">
+    <meta property="og:type" content="article">
+    <meta property="og:image" content="https://www.thearchitect.page/img/azuredevops.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    
+    <link rel="mask-icon" href="/img/safari-pinned-tab.svg" color="#5bbad5">
+    <link rel="shortcut icon" href="/favicon.ico?v=2" type="image/x-icon">
+    <meta name="msapplication-TileColor" content="#da532c">
+    <meta name="msapplication-config" content="/img/browserconfig.xml">
+    <meta name="theme-color" content="#0c0d10">
+  </head>
+  <body>
+    
+    
+    <a class="announcement-bar" href="/_posts/2026-12-17-ontologies-knowledge-graphs-ai/"><span class="announcement-tag">New</span> Ontologies, Knowledge Graphs and AI at the End of 2026: What an Ontology Is, and How to Use One with LLMs and Agents <span aria-hidden="true">→</span></a>
+    
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light sticky-top">
+      <div class="container">
+        <a class="navbar-brand" href="/">The Architect</a>
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-toggle="collapse"
+          data-target="#navbarNav"
+          aria-controls="navbarNav"
+          aria-expanded="false"
+          aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ml-auto">
+              <li class="nav-item ">
+                <a class="nav-link" href="/">Home</a>
+              </li>
+              <li class="nav-item ">
+                <a class="nav-link" href="/about/">About</a>
+              </li>
+              <li class="nav-item ">
+                <a class="nav-link" href="/author/">Author</a>
+              </li>
+              <li class="nav-item ">
+                <a class="nav-link" href="/contact/">Contact</a>
+              </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+    <!-- Main Content -->
+    <main>
+      <div class="reading-progress" aria-hidden="true"><span></span></div>
+
+<div class="container">
+  <div class="row">
+    <div class="col-lg-8">
+      <article class="post">
+        <header class="article-header">
+          <h1 class="article-title">Apache Airflow 3.4 for Data Platform Architects: Task Loops, Dags Beyond Python, AI Tasks and the Upgrade Traps</h1>
+          <div class="article-meta">
+            <span><i class="far fa-calendar-alt mr-1"></i> 10 Nov 2026</span>
+            <span class="ml-3"><i class="far fa-clock mr-1"></i> 12 min read</span>
+            
+            <span class="ml-3">
+              <i class="far fa-folder-open mr-1"></i><a href="/categories/#data-engineering">Data Engineering</a>, <a href="/categories/#devops">DevOps</a></span>
+            
+          </div>
+        </header>
+
+        
+        <div class="article-image mb-4 is-cover">
+          <img src="/img/covers/airflow-3-4.svg?v=mxs2v7du" alt="" class="img-fluid w-100">
+        </div>
+        
+
+        <div class="article-content">
+          <p>Apache Airflow 3.4.0 was released on 6 November 2026, four months after 3.3.0. Its headline items are task loops (a group of tasks that repeats until a condition is met), whole Dags written in TypeScript, Java, Go or YAML with no Python file, and a Common AI provider that has left incubation. The release also changes behaviour that matters on upgrade day: a new XCom table, a new default PostgreSQL driver, a different default for asset-triggered runs, and the end of Python 3.10 support.</p>
+<p>This post explains each feature, says what is stable and what is experimental as of early November 2026, then lists the upgrade-sensitive changes and gives adoption guidance, a checklist and open questions.</p>
+<p>All sources are public and linked at the end: the release announcement, the 3.4.0 release notes, the Airflow and provider documentation, and the Airflow Improvement Proposals (AIPs, the project’s design documents). I did not install or run Airflow 3.4.0 for this post; the code follows the documented syntax, and snippets marked “Illustrative” are adapted from the docs and were not run.</p>
+<h2 id="1-where-3-4-comes-from-the-3-3-recap" tabindex="-1">1. Where 3.4 comes from: the 3.3 recap <a class="direct-link" href="#1-where-3-4-comes-from-the-3-3-recap" aria-hidden="true"></a></h2>
+<p>Airflow 3.3.0 (6 July 2026) introduced four building blocks that 3.4 reuses.</p>
+<table>
+<thead>
+<tr>
+<th>3.3 feature</th>
+<th>What it is</th>
+<th>How 3.4 builds on it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Task and asset state store (AIP-103)</td>
+<td>Key-value state attached to a task instance (survives retries) or to an asset</td>
+<td>Common AI stores usage totals and its replay journal there</td>
+</tr>
+<tr>
+<td>Pluggable retry policies (AIP-105)</td>
+<td>Custom logic deciding whether and when a task retries</td>
+<td>3.4 adds <code>ChainRetryPolicy</code> to compose policies in order</td>
+</tr>
+<tr>
+<td>Asset partitioning expansion</td>
+<td>New partition mappers, time windows and wait policies</td>
+<td>3.4 changes how asset events are batched into runs (section 6)</td>
+</tr>
+<tr>
+<td>Language Task SDK (AIP-108)</td>
+<td>Task bodies in Java or Go, with the Dag still declared in Python</td>
+<td>3.4 adds TypeScript and lets the whole Dag live outside Python</td>
+</tr>
+</tbody>
+</table>
+<p>Version 3.3 also added the <code>awaiting_input</code> state for human-in-the-loop tasks, which the Common AI provider now uses for approvals.</p>
+<h2 id="2-task-loops-aip-111" tabindex="-1">2. Task loops (AIP-111) <a class="direct-link" href="#2-task-loops-aip-111" aria-hidden="true"></a></h2>
+<h3 id="2-1-what-a-loop-is" tabindex="-1">2.1 What a loop is <a class="direct-link" href="#2-1-what-a-loop-is" aria-hidden="true"></a></h3>
+<p>A Dag is a directed acyclic graph: tasks cannot point back at themselves. “Repeat these tasks until the result is good enough” had no native form. Dynamic task mapping (creating N parallel copies of a task at runtime) fans out; it does not repeat sequentially. AIP-111 names three use cases: traversing data of unknown depth (paging through a source), convergence loops in machine learning, and agentic refinement (generate, score, refine).</p>
+<p>In the words of the release notes, “a decorated task group can be repeated a number of times decided at runtime using <code>.loop()</code>”. A conditional loop behaves like <code>do ... while</code>: the body runs at least once, an optional <code>until</code> function decides whether to stop, and a mandatory <code>max_iterations</code> bounds it. Iterations run one after another.</p>
+<pre class="code-block language-python"><code class=" language-python"><span class="token comment"># Illustrative, adapted from the 3.4.0 announcement and the loops documentation</span>
+<span class="token keyword">from</span> airflow<span class="token punctuation">.</span>sdk <span class="token keyword">import</span> LoopDecision<span class="token punctuation">,</span> dag<span class="token punctuation">,</span> task<span class="token punctuation">,</span> task_group
+
+
+<span class="token decorator annotation punctuation">@dag</span><span class="token punctuation">(</span>schedule<span class="token operator">=</span><span class="token boolean">None</span><span class="token punctuation">,</span> catchup<span class="token operator">=</span><span class="token boolean">False</span><span class="token punctuation">)</span>
+<span class="token keyword">def</span> <span class="token function">refine_estimate</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">:</span>
+    <span class="token decorator annotation punctuation">@task_group</span>
+    <span class="token keyword">def</span> <span class="token function">refine</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">:</span>
+        <span class="token decorator annotation punctuation">@task</span>
+        <span class="token keyword">def</span> <span class="token function">improve</span><span class="token punctuation">(</span><span class="token operator">*</span><span class="token punctuation">,</span> loop<span class="token punctuation">)</span><span class="token punctuation">:</span>
+            <span class="token comment"># loop.index starts at 1</span>
+            estimate <span class="token operator">=</span> <span class="token number">1.0</span> <span class="token keyword">if</span> loop<span class="token punctuation">.</span>index <span class="token operator">==</span> <span class="token number">1</span> <span class="token keyword">else</span> loop<span class="token punctuation">.</span>previous<span class="token punctuation">[</span><span class="token string">"estimate"</span><span class="token punctuation">]</span>
+            <span class="token keyword">return</span> <span class="token punctuation">(</span>estimate <span class="token operator">+</span> <span class="token number">2.0</span> <span class="token operator">/</span> estimate<span class="token punctuation">)</span> <span class="token operator">/</span> <span class="token number">2.0</span>
+
+        <span class="token decorator annotation punctuation">@task</span>
+        <span class="token keyword">def</span> <span class="token function">evaluate</span><span class="token punctuation">(</span>estimate<span class="token punctuation">)</span><span class="token punctuation">:</span>
+            <span class="token keyword">return</span> <span class="token punctuation">{</span><span class="token string">"estimate"</span><span class="token punctuation">:</span> estimate<span class="token punctuation">,</span> <span class="token string">"error"</span><span class="token punctuation">:</span> <span class="token builtin">abs</span><span class="token punctuation">(</span>estimate <span class="token operator">*</span> estimate <span class="token operator">-</span> <span class="token number">2.0</span><span class="token punctuation">)</span><span class="token punctuation">}</span>
+
+        evaluate<span class="token punctuation">(</span>improve<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+
+    <span class="token keyword">def</span> <span class="token function">accurate_enough</span><span class="token punctuation">(</span><span class="token operator">*</span><span class="token punctuation">,</span> loop<span class="token punctuation">)</span><span class="token punctuation">:</span>
+        error <span class="token operator">=</span> loop<span class="token punctuation">.</span>result<span class="token punctuation">[</span><span class="token string">"error"</span><span class="token punctuation">]</span>
+        <span class="token keyword">if</span> error <span class="token operator">&lt;</span> <span class="token number">0.000001</span><span class="token punctuation">:</span>
+            <span class="token keyword">return</span> LoopDecision<span class="token punctuation">(</span>stop<span class="token operator">=</span><span class="token boolean">True</span><span class="token punctuation">,</span> reason<span class="token operator">=</span><span class="token string-interpolation"><span class="token string">f"converged with error </span><span class="token interpolation"><span class="token punctuation">{</span>error<span class="token punctuation">:</span><span class="token format-spec">.2g</span><span class="token punctuation">}</span></span><span class="token string">"</span></span><span class="token punctuation">)</span>
+        <span class="token keyword">return</span> LoopDecision<span class="token punctuation">(</span>stop<span class="token operator">=</span><span class="token boolean">False</span><span class="token punctuation">,</span> reason<span class="token operator">=</span><span class="token string-interpolation"><span class="token string">f"error </span><span class="token interpolation"><span class="token punctuation">{</span>error<span class="token punctuation">:</span><span class="token format-spec">.2g</span><span class="token punctuation">}</span></span><span class="token string"> still too high"</span></span><span class="token punctuation">)</span>
+
+    refine<span class="token punctuation">.</span>loop<span class="token punctuation">(</span>max_iterations<span class="token operator">=</span><span class="token number">10</span><span class="token punctuation">,</span> until<span class="token operator">=</span>accurate_enough<span class="token punctuation">)</span>
+
+
+refine_estimate<span class="token punctuation">(</span><span class="token punctuation">)</span>
+</code></pre><p>The <code>until</code> function runs in a <strong>gate task</strong> placed after the body’s last task. It returns a <code>bool</code> or a <code>LoopDecision</code>, whose optional <code>reason</code> is shown in the UI. The graph stays acyclic because iterations are created lazily: the next iteration’s task instances exist only once the gate says “continue”.</p>
+<h3 id="2-2-rules-worth-knowing-before-designing-with-loops" tabindex="-1">2.2 Rules worth knowing before designing with loops <a class="direct-link" href="#2-2-rules-worth-knowing-before-designing-with-loops" aria-hidden="true"></a></h3>
+<ul>
+<li><strong>Hitting the cap is a failure, in conditional mode.</strong> If <code>max_iterations</code> is reached without <code>until</code> being satisfied, the final gate fails. Without <code>until</code>, the loop runs exactly <code>max_iterations</code> times and succeeds.</li>
+<li><strong>Retries do not consume iterations</strong>; a retry stays inside its iteration.</li>
+<li><strong>One terminal task.</strong> The body must end in exactly one task, whose return value the gate reads as <code>loop.result</code>.</li>
+<li><strong>No nesting.</strong> Loops cannot be nested, mapped, or placed inside a mapped task group. Mapped tasks inside a loop body are allowed.</li>
+<li><strong>Clearing</strong> a task in an iteration also clears later iterations by default.</li>
+</ul>
+<p>Nothing in the loops documentation marks the feature as experimental. One dependency is covered in section 7: custom XCom backends must be adapted, or Dags using loops fail at startup.</p>
+<h2 id="3-dags-beyond-python-aip-108-and-aip-85" tabindex="-1">3. Dags beyond Python (AIP-108 and AIP-85) <a class="direct-link" href="#3-dags-beyond-python-aip-108-and-aip-85" aria-hidden="true"></a></h2>
+<h3 id="3-1-two-authoring-modes" tabindex="-1">3.1 Two authoring modes <a class="direct-link" href="#3-1-two-authoring-modes" aria-hidden="true"></a></h3>
+<p>Version 3.3 allowed a Python Dag to declare a <strong>stub task</strong>, a placeholder whose body is implemented in Java or Go and executed by a <strong>coordinator</strong> (the worker-side component that launches the foreign runtime and proxies connections, variables and XComs). That mode remains, through the <code>@task.stub</code> decorator.</p>
+<p>Version 3.4 adds the second mode: the whole Dag (schedule, tasks, dependencies) is written in TypeScript, Java or Go and built into an artifact placed in a Dag bundle (the versioned source of Dag files introduced in Airflow 3.0). This relies on AIP-85, the Dag Importer: the Dag processor no longer assumes that a Dag source is a Python file, and delegates discovery and parsing to pluggable importers.</p>
+<p>Routing is by queue. The announcement gives this configuration:</p>
+<pre class="code-block"><code class="">[sdk]
+coordinators = {
+    &quot;ts&quot;: {&quot;classpath&quot;: &quot;airflow.sdk.coordinators.node.NodeCoordinator&quot;},
+    &quot;java&quot;: {&quot;classpath&quot;: &quot;airflow.sdk.coordinators.java.JavaCoordinator&quot;},
+    &quot;go&quot;: {&quot;classpath&quot;: &quot;airflow.sdk.coordinators.executable.ExecutableCoordinator&quot;}
+  }
+queue_to_coordinator = {&quot;typescript&quot;: &quot;ts&quot;, &quot;java&quot;: &quot;java&quot;, &quot;golang&quot;: &quot;go&quot;}
+</code></pre><p>Runtime needs: Node.js 22 for TypeScript, JRE 17 for Java, nothing for Go (a native binary). For full non-Python Dags, the Dag processor itself runs the language runtime to read the artifact, so the runtime must be installed there as well as on workers.</p>
+<h3 id="3-2-what-the-language-sdks-cannot-do-yet" tabindex="-1">3.2 What the language SDKs cannot do yet <a class="direct-link" href="#3-2-what-the-language-sdks-cannot-do-yet" aria-hidden="true"></a></h3>
+<p>Supported in all three SDKs: XComs, connection and variable access, the task state store, task groups, branching and triggering another Dag. Not supported in any of them, as of 3.4.0: mapped tasks, task loops, asset definition and asset scheduling, asset inlets and outlets, retry policies, Dag params, and Dag and task callbacks. Human-in-the-loop tasks exist only in the TypeScript SDK. Anything asset-driven still needs Python.</p>
+<h3 id="3-3-yaml-dags" tabindex="-1">3.3 YAML Dags <a class="direct-link" href="#3-3-yaml-dags" aria-hidden="true"></a></h3>
+<p>The same importer framework ships a native YAML format. It is opt-in: the importer must be registered on every component that loads Dags (Dag processor, workers, and wherever <code>airflow dags</code> commands run).</p>
+<pre class="code-block"><code class="">[dag_processor]
+dag_importer_configs = [{&quot;classpath&quot;: &quot;airflow.sdk.importers.yaml_importer.YamlDagImporter&quot;}]
+</code></pre><pre class="code-block language-yaml"><code class=" language-yaml"><span class="token comment"># Illustrative, adapted from the YAML Dags documentation</span>
+<span class="token key atrule">$schema</span><span class="token punctuation">:</span> https<span class="token punctuation">:</span>//airflow.apache.org/schemas/dag/2026<span class="token punctuation">-</span>10<span class="token punctuation">-</span>30.json
+<span class="token key atrule">dag_id</span><span class="token punctuation">:</span> daily_report
+<span class="token key atrule">schedule</span><span class="token punctuation">:</span> <span class="token string">"0 3 * * *"</span>
+<span class="token key atrule">start_date</span><span class="token punctuation">:</span> <span class="token datetime number">2024-01-01</span>
+
+<span class="token key atrule">tasks</span><span class="token punctuation">:</span>
+  <span class="token punctuation">-</span> <span class="token key atrule">id</span><span class="token punctuation">:</span> extract
+    <span class="token key atrule">uses</span><span class="token punctuation">:</span> airflow.providers.standard.operators.bash.BashOperator
+    <span class="token key atrule">with</span><span class="token punctuation">:</span>
+      <span class="token key atrule">bash_command</span><span class="token punctuation">:</span> <span class="token string">"extract.sh"</span>
+
+  <span class="token punctuation">-</span> <span class="token key atrule">id</span><span class="token punctuation">:</span> publish
+    <span class="token key atrule">uses</span><span class="token punctuation">:</span> airflow.providers.standard.operators.bash.BashOperator
+    <span class="token key atrule">needs</span><span class="token punctuation">:</span> <span class="token punctuation">[</span>extract<span class="token punctuation">]</span>
+    <span class="token key atrule">with</span><span class="token punctuation">:</span>
+      <span class="token key atrule">bash_command</span><span class="token punctuation">:</span> <span class="token string">"publish.sh"</span>
+</code></pre><p>Two details from the docs deserve attention. A file without the exact <code>$schema</code> URL is skipped by default, so a typo makes the Dag silently disappear. And values are literal by default: templating must be requested per value with a marker. Documented limits: no task groups, no dynamic task mapping, no assets.</p>
+<h3 id="3-4-status" tabindex="-1">3.4 Status <a class="direct-link" href="#3-4-status" aria-hidden="true"></a></h3>
+<p>The release notes are unambiguous: “The Dag Importer framework and the language SDKs are experimental in 3.4 and their APIs may change.” The announcement also contains the sentence “All three SDKs are generally available”, while asking readers to pin exact versions of the experimental SDKs. I follow the release notes and the docs: experimental.</p>
+<h2 id="4-common-ai-provider-what-ai-agents-in-airflow-means" tabindex="-1">4. Common AI provider: what “AI agents in Airflow” means <a class="direct-link" href="#4-common-ai-provider-what-ai-agents-in-airflow-means" aria-hidden="true"></a></h2>
+<h3 id="4-1-versions-and-scope" tabindex="-1">4.1 Versions and scope <a class="direct-link" href="#4-1-versions-and-scope" aria-hidden="true"></a></h3>
+<p><code>apache-airflow-providers-common-ai</code> is a provider package, released separately from Airflow core. Its changelog shows 1.0.0 on 19 October 2026, described as the move “from incubation to production lifecycle”, and 1.1.0 on 1 November 2026, the version the 3.4.0 announcement presents. It is built on pydantic-ai, an open source agent framework.</p>
+<p>Concretely, the provider turns a model call into an ordinary Airflow task:</p>
+<ul>
+<li><code>@task.llm</code> / <code>LLMOperator</code>: one prompt, one answer, optionally a structured output validated against a Pydantic model.</li>
+<li><code>@task.agent</code> / <code>AgentOperator</code>: a model that calls tools in a loop until it has an answer. Tools come from <strong>toolsets</strong>: <code>SQLToolset</code>, <code>HookToolset</code>, <code>ObjectStorageToolset</code>, <code>MCPToolset</code> (MCP, the Model Context Protocol, is an open protocol for exposing tools to models).</li>
+</ul>
+<pre class="code-block language-python"><code class=" language-python"><span class="token comment"># Illustrative, adapted from the provider's AgentOperator documentation</span>
+<span class="token keyword">from</span> airflow<span class="token punctuation">.</span>providers<span class="token punctuation">.</span>common<span class="token punctuation">.</span>ai<span class="token punctuation">.</span>operators<span class="token punctuation">.</span>agent <span class="token keyword">import</span> AgentOperator
+<span class="token keyword">from</span> airflow<span class="token punctuation">.</span>providers<span class="token punctuation">.</span>common<span class="token punctuation">.</span>ai<span class="token punctuation">.</span>toolsets<span class="token punctuation">.</span>sql <span class="token keyword">import</span> SQLToolset
+
+AgentOperator<span class="token punctuation">(</span>
+    task_id<span class="token operator">=</span><span class="token string">"capped_agent"</span><span class="token punctuation">,</span>
+    prompt<span class="token operator">=</span><span class="token string">"What are the top 5 customers by order count?"</span><span class="token punctuation">,</span>
+    llm_conn_id<span class="token operator">=</span><span class="token string">"pydanticai_default"</span><span class="token punctuation">,</span>
+    toolsets<span class="token operator">=</span><span class="token punctuation">[</span>
+        SQLToolset<span class="token punctuation">(</span>
+            db_conn_id<span class="token operator">=</span><span class="token string">"postgres_default"</span><span class="token punctuation">,</span>
+            allowed_tables<span class="token operator">=</span><span class="token punctuation">[</span><span class="token string">"customers"</span><span class="token punctuation">,</span> <span class="token string">"orders"</span><span class="token punctuation">]</span><span class="token punctuation">,</span>
+            max_rows<span class="token operator">=</span><span class="token number">20</span><span class="token punctuation">,</span>
+        <span class="token punctuation">)</span>
+    <span class="token punctuation">]</span><span class="token punctuation">,</span>
+    usage_limits<span class="token operator">=</span><span class="token punctuation">{</span><span class="token string">"tool_calls_limit"</span><span class="token punctuation">:</span> <span class="token number">10</span><span class="token punctuation">,</span> <span class="token string">"cost_limit"</span><span class="token punctuation">:</span> <span class="token number">0.50</span><span class="token punctuation">}</span><span class="token punctuation">,</span>
+    durable<span class="token operator">=</span><span class="token boolean">True</span><span class="token punctuation">,</span>
+<span class="token punctuation">)</span>
+</code></pre><p>So “agents in Airflow” means that an agent run is a task instance: scheduled, retried, logged and limited like any other.</p>
+<h3 id="4-2-the-three-operational-features" tabindex="-1">4.2 The three operational features <a class="direct-link" href="#4-2-the-three-operational-features" aria-hidden="true"></a></h3>
+<p><strong>Usage limits.</strong> <code>usage_limits</code> caps tool calls, requests or cost. On Airflow 3.3 or later, the count is cumulative across every attempt of a task instance and stored in the task state store. The implicit default of 50 requests can therefore block a retry that would have passed alone.</p>
+<p><strong>Durable execution.</strong> With <code>durable=True</code>, each completed step (model request, tool call) is journaled; on retry, recorded steps are replayed instead of being paid for again.</p>
+<p><strong>Human approval.</strong> A tool can be marked as needing approval, or the final output can be reviewed. The task moves to <code>awaiting_input</code> and, according to the announcement, holds no worker slot while waiting.</p>
+<h3 id="4-3-stable-experimental-and-the-security-boundary" tabindex="-1">4.3 Stable, experimental, and the security boundary <a class="direct-link" href="#4-3-stable-experimental-and-the-security-boundary" aria-hidden="true"></a></h3>
+<p>The provider’s stability page defines two tiers. A stable feature “keeps its behaviour across minor releases of this provider, from version 1.0.0 on”; experimental features “can change or be removed in a minor release”. Stable: the LLM and agent operators, per-tool approval, <code>durable=True</code>, the four toolsets above, and the retry policies. Experimental: <code>SandboxToolset</code> and its backends, code mode, the LangChain and LlamaIndex hooks, and the adapters for other agent frameworks. One inconsistency: the stability page lists <code>durable=True</code> as stable, while the announcement counts step-level replay among the previews. I would treat it as experimental.</p>
+<p><code>SQLToolset</code> is read-only by default (<code>allow_writes=False</code>) and checks referenced tables against <code>allowed_tables</code>, but the page calls this an application-level guardrail, not a security boundary, to be paired with a least-privilege database role. Text read by a tool is untrusted input to the model, and MCP servers must be trusted because they can expose shell or network access.</p>
+<p>Even “stable” moves quickly: 1.1.0 changed the XCom format of agent outputs (downstream code uses <code>result[&quot;field&quot;]</code>, not <code>result.field</code>). Pin the provider version.</p>
+<h2 id="5-dag-draining" tabindex="-1">5. Dag draining <a class="direct-link" href="#5-dag-draining" aria-hidden="true"></a></h2>
+<p>Version 3.4 adds a <code>draining</code> scheduling state: stop scheduling, let what is running finish, then pause. Per the release notes, no new scheduled or asset-triggered runs are created while queued and running runs continue; explicitly triggered runs are still allowed; when the outstanding runs finish, the Dag becomes <code>paused</code>. Cancelling the drain returns it to <code>active</code>.</p>
+<p>Draining is available in the UI, in the REST API through a <code>drain_dag</code> request field and a <code>scheduling_state</code> field, and in <code>airflowctl</code>. One caveat: a paused backfill keeps the Dag in <code>draining</code> until it is resumed.</p>
+<h2 id="6-scheduling-and-ui-assetandtimeschedule-and-dag-folders" tabindex="-1">6. Scheduling and UI: AssetAndTimeSchedule and Dag folders <a class="direct-link" href="#6-scheduling-and-ui-assetandtimeschedule-and-dag-folders" aria-hidden="true"></a></h2>
+<h3 id="6-1-assetandtimeschedule" tabindex="-1">6.1 AssetAndTimeSchedule <a class="direct-link" href="#6-1-assetandtimeschedule" aria-hidden="true"></a></h3>
+<p>An <strong>asset</strong> is Airflow’s name for a piece of data a Dag produces or consumes; Dags can be scheduled on asset updates. <code>AssetOrTimeSchedule</code> already let either a timetable or assets start a run. The new <code>AssetAndTimeSchedule</code> is the AND: the Dag keeps its timetable, and a scheduled run is created only when the scheduled time has arrived and every required asset has a queued event.</p>
+<pre class="code-block language-python"><code class=" language-python"><span class="token comment"># Illustrative, adapted from the asset scheduling documentation</span>
+<span class="token keyword">from</span> airflow<span class="token punctuation">.</span>sdk <span class="token keyword">import</span> DAG<span class="token punctuation">,</span> Asset<span class="token punctuation">,</span> AssetAndTimeSchedule<span class="token punctuation">,</span> CronTriggerTimetable
+
+example_asset <span class="token operator">=</span> Asset<span class="token punctuation">(</span><span class="token string">"s3://asset/example.csv"</span><span class="token punctuation">)</span>
+
+<span class="token keyword">with</span> DAG<span class="token punctuation">(</span>
+    dag_id<span class="token operator">=</span><span class="token string">"gated_hourly_dag"</span><span class="token punctuation">,</span>
+    schedule<span class="token operator">=</span>AssetAndTimeSchedule<span class="token punctuation">(</span>
+        timetable<span class="token operator">=</span>CronTriggerTimetable<span class="token punctuation">(</span><span class="token string">"0 * * * *"</span><span class="token punctuation">,</span> timezone<span class="token operator">=</span><span class="token string">"UTC"</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+        assets<span class="token operator">=</span><span class="token punctuation">[</span>example_asset<span class="token punctuation">]</span><span class="token punctuation">,</span>
+    <span class="token punctuation">)</span><span class="token punctuation">,</span>
+<span class="token punctuation">)</span><span class="token punctuation">:</span>
+    <span class="token punctuation">.</span><span class="token punctuation">.</span><span class="token punctuation">.</span>
+</code></pre><p>If the time arrives first, no run is created; the scheduler “holds the oldest pending scheduled slot until the assets arrive”. Creating the run consumes the events. The documentation does not describe the interaction with catchup.</p>
+<h3 id="6-2-one-run-per-asset-event-by-default" tabindex="-1">6.2 One run per asset event, by default <a class="direct-link" href="#6-2-one-run-per-asset-event-by-default" aria-hidden="true"></a></h3>
+<p>For a Dag scheduled on a single asset or on an OR expression, 3.4 now creates <strong>one run per asset event</strong> instead of batching the queued events into one run. To keep the old behaviour, set <code>batch_asset_events=True</code> on the timetable or <code>[scheduler] batch_asset_events</code>, then reparse the Dags. Schedules that need several events (<code>schedule=[a, b]</code>, AND expressions) still batch. A Dag downstream of a frequently updated asset may run far more often after the upgrade, so this belongs on the upgrade checklist.</p>
+<h3 id="6-3-dag-folders" tabindex="-1">6.3 Dag folders <a class="direct-link" href="#6-3-dag-folders" aria-hidden="true"></a></h3>
+<p>This is a UI feature: “Group and filter Dags by folder on the Dags page”, which the announcement describes as a panel mirroring each bundle’s directory layout. I found no new configuration option for declaring several Dag folders; multiple code locations remain the job of Dag bundles.</p>
+<h2 id="7-upgrade-sensitive-changes" tabindex="-1">7. Upgrade-sensitive changes <a class="direct-link" href="#7-upgrade-sensitive-changes" aria-hidden="true"></a></h2>
+<p>These are the items from the “Significant Changes” section of the 3.4.0 notes that I would check first on a production platform.</p>
+<table>
+<thead>
+<tr>
+<th>Change</th>
+<th>Impact</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>New XCom rows go to an <code>xcom_v2</code> table</td>
+<td>Downgrade below 3.4.0 can be slow and can refuse to proceed</td>
+<td>Back up before upgrading; rehearse the downgrade</td>
+</tr>
+<tr>
+<td>psycopg (psycopg3) is the default PostgreSQL driver</td>
+<td><code>postgresql://</code> URLs are rewritten to <code>postgresql+psycopg://</code></td>
+<td>Test, or keep the old driver explicitly</td>
+</tr>
+<tr>
+<td>API server opens a second, async connection pool</td>
+<td>Up to twice the connections per API worker</td>
+<td>Resize PgBouncer or <code>max_connections</code></td>
+</tr>
+<tr>
+<td>Python 3.10 removed</td>
+<td>Airflow requires Python 3.11 or newer</td>
+<td>Rebuild images and virtualenvs</td>
+</tr>
+<tr>
+<td><code>[workers] max_failed_heartbeats</code> default 3 to 30</td>
+<td>It is now the whole heartbeat retry budget</td>
+<td>Review against <code>task_instance_heartbeat_timeout</code></td>
+</tr>
+<tr>
+<td><code>try_number</code> on <code>up_for_retry</code></td>
+<td>Now identifies the upcoming try</td>
+<td>Fix scripts reading the failed try (<code>try_number - 1</code>)</td>
+</tr>
+<tr>
+<td>Clearing a task discards its task state</td>
+<td>Next attempt starts fresh</td>
+<td>Pass <code>keep_task_state=True</code> where state must survive</td>
+</tr>
+<tr>
+<td>Custom XCom backends</td>
+<td>Must implement <code>store_value</code> / <code>load_value</code> for loops</td>
+<td>Update the backend before anyone writes a loop</td>
+</tr>
+</tbody>
+</table>
+<h3 id="7-1-xcom-v2-and-the-cost-of-going-back" tabindex="-1">7.1 xcom_v2 and the cost of going back <a class="direct-link" href="#7-1-xcom-v2-and-the-cost-of-going-back" aria-hidden="true"></a></h3>
+<p>The upgrade itself is not the issue; the downgrade is. Its duration depends on how many XCom rows were written after the upgrade, and it refuses to continue when it finds data it cannot map back safely. A refused downgrade can be fixed and re-run, or reversed with <code>airflow db migrate</code>. For MySQL the notes add: “On MySQL a failure after those checks leaves the schema partly downgraded, as MySQL cannot roll back DDL.” Rollback therefore gets more expensive with every day spent on 3.4: decide early, with a restorable backup.</p>
+<h3 id="7-2-postgresql-drivers-and-connection-counts" tabindex="-1">7.2 PostgreSQL drivers and connection counts <a class="direct-link" href="#7-2-postgresql-drivers-and-connection-counts" aria-hidden="true"></a></h3>
+<p>psycopg3 replaces both psycopg2 (sync) and asyncpg (async) for the metadata database. Airflow disables server-side prepared statements (<code>prepare_threshold = None</code>) so the metadata database keeps working behind PgBouncer in transaction mode. To stay on the old drivers, install <code>apache-airflow-providers-postgres[psycopg2]</code> or <code>[asyncpg]</code> and set the connection URL explicitly.</p>
+<p>Separately, the API server now uses a second, async pool sized by the same <code>sql_alchemy_pool_size</code> and <code>sql_alchemy_max_overflow</code> settings: up to twice their sum per API worker, 30 with defaults. Multiply by <code>[api] workers</code> before the upgrade.</p>
+<h3 id="7-3-smaller-items" tabindex="-1">7.3 Smaller items <a class="direct-link" href="#7-3-smaller-items" aria-hidden="true"></a></h3>
+<p>The <code>Dataset</code> alias is removed (use <code>Asset</code> from <code>airflow.sdk</code>). <code>airflow.utils.email</code> is deprecated in favour of the SMTP provider. Production images move to Docker Hardened Images on Debian 13, which can break custom base images and apt package lists. Deferred tasks with custom classes in <code>next_kwargs</code> fail on workers whose Task SDK is older than 1.2.0, which matters for rolling upgrades.</p>
+<h2 id="8-adoption-guidance-checklist-and-open-questions" tabindex="-1">8. Adoption guidance, checklist and open questions <a class="direct-link" href="#8-adoption-guidance-checklist-and-open-questions" aria-hidden="true"></a></h2>
+<h3 id="8-1-when-to-use-what" tabindex="-1">8.1 When to use what <a class="direct-link" href="#8-1-when-to-use-what" aria-hidden="true"></a></h3>
+<ul>
+<li><strong>Task loops</strong>: for bounded, sequential repetition where each pass depends on the previous one. Not for parallel fan-out, which is mapping.</li>
+<li><strong>Language SDKs and YAML Dags</strong>: pilots only. Missing asset support and the runtime on the Dag processor are the constraints to weigh.</li>
+<li><strong>Common AI</strong>: start with single-prompt tasks; add agents with a least-privilege database role, <code>usage_limits</code>, and approval on tools with side effects.</li>
+<li><strong>Draining and <code>AssetAndTimeSchedule</code></strong>: low risk, useful immediately.</li>
+</ul>
+<h3 id="8-2-upgrade-checklist" tabindex="-1">8.2 Upgrade checklist <a class="direct-link" href="#8-2-upgrade-checklist" aria-hidden="true"></a></h3>
+<ol>
+<li>Read the full Significant Changes section, not only this summary.</li>
+<li>Move every environment to Python 3.11 or newer and rebuild custom images on the new base.</li>
+<li>Back up the metadata database and rehearse both the upgrade and the downgrade on a copy, with realistic XCom volume.</li>
+<li>Decide on the PostgreSQL driver, then recompute connection limits for the second API server pool.</li>
+<li>List Dags scheduled on a single asset or an OR expression and decide on <code>batch_asset_events</code> for each.</li>
+<li>Check custom XCom backends, scripts that read <code>try_number</code>, <code>max_failed_heartbeats</code> and clearing habits (<code>keep_task_state</code>).</li>
+<li>Upgrade against the constraints file, then pin the versions of experimental SDKs and of the Common AI provider.</li>
+</ol>
+<h3 id="8-3-open-questions" tabindex="-1">8.3 Open questions <a class="direct-link" href="#8-3-open-questions" aria-hidden="true"></a></h3>
+<p>How long an <code>xcom_v2</code> downgrade takes at a given volume is not quantified. The language SDKs have no published timeline for assets, mapping or loops, and no date for leaving experimental status. The announcement and the provider docs disagree on whether durable replay is stable. Nested loops are rejected today, and AIP-111 says enabling them needs a separate proposal. The cost of running a Node.js or JVM runtime inside the Dag processor will only be known from production reports.</p>
+<h2 id="sources" tabindex="-1">Sources <a class="direct-link" href="#sources" aria-hidden="true"></a></h2>
+<ul>
+<li><a href="https://airflow.apache.org/blog/airflow-3.4.0/">Apache Airflow 3.4.0 announcement (6 November 2026)</a></li>
+<li><a href="https://airflow.apache.org/docs/apache-airflow/3.4.0/release_notes.html">Airflow 3.4.0 release notes</a></li>
+<li><a href="https://airflow.apache.org/blog/airflow-3.3.0/">Apache Airflow 3.3.0 announcement (6 July 2026)</a></li>
+<li><a href="https://airflow.apache.org/docs/apache-airflow/3.4.0/authoring-and-scheduling/loops.html">Loops (task loops documentation)</a></li>
+<li><a href="https://airflow.apache.org/docs/apache-airflow/3.4.0/authoring-and-scheduling/language-sdks/index.html">Non-Python Task SDKs</a></li>
+<li><a href="https://airflow.apache.org/docs/apache-airflow/3.4.0/authoring-and-scheduling/yaml-dags.html">Writing Dags in YAML</a></li>
+<li><a href="https://airflow.apache.org/docs/apache-airflow/3.4.0/administration-and-deployment/dag-importers.html">Dag Importers</a></li>
+<li><a href="https://airflow.apache.org/docs/apache-airflow/3.4.0/authoring-and-scheduling/asset-scheduling.html">Asset-Aware Scheduling, including AssetAndTimeSchedule</a></li>
+<li><a href="https://cwiki.apache.org/confluence/spaces/AIRFLOW/pages/440303747/AIP-111+Task+Loops">AIP-111: Task Loops</a></li>
+<li><a href="https://cwiki.apache.org/confluence/spaces/AIRFLOW/pages/315494137/AIP-85+DAG+importer">AIP-85: DAG importer</a></li>
+<li><a href="https://cwiki.apache.org/confluence/spaces/AIRFLOW/overview">Airflow Improvement Proposals index (AIP-103, AIP-105, AIP-108)</a></li>
+<li><a href="https://airflow.apache.org/docs/apache-airflow-providers-common-ai/1.1.0/changelog.html">Common AI provider 1.1.0 changelog</a></li>
+<li><a href="https://airflow.apache.org/docs/apache-airflow-providers-common-ai/1.1.0/stability.html">Common AI provider: stable and experimental features</a></li>
+<li><a href="https://airflow.apache.org/docs/apache-airflow-providers-common-ai/1.1.0/operators/agent.html">Common AI provider: agents with tools</a></li>
+<li><a href="https://airflow.apache.org/docs/apache-airflow-providers-common-ai/1.1.0/agent_security.html">Common AI provider: agent security</a></li>
+</ul>
+
+        </div>
+
+        
+
+        <nav class="article-navigation">
+          
+            
+            
+
+            <div class="article-navigation-prev">
+              
+                <span class="article-navigation-label">Previous Article</span>
+                <a href="/_posts/2026-11-14-post-quantum-tls-migration/">Post-Quantum TLS in Late 2026: What Is Standard, What Is Deployed, and What Architects Should Plan</a>
+              
+            </div>
+
+            <div class="article-navigation-next text-right">
+              
+                <span class="article-navigation-label">Next Article</span>
+                <a href="/_posts/2026-12-11-llm-inference-kubernetes-llm-d/">Distributed LLM Inference on Kubernetes at the End of 2026: Inference Gateways, llm-d 1.0 and GKE</a>
+              
+            </div>
+          
+        </nav>
+      </article>
+    </div>
+
+    <div class="col-lg-4">
+      <aside class="sidebar">
+        <div class="sidebar-sticky">
+          <nav class="sidebar-box toc-box" aria-label="Table of contents" hidden>
+            <h3 class="sidebar-title">On this page</h3>
+            <ol class="toc-list"></ol>
+          </nav>
+          <div class="sidebar-box">
+            <h3 class="sidebar-title">About</h3>
+            <p>Modern cloud, data, and AI architecture</p>
+            <a href="/about/" class="btn btn-outline-primary btn-sm">Learn more</a>
+          </div>
+          
+          <div class="sidebar-box">
+            <h3 class="sidebar-title">Stay Connected</h3>
+            <div class="social-media">
+              <a href="https://github.com/AbdelfattahAbouelaoualim" target="_blank" title="GitHub">
+                <i class="fab fa-github"></i>
+              </a>
+              <a href="https://www.linkedin.com/in/ia-ds-bg/" target="_blank" title="LinkedIn">
+                <i class="fab fa-linkedin-in"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div> 
+<script>
+(function () {
+  var content = document.querySelector('.article-content');
+  if (!content) return;
+  // reading progress
+  var bar = document.querySelector('.reading-progress span');
+  function progress() {
+    var r = content.getBoundingClientRect();
+    var total = content.offsetHeight - window.innerHeight;
+    var p = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 1;
+    if (bar) bar.style.transform = 'scaleX(' + p + ')';
+  }
+  window.addEventListener('scroll', progress, { passive: true });
+  window.addEventListener('resize', progress);
+  progress();
+  // table of contents
+  var heads = Array.prototype.slice.call(content.querySelectorAll('h2'));
+  var box = document.querySelector('.toc-box'), list = box && box.querySelector('.toc-list');
+  if (!list || heads.length < 3) return;
+  heads.forEach(function (h, i) {
+    if (!h.id) h.id = 'section-' + (i + 1);
+    var li = document.createElement('li'), a = document.createElement('a');
+    a.href = '#' + h.id;
+    a.textContent = h.textContent.replace(/#\s*$/, '').trim().replace(/^\d+[.)]\s*/, '');
+    li.appendChild(a); list.appendChild(li);
+  });
+  box.hidden = false;
+  var links = list.querySelectorAll('a');
+  function spy() {
+    var idx = 0;
+    heads.forEach(function (h, i) { if (h.getBoundingClientRect().top < 140) idx = i; });
+    links.forEach(function (l, i) { l.classList.toggle('active', i === idx); });
+  }
+  window.addEventListener('scroll', spy, { passive: true });
+  spy();
+})();
+</script>
+
+    </main>
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="container">
+        <div class="row">
+          <div class="col-lg-4 mb-4">
+            <h5>About</h5>
+            <p>Modern cloud, data, and AI architecture</p>
+            <div class="social-media mt-3">
+              <a href="https://github.com/AbdelfattahAbouelaoualim" target="_blank" title="GitHub">
+                <i class="fab fa-github"></i>
+              </a>
+              <a href="https://www.linkedin.com/in/ia-ds-bg/" target="_blank" title="LinkedIn">
+                <i class="fab fa-linkedin-in"></i>
+              </a>
+            </div>
+          </div>
+          <div class="col-lg-4 mb-4">
+            <h5>Quick Links</h5>
+            <ul>
+                <li>
+                  <a href="/">Home</a>
+                </li>
+                <li>
+                  <a href="/about/">About</a>
+                </li>
+                <li>
+                  <a href="/author/">Author</a>
+                </li>
+                <li>
+                  <a href="/contact/">Contact</a>
+                </li>
+            </ul>
+          </div>
+          <div class="col-lg-4">
+            <h5>Categories</h5>
+            <ul>
+                
+                  <li>
+                    <a href="/categories/#computer-science">Computer Science</a>
+                  </li>
+                
+                
+                  <li>
+                    <a href="/categories/#data-engineering">Data Engineering</a>
+                  </li>
+                
+                
+                  <li>
+                    <a href="/categories/#mathematics">Mathematics</a>
+                  </li>
+                
+                
+                  <li>
+                    <a href="/categories/#graph-theory">Graph Theory</a>
+                  </li>
+                
+                
+                  <li>
+                    <a href="/categories/#machine-learning">Machine Learning</a>
+                  </li>
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <p>&copy; 2026 The Architect · Built with Eleventy</p>
+        </div>
+      </div>
+    </footer>
+    <!-- Back to Top Button -->
+    <div id="back-to-top" class="d-none">
+      <a href="#" class="btn btn-primary btn-sm rounded-circle">
+        <i class="fas fa-arrow-up"></i>
+      </a>
+    </div>
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      // Back to top button
+      $(window).scroll(function () {
+        if ($(this).scrollTop() > 300) {
+          $('#back-to-top').removeClass('d-none').addClass('d-block');
+        } else {
+          $('#back-to-top').removeClass('d-block').addClass('d-none');
+        }
+      });
+      $('#back-to-top a').click(function (e) {
+        e.preventDefault();
+        $('html, body').animate({
+          scrollTop: 0
+        }, 300);
+        return false;
+      });
+    </script>
+  </body>
+</html>

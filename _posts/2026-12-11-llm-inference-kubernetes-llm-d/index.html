@@ -11,10 +11,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
-    <link rel="stylesheet" href="/css/theme-architect.css?v=mxj4fof2">
+    <link rel="stylesheet" href="/css/theme-architect.css?v=mxs2v7du">
      <!-- Prism CSS for code syntax highlighting -->
     <link
-    rel="stylesheet" href="/css/prism.css?v=mxj4fof2"> <!-- Favicons -->
+    rel="stylesheet" href="/css/prism.css?v=mxs2v7du"> <!-- Favicons -->
     <link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon-16x16.png">
@@ -38,7 +38,7 @@
   <body>
     
     
-    <a class="announcement-bar" href="/_posts/2026-12-11-ai-agents-architecture-2026/"><span class="announcement-tag">New</span> Architecture of Production AI Agents at the End of 2026: Loops, Protocols, Evaluation and Security <span aria-hidden="true">→</span></a>
+    <a class="announcement-bar" href="/_posts/2026-12-17-ontologies-knowledge-graphs-ai/"><span class="announcement-tag">New</span> Ontologies, Knowledge Graphs and AI at the End of 2026: What an Ontology Is, and How to Use One with LLMs and Agents <span aria-hidden="true">→</span></a>
     
     <!-- Navigation -->
     <nav class="navbar navbar-expand-lg navbar-light sticky-top">
@@ -83,7 +83,7 @@
         <header class="article-header">
           <h1 class="article-title">Distributed LLM Inference on Kubernetes at the End of 2026: Inference Gateways, llm-d 1.0 and GKE</h1>
           <div class="article-meta">
-            <span><i class="far fa-calendar-alt mr-1"></i> 11 Dec 2026</span>
+            <span><i class="far fa-calendar-alt mr-1"></i> 04 Nov 2026</span>
             <span class="ml-3"><i class="far fa-clock mr-1"></i> 12 min read</span>
             
             <span class="ml-3">
@@ -94,7 +94,7 @@
 
         
         <div class="article-image mb-4 is-cover">
-          <img src="/img/covers/llm-inference-kubernetes-llm-d.svg?v=mxj4fof2" alt="" class="img-fluid w-100">
+          <img src="/img/covers/llm-inference-kubernetes-llm-d.svg?v=mxs2v7du" alt="" class="img-fluid w-100">
         </div>
         
 
@@ -234,7 +234,7 @@
 <p>GKE Inference Gateway is Google’s managed implementation. Its documentation states that it “is powered by the <code>llm-d</code> Router”. Google announced it <strong>generally available on September 11, 2025</strong>.</p>
 <h3 id="6-1-single-cluster" tabindex="-1">6.1 Single cluster <a class="direct-link" href="#6-1-single-cluster" aria-hidden="true"></a></h3>
 <p>Documented features include prefix-cache-aware routing, model-aware routing from the request body, multiplexed LoRA adapters, priority-based serving, Horizontal Pod Autoscaler scaling on model server metrics (KV cache hits, GPU or TPU utilization, queue length), and Model Armor safety checks. Predicted latency-based routing is labelled <strong>Preview</strong>. There is no additional charge for the gateway itself; you pay for the underlying resources.</p>
-<p>Practical constraints from the docs, as of December 2026:</p>
+<p>Practical constraints from the docs, as of early November 2026:</p>
 <ul>
 <li>Only the <code>gke-l7-regional-external-managed</code> and <code>gke-l7-rilb</code> GatewayClasses are supported.</li>
 <li>GKE 1.32.3 or later; the v1 InferencePool CRD is installed by default from 1.34.0-gke.1626000.</li>
@@ -243,7 +243,7 @@
 </ul>
 <p>Google’s figures, all vendor claims: the GA post says prefix-aware routing “improves TTFT latency by up to 96%” at peak throughput for prefix-heavy workloads compared with other clouds. A March 2026 Google post adds, for Vertex AI, a 52% P95 latency improvement on bursty chat workloads, alongside the 35% TTFT figure quoted above.</p>
 <h3 id="6-2-multi-cluster" tabindex="-1">6.2 Multi-cluster <a class="direct-link" href="#6-2-multi-cluster" aria-hidden="true"></a></h3>
-<p>Multi-cluster GKE Inference Gateway was announced in <strong>Preview on March 18, 2026</strong>. I found no public GA announcement as of December 2026, and the docs pages I read carry no launch-stage label, so treat it as Preview until the release notes say otherwise.</p>
+<p>Multi-cluster GKE Inference Gateway was announced in <strong>Preview on March 18, 2026</strong>. I found no public GA announcement as of early November 2026, and the docs pages I read carry no launch-stage label, so treat it as Preview until the release notes say otherwise.</p>
 <p>A <strong>config cluster</strong> holds Gateway and HTTPRoute resources; <strong>target clusters</strong> run the models. Annotating an InferencePool in a target cluster with <code>networking.gke.io/export: &quot;True&quot;</code> creates a <code>GCPInferencePoolImport</code> in the config cluster, which an HTTPRoute references with <code>group: networking.gke.io</code>. The setup guide uses the <code>gke-l7-cross-regional-internal-managed-mc</code> GatewayClass and requires GKE 1.34.1-gke.1127000 or later. Limits: all clusters in the same VPC network, no Model Armor, and a 50-NEG limit per backend service that, in a typical three-zone setup with a multi-port pool, caps aggregation at two clusters.</p>
 <p>Routing across clusters uses the EPP’s metrics, such as KV cache utilization, rather than round-robin. In a September 2026 post, Google reports a three-cluster benchmark (US and Europe, an MoE model served with SGLang) in which the gateway spilled traffic to other regions once the primary cluster passed 40% KV cache utilization, added “less than 1% overhead”, and delivered “99.5% of the throughput of a direct, local cluster call”.</p>
 <h2 id="7-practical-guidance" tabindex="-1">7. Practical guidance <a class="direct-link" href="#7-practical-guidance" aria-hidden="true"></a></h2>
@@ -314,14 +314,14 @@
             <div class="article-navigation-prev">
               
                 <span class="article-navigation-label">Previous Article</span>
-                <a href="/_posts/2026-12-11-iceberg-v3-google-cloud-lakehouse/">Apache Iceberg V3 on Google Cloud Lakehouse: What the Spec Adds and What Is Actually Supported</a>
+                <a href="/_posts/2026-11-10-airflow-3-4/">Apache Airflow 3.4 for Data Platform Architects: Task Loops, Dags Beyond Python, AI Tasks and the Upgrade Traps</a>
               
             </div>
 
             <div class="article-navigation-next text-right">
               
                 <span class="article-navigation-label">Next Article</span>
-                <a href="/_posts/2026-12-11-mcp-stateless-specification-2026/">MCP Goes Stateless: What the 2026-07-28 Specification Changes for Server Architecture</a>
+                <a href="/_posts/2026-10-28-duckdb-2-0-ducklake/">DuckDB 2.0 LTS and DuckLake 1.1 for Data Architects: Server Mode, a New Parser and a Lakehouse with a SQL Catalog</a>
               
             </div>
           

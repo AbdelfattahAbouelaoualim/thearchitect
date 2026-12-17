@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kubernetes 1.38 for Platform Architects: Stable Pod-Level Resources, a Swap Trap and a Postponed cgroup Driver Change | The Architect</title>
+    <meta name="description" content="What Kubernetes v1.38 changes for people who run clusters: pod-level resources and kuberc go stable, swap on LimitedSwap nodes, removed gates and kubectl settings, EvictionRequest, DRA and upgrade checks."> <!-- CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+    <link rel="stylesheet" href="/css/theme-architect.css?v=mxs2v7du">
+     <!-- Prism CSS for code syntax highlighting -->
+    <link
+    rel="stylesheet" href="/css/prism.css?v=mxs2v7du"> <!-- Favicons -->
+    <link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon-16x16.png">
+    <link rel="manifest" href="/site.webmanifest">
+    <link rel="canonical" href="https://www.thearchitect.page/_posts/2026-12-16-kubernetes-1-38/">
+    <link rel="alternate" type="application/atom+xml" href="/feed.xml" title="The Architect">
+    <meta property="og:site_name" content="The Architect">
+    <meta property="og:title" content="Kubernetes 1.38 for Platform Architects: Stable Pod-Level Resources, a Swap Trap and a Postponed cgroup Driver Change">
+    <meta property="og:description" content="What Kubernetes v1.38 changes for people who run clusters: pod-level resources and kuberc go stable, swap on LimitedSwap nodes, removed gates and kubectl settings, EvictionRequest, DRA and upgrade checks.">
+    <meta property="og:url" content="https://www.thearchitect.page/_posts/2026-12-16-kubernetes-1-38/">
+    <meta property="og:type" content="article">
+    <meta property="og:image" content="https://www.thearchitect.page/img/terraform_docker.png">
+    <meta name="twitter:card" content="summary_large_image">
+    
+    <link rel="mask-icon" href="/img/safari-pinned-tab.svg" color="#5bbad5">
+    <link rel="shortcut icon" href="/favicon.ico?v=2" type="image/x-icon">
+    <meta name="msapplication-TileColor" content="#da532c">
+    <meta name="msapplication-config" content="/img/browserconfig.xml">
+    <meta name="theme-color" content="#0c0d10">
+  </head>
+  <body>
+    
+    
+    <a class="announcement-bar" href="/_posts/2026-12-17-ontologies-knowledge-graphs-ai/"><span class="announcement-tag">New</span> Ontologies, Knowledge Graphs and AI at the End of 2026: What an Ontology Is, and How to Use One with LLMs and Agents <span aria-hidden="true">→</span></a>
+    
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light sticky-top">
+      <div class="container">
+        <a class="navbar-brand" href="/">The Architect</a>
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-toggle="collapse"
+          data-target="#navbarNav"
+          aria-controls="navbarNav"
+          aria-expanded="false"
+          aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ml-auto">
+              <li class="nav-item ">
+                <a class="nav-link" href="/">Home</a>
+              </li>
+              <li class="nav-item ">
+                <a class="nav-link" href="/about/">About</a>
+              </li>
+              <li class="nav-item ">
+                <a class="nav-link" href="/author/">Author</a>
+              </li>
+              <li class="nav-item ">
+                <a class="nav-link" href="/contact/">Contact</a>
+              </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+    <!-- Main Content -->
+    <main>
+      <div class="reading-progress" aria-hidden="true"><span></span></div>
+
+<div class="container">
+  <div class="row">
+    <div class="col-lg-8">
+      <article class="post">
+        <header class="article-header">
+          <h1 class="article-title">Kubernetes 1.38 for Platform Architects: Stable Pod-Level Resources, a Swap Trap and a Postponed cgroup Driver Change</h1>
+          <div class="article-meta">
+            <span><i class="far fa-calendar-alt mr-1"></i> 16 Dec 2026</span>
+            <span class="ml-3"><i class="far fa-clock mr-1"></i> 13 min read</span>
+            
+            <span class="ml-3">
+              <i class="far fa-folder-open mr-1"></i><a href="/categories/#devops">DevOps</a>, <a href="/categories/#cloud-computing">Cloud Computing</a></span>
+            
+          </div>
+        </header>
+
+        
+        <div class="article-image mb-4 is-cover">
+          <img src="/img/covers/kubernetes-1-38.svg?v=mxs2v7du" alt="" class="img-fluid w-100">
+        </div>
+        
+
+        <div class="article-content">
+          <p>Kubernetes v1.38.0 was released on 16 December 2026, on the planned date. The release is named “The Lotus of the Heart” and, in the words of the release post, “consists of 69 enhancements. Of those enhancements, 12 have graduated to Stable, 28 have graduated to Beta, and 29 are entering Alpha.” Two things stand out for people who run clusters: several long-running features become permanent (pod-level resources, the kubectl preferences file, streaming lists), and one breaking change announced in November did not ship.</p>
+<p>This post covers the graduations to stable, the kubelet cgroup driver change and why it is not in v1.38, the new swap behaviour, removals and deprecations, the notable beta and alpha features (including the EvictionRequest API), Dynamic Resource Allocation, security changes, and what to check before upgrading. Statuses are given as of 16 December 2026.</p>
+<p>All sources are public and linked at the end: the release post, the sneak peek of 23 November, the v1.38 changelog, the KEP (Kubernetes Enhancement Proposal) pages and the official documentation. I did not run a v1.38 cluster for this post; the manifests follow the documented fields but are illustrative and were not applied to a live system.</p>
+<h2 id="1-the-release-at-a-glance" tabindex="-1">1. The release at a glance <a class="direct-link" href="#1-the-release-at-a-glance" aria-hidden="true"></a></h2>
+<p>The releases page lists 1.38.0 as the latest release, with an end of life date of 28 February 2028. The GitHub release history shows <code>v1.38.0-rc.0</code> on 4 December, <code>v1.38.0-rc.1</code> on 10 December and <code>v1.38.0</code> on 16 December. The release post says the cycle ran 15 weeks, and the changelog shows the binaries are built with Go 1.27. The theme, “Hridaya Kamalam”, refers to a kolam, a geometric drawing made at the doorstep of homes in South India.</p>
+<h3 id="1-1-since-v1-37" tabindex="-1">1.1 Since v1.37 <a class="direct-link" href="#1-1-since-v1-37" aria-hidden="true"></a></h3>
+<p>v1.37 “Garhwal” was released on 26 August 2026 with 67 enhancements (16 stable, 23 beta, 27 alpha and 1 deprecation or removal). Three of its themes continue here:</p>
+<ul>
+<li><strong>Workload-aware scheduling</strong>: gang scheduling (schedule a group of Pods only if the whole group fits) reached beta in v1.37. v1.38 moves more of that family to beta (section 5).</li>
+<li><strong>Dynamic Resource Allocation</strong> (DRA, the API for requesting devices such as GPUs): v1.38 adds three stable features to those of v1.37 (section 2.4).</li>
+<li><strong>Pod-level checkpoint and restore</strong> (KEP-5823): introduced as alpha in v1.37. The v1.38 release post and changelog do not mention it, and the KEP page still lists it as alpha behind the <code>PodLevelCheckpointRestore</code> feature gate.</li>
+</ul>
+<h2 id="2-graduations-to-stable" tabindex="-1">2. Graduations to stable <a class="direct-link" href="#2-graduations-to-stable" aria-hidden="true"></a></h2>
+<p>A feature gate is a named switch that turns a feature on or off per component. When a feature becomes stable (GA), its gate is locked on and later removed. The twelve stable enhancements in v1.38, from the release post:</p>
+<table>
+<thead>
+<tr>
+<th>KEP</th>
+<th>Feature</th>
+<th>SIG</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2837</td>
+<td>Pod-level resources</td>
+<td>Node</td>
+<td>Alpha v1.32, beta v1.34</td>
+</tr>
+<tr>
+<td>5419</td>
+<td>In-place resize of pod-level resources</td>
+<td>Node</td>
+<td>Alpha v1.35, beta v1.36</td>
+</tr>
+<tr>
+<td>3104</td>
+<td>kuberc (kubectl preferences file)</td>
+<td>CLI</td>
+<td>API version <code>kubectl.config.k8s.io/v1</code></td>
+</tr>
+<tr>
+<td>4006</td>
+<td>Transition from SPDY to WebSockets</td>
+<td>API Machinery</td>
+<td>Gates can no longer be disabled</td>
+</tr>
+<tr>
+<td>3157</td>
+<td>Streaming list for informers</td>
+<td>API Machinery</td>
+<td><code>WatchList</code>, <code>WatchListClient</code> locked on</td>
+</tr>
+<tr>
+<td>4815</td>
+<td>DRA partitionable devices</td>
+<td>Scheduling</td>
+<td><code>DRAPartitionableDevices</code> locked on</td>
+</tr>
+<tr>
+<td>5075</td>
+<td>DRA consumable capacity</td>
+<td>Scheduling</td>
+<td>Alpha v1.34, beta v1.36</td>
+</tr>
+<tr>
+<td>5007</td>
+<td>DRA device binding conditions</td>
+<td>Scheduling</td>
+<td><code>DRADeviceBindingConditions</code> locked on</td>
+</tr>
+<tr>
+<td>4858</td>
+<td>Stricter IP and CIDR validation</td>
+<td>Network</td>
+<td><code>StrictIPCIDRValidation</code> always in effect</td>
+</tr>
+<tr>
+<td>5922, 5905, 6356</td>
+<td>Future conformance tests, kubernetes-mixin migration, ktesting</td>
+<td>(not stated)</td>
+<td>Project tooling</td>
+</tr>
+</tbody>
+</table>
+<h3 id="2-1-pod-level-resources" tabindex="-1">2.1 Pod-level resources <a class="direct-link" href="#2-1-pod-level-resources" aria-hidden="true"></a></h3>
+<p>Until now, CPU and memory requests and limits were set per container, and the Pod’s total was the sum. Pod-level resources add a <code>spec.resources</code> block on the Pod itself. The release post puts it this way: “you can now define a shared budget for CPU, memory and hugepages using <code>spec.resources</code>. Containers within the Pod can even share these resources.” This suits Pods with sidecars.</p>
+<pre class="code-block language-yaml"><code class=" language-yaml"><span class="token comment"># Illustrative, adapted from the pod-level resources task page</span>
+<span class="token key atrule">apiVersion</span><span class="token punctuation">:</span> v1
+<span class="token key atrule">kind</span><span class="token punctuation">:</span> Pod
+<span class="token key atrule">metadata</span><span class="token punctuation">:</span>
+  <span class="token key atrule">name</span><span class="token punctuation">:</span> memory<span class="token punctuation">-</span>demo
+<span class="token key atrule">spec</span><span class="token punctuation">:</span>
+  <span class="token key atrule">resources</span><span class="token punctuation">:</span>
+    <span class="token key atrule">requests</span><span class="token punctuation">:</span>
+      <span class="token key atrule">memory</span><span class="token punctuation">:</span> <span class="token string">"100Mi"</span>
+    <span class="token key atrule">limits</span><span class="token punctuation">:</span>
+      <span class="token key atrule">memory</span><span class="token punctuation">:</span> <span class="token string">"200Mi"</span>
+  <span class="token key atrule">containers</span><span class="token punctuation">:</span>
+  <span class="token punctuation">-</span> <span class="token key atrule">name</span><span class="token punctuation">:</span> app
+    <span class="token key atrule">image</span><span class="token punctuation">:</span> nginx
+  <span class="token punctuation">-</span> <span class="token key atrule">name</span><span class="token punctuation">:</span> sidecar
+    <span class="token key atrule">image</span><span class="token punctuation">:</span> busybox
+</code></pre><p>The documentation states that when both levels are set, “pod-level resources take precedence”, including for the QoS (quality of service) class of the Pod. The documented limitations in v1.38:</p>
+<ul>
+<li>Pod-level resources “are not supported for Windows pods”.</li>
+<li>CPU, memory and hugepages are covered. PIDs at pod level need the alpha <code>PerPodPIDLimit</code> gate and cgroup v2.</li>
+<li>The feature can no longer be disabled; setting the <code>PodLevelResources</code> gate is ignored.</li>
+</ul>
+<p>In-place resize of these values (changing them without recreating the Pod) is stable too. Per the release post, resizing “needs a container runtime that implements <code>UpdatePodSandboxResources</code>, which containerd and CRI-O do.” The post gives no minimum runtime versions.</p>
+<h3 id="2-2-kuberc" tabindex="-1">2.2 kuberc <a class="direct-link" href="#2-2-kuberc" aria-hidden="true"></a></h3>
+<p>A kubeconfig file holds cluster addresses and credentials. The <code>kuberc</code> file is a separate, optional file for personal kubectl preferences: aliases, default flag values and a policy for which credential plugins kubectl may run. Its default location is <code>$HOME/.kube/kuberc</code>.</p>
+<pre class="code-block language-yaml"><code class=" language-yaml"><span class="token comment"># Illustrative, adapted from the kuberc reference</span>
+<span class="token key atrule">apiVersion</span><span class="token punctuation">:</span> kubectl.config.k8s.io/v1
+<span class="token key atrule">kind</span><span class="token punctuation">:</span> Preference
+<span class="token key atrule">defaults</span><span class="token punctuation">:</span>
+<span class="token punctuation">-</span> <span class="token key atrule">command</span><span class="token punctuation">:</span> delete
+  <span class="token key atrule">options</span><span class="token punctuation">:</span>
+    <span class="token punctuation">-</span> <span class="token key atrule">name</span><span class="token punctuation">:</span> interactive
+      <span class="token key atrule">default</span><span class="token punctuation">:</span> <span class="token string">"true"</span>
+<span class="token key atrule">aliases</span><span class="token punctuation">:</span>
+  <span class="token punctuation">-</span> <span class="token key atrule">name</span><span class="token punctuation">:</span> getn
+    <span class="token key atrule">command</span><span class="token punctuation">:</span> get
+    <span class="token key atrule">options</span><span class="token punctuation">:</span>
+      <span class="token punctuation">-</span> <span class="token key atrule">name</span><span class="token punctuation">:</span> output
+        <span class="token key atrule">default</span><span class="token punctuation">:</span> json
+</code></pre><p>Per the release post, “kubectl still reads files that use <code>v1alpha1</code> or <code>v1beta1</code>, but those versions are deprecated.” The credential plugin allowlist is the part that matters for platform teams: a client-side control over which binaries kubectl may execute.</p>
+<h3 id="2-3-websockets-and-streaming-lists" tabindex="-1">2.3 WebSockets and streaming lists <a class="direct-link" href="#2-3-websockets-and-streaming-lists" aria-hidden="true"></a></h3>
+<p><code>kubectl exec</code>, <code>attach</code>, <code>cp</code> and <code>port-forward</code> historically used SPDY, a deprecated protocol. kubectl has defaulted to WebSockets since v1.30 (v1.31 for <code>port-forward</code>). In v1.38 the server-side gates are locked on and, in the changelog’s words, kubectl “always uses WebSockets (with SPDY fallback)”. Proxies in front of the API server must allow WebSocket upgrades; there is no longer a switch to avoid them.</p>
+<p>Streaming lists (KEP-3157) let informers, the client caches used by controllers, obtain their initial state through a watch stream instead of a large paginated list. The release post reports that in a 5000-node test the P99 latency of the streamed pod list dropped from 60 seconds to about 30 seconds (the project’s figure, not mine).</p>
+<h3 id="2-4-dynamic-resource-allocation" tabindex="-1">2.4 Dynamic Resource Allocation <a class="direct-link" href="#2-4-dynamic-resource-allocation" aria-hidden="true"></a></h3>
+<p>Three DRA features graduate: <strong>partitionable devices</strong> (a device advertised both whole and as partitions), <strong>consumable capacity</strong> (several claims share a device’s capacity) and <strong>device binding conditions</strong> (the scheduler waits for conditions on a device before binding the Pod).</p>
+<p>The changelog adds operational detail:</p>
+<ul>
+<li>An urgent note states that <code>DRADeviceTaints</code> and <code>DRADeviceTaintRules</code> are locked on: remove any setting that disables them.</li>
+<li><code>DRANodeAllocatableResources</code> moves to beta, but is “disabled by default in <code>v1.38</code> and enabled by default when <code>--min-compatibility-version</code> is <code>1.38</code> or later.” Pods that used the alpha version must be recreated after the upgrade.</li>
+<li><code>DRAOptionalNodeOperations</code> and <code>DRAListTypeAttributes</code> reach beta, and the <code>DynamicResourceAllocation</code> gate itself is removed (section 4).</li>
+</ul>
+<h2 id="3-two-node-level-changes-to-understand" tabindex="-1">3. Two node-level changes to understand <a class="direct-link" href="#3-two-node-level-changes-to-understand" aria-hidden="true"></a></h2>
+<h3 id="3-1-the-cgroup-driver-change-did-not-ship" tabindex="-1">3.1 The cgroup driver change did not ship <a class="direct-link" href="#3-1-the-cgroup-driver-change-did-not-ship" aria-hidden="true"></a></h3>
+<p>The cgroup driver is how the kubelet and the container runtime manage Linux control groups, <code>systemd</code> or <code>cgroupfs</code>, and both must agree. Since KEP-4033 (stable in v1.34), the kubelet can ask the runtime for its driver through the CRI (Container Runtime Interface) <code>RuntimeConfig</code> call instead of relying on the <code>cgroupDriver</code> field of its own configuration.</p>
+<p>The sneak peek of 23 November announced a breaking change: in v1.38 the kubelet would exit if the runtime could not report its driver, and <code>cgroupDriver</code> would be rejected unless a temporary <code>LegacyCgroupDriverFallback</code> gate was enabled.</p>
+<p>That is not what was released. The final changelog contains this entry under Deprecation: “Changed the <code>kubelet</code> <code>CRILosingSupport</code> metric to report <code>1.39.0</code> instead of <code>1.38.0</code> as the release where the <code>cgroupDriver</code> fallback is planned to be removed.” The corresponding pull request (#144484, merged on 4 December) is titled “Defer removal of cgroupDriver fallback to a future release” and says the removal PR “is postponed to 1.39”. It gives no reason. The release post does not mention the cgroup driver at all.</p>
+<p>So v1.38 keeps the fallback, and articles written from the sneak peek are out of date on this point. The deadline has moved by one release, not disappeared. The KEP notes that removal needs containerd v2.0 or CRI-O v1.28 at minimum. Nodes still on containerd 1.x should be migrated during the v1.38 cycle.</p>
+<p>On cgroup v1, the sneak peek says the <code>failCgroupV1: false</code> kubelet override remains available in v1.38 as a short-term workaround.</p>
+<h3 id="3-2-swap-on-limitedswap-nodes" tabindex="-1">3.2 Swap on LimitedSwap nodes <a class="direct-link" href="#3-2-swap-on-limitedswap-nodes" aria-hidden="true"></a></h3>
+<p>Workloads can use swap when the kubelet’s <code>memorySwap.swapBehavior</code> is <code>LimitedSwap</code> (the default is <code>NoSwap</code>). Only Pods of the Burstable QoS class then get swap automatically, in proportion to their memory request.</p>
+<p>With pod-level resources now stable, the kubelet computes swap from the Pod’s own values. The release post warns: “a Pod whose pod-level memory request equals its memory limit gets no swap at all, for the Pod or any of its containers, even if a container sets a memory request lower than its limit.” The swap documentation gives the full rule: such a Pod is eligible only if it is Burstable, is not a critical Pod, and its effective memory request is non-zero and differs from its limit. Otherwise <code>memory.swap.max</code> is set to <code>0</code> at both levels. For eligible Pods the limit is:</p>
+<pre class="code-block"><code class="">(podMemoryRequest / nodeTotalMemory) x totalPodsSwapAvailable
+</code></pre><p>This applies to cgroup v2 Linux nodes. If you run swap and use <code>spec.resources</code>, list the Pods with equal pod-level memory request and limit before upgrading. A related alpha feature, <code>WorkloadControlledSwap</code>, lets a Pod or container declare <code>resources.limits.swap</code> explicitly.</p>
+<h2 id="4-removals-and-deprecations" tabindex="-1">4. Removals and deprecations <a class="direct-link" href="#4-removals-and-deprecations" aria-hidden="true"></a></h2>
+<table>
+<thead>
+<tr>
+<th>Change</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>KUBECTL_REMOTE_COMMAND_WEBSOCKETS</code> and <code>KUBECTL_PORT_FORWARD_WEBSOCKETS</code> removed</td>
+<td>Delete them from scripts, CI and shell profiles; they have no effect.</td>
+</tr>
+<tr>
+<td><code>name</code> alias removed from kuberc credential plugin allowlist entries</td>
+<td>Use <code>command</code>. Migrate files to <code>kubectl.config.k8s.io/v1</code>.</td>
+</tr>
+<tr>
+<td>Feature gates removed: <code>DynamicResourceAllocation</code>, <code>NodeSwap</code>, <code>SeparateTaintEvictionController</code>, <code>PodSchedulingReadiness</code>, <code>MatchLabelKeysInPodAffinity</code>, <code>RelaxedEnvironmentVariableValidation</code>, <code>CustomResourceFieldSelectors</code>, <code>CRDValidationRatcheting</code>, <code>ExecProbeTimeout</code>, <code>SystemdWatchdog</code>, <code>KubeletTracing</code>, <code>SupplementalGroupsPolicy</code></td>
+<td>Remove them from <code>--feature-gates</code> and component configuration files before upgrading.</td>
+</tr>
+<tr>
+<td><code>metrics.k8s.io/v1alpha1</code> types removed from <code>k8s.io/metrics</code></td>
+<td>Clients move to <code>metrics.k8s.io/v1</code> or <code>v1beta1</code>.</td>
+</tr>
+<tr>
+<td><code>apidiscovery.k8s.io/v2beta1</code> types and <code>AggregatedDiscoveryRemoveBetaType</code> gate removed</td>
+<td>Use <code>apidiscovery.k8s.io/v2</code>.</td>
+</tr>
+<tr>
+<td>kubectl no longer downloads <code>/openapi/v2</code>; <code>kubectl explain --output=plaintext-openapiv2</code> deprecated</td>
+<td>Make sure <code>/openapi/v3</code> is reachable through proxies; update scripts using the old output.</td>
+</tr>
+<tr>
+<td>Stricter IP and CIDR validation is permanent</td>
+<td>Search manifests and charts for IPv4 with leading zeros, <code>::ffff:</code> addresses and CIDRs with host bits set.</td>
+</tr>
+</tbody>
+</table>
+<p>A component given a gate it no longer knows fails to start, which is why the urgent notes repeat that each gate must be removed “from any <code>--feature-gates</code> configuration before upgrading”. On IP validation, the release post notes that existing objects keep working until they are updated; the risk is in templates that recreate objects.</p>
+<p>The changelog’s “Urgent Upgrade Notes” also contain items that are not in the release post and can break nodes:</p>
+<ul>
+<li>The kubelet now rejects env-file entries with a hash right after a closing single quote (<code>KEY='value'#suffix</code>); affected containers may fail to start.</li>
+<li>With user namespaces, the kubelet refuses to start if the <code>kubelet</code> range in <code>/etc/subuid</code> and <code>/etc/subgid</code> ends at or past 4294967295.</li>
+<li>On Windows, the kubelet’s working set metrics now report committed memory, so readings may rise with no workload change.</li>
+<li>The <code>go-jose</code> update makes JWK parsing reject RSA keys larger than 4096 bits, “so an external OIDC issuer that uses a larger key stops authenticating.”</li>
+</ul>
+<h2 id="5-notable-beta-features" tabindex="-1">5. Notable beta features <a class="direct-link" href="#5-notable-beta-features" aria-hidden="true"></a></h2>
+<p>Beta features are usually enabled by default, but not always. From the release post and the changelog:</p>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>KEP</th>
+<th>Gate</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TLS for gRPC probes (<code>mode: TLS</code>)</td>
+<td>4939</td>
+<td><code>GRPCContainerProbeTLS</code></td>
+<td>On</td>
+</tr>
+<tr>
+<td>HTTP/2 cleartext probes (<code>protocol: HTTP2</code>)</td>
+<td>5999</td>
+<td><code>H2CContainerProbe</code></td>
+<td>On</td>
+</tr>
+<tr>
+<td>CRI list streaming</td>
+<td>5825</td>
+<td><code>CRIListStreaming</code></td>
+<td>On</td>
+</tr>
+<tr>
+<td>Container stop signals</td>
+<td>4960</td>
+<td><code>ContainerStopSignals</code></td>
+<td>On</td>
+</tr>
+<tr>
+<td>API server reads from the watch cache on writes</td>
+<td>6404</td>
+<td><code>ConsistentGetFromCache</code></td>
+<td>On</td>
+</tr>
+<tr>
+<td>Topology-aware workload scheduling</td>
+<td>(not stated)</td>
+<td><code>TopologyAwareWorkloadScheduling</code></td>
+<td>Not stated</td>
+</tr>
+<tr>
+<td>CompositePodGroup API</td>
+<td>6012</td>
+<td><code>CompositePodGroup</code></td>
+<td>Off</td>
+</tr>
+<tr>
+<td>Job integration with the Workload API</td>
+<td>(not stated)</td>
+<td><code>WorkloadWithJob</code></td>
+<td>Off</td>
+</tr>
+</tbody>
+</table>
+<p><code>ConsistentGetFromCache</code> changes a hot path: the API server “reads the current object from the watch cache instead of from etcd when processing update, patch, and delete requests.”</p>
+<p>Workload-aware scheduling is the release’s largest beta block, and per the release post it “remains opt-in in v1.38”. A Job can now state its scheduling needs in <code>spec.scheduling</code>. The Job documentation says this requires the <code>WorkloadWithJob</code> and <code>GenericWorkload</code> gates and serving the <code>scheduling.k8s.io/v1beta1</code> API group through <code>--runtime-config</code>.</p>
+<pre class="code-block language-yaml"><code class=" language-yaml"><span class="token comment"># Illustrative, shortened from the Job documentation</span>
+<span class="token key atrule">apiVersion</span><span class="token punctuation">:</span> batch/v1
+<span class="token key atrule">kind</span><span class="token punctuation">:</span> Job
+<span class="token key atrule">metadata</span><span class="token punctuation">:</span>
+  <span class="token key atrule">name</span><span class="token punctuation">:</span> distributed<span class="token punctuation">-</span>training
+<span class="token key atrule">spec</span><span class="token punctuation">:</span>
+  <span class="token key atrule">parallelism</span><span class="token punctuation">:</span> <span class="token number">8</span>
+  <span class="token key atrule">completions</span><span class="token punctuation">:</span> <span class="token number">8</span>
+  <span class="token key atrule">completionMode</span><span class="token punctuation">:</span> Indexed
+  <span class="token key atrule">scheduling</span><span class="token punctuation">:</span>
+    <span class="token key atrule">schedulingPolicy</span><span class="token punctuation">:</span>
+      <span class="token key atrule">gang</span><span class="token punctuation">:</span> <span class="token punctuation">{</span><span class="token punctuation">}</span>        <span class="token comment"># minCount defaults to parallelism</span>
+  <span class="token key atrule">template</span><span class="token punctuation">:</span>
+    <span class="token key atrule">spec</span><span class="token punctuation">:</span>
+      <span class="token key atrule">restartPolicy</span><span class="token punctuation">:</span> Never
+      <span class="token key atrule">containers</span><span class="token punctuation">:</span>
+      <span class="token punctuation">-</span> <span class="token key atrule">name</span><span class="token punctuation">:</span> trainer
+        <span class="token key atrule">image</span><span class="token punctuation">:</span> training<span class="token punctuation">-</span>image<span class="token punctuation">:</span>latest
+</code></pre><p>One documented trap: the Job API accepts topology constraints (<code>schedulingConstraints</code>) even when their gate is disabled, and silently drops them. Several scheduler framework interfaces also changed, which affects out-of-tree scheduler plugins.</p>
+<h2 id="6-notable-alpha-features" tabindex="-1">6. Notable alpha features <a class="direct-link" href="#6-notable-alpha-features" aria-hidden="true"></a></h2>
+<p>Alpha features are off by default and can change or disappear.</p>
+<h3 id="6-1-evictionrequest-api-kep-4563" tabindex="-1">6.1 EvictionRequest API (KEP-4563) <a class="direct-link" href="#6-1-evictionrequest-api-kep-4563" aria-hidden="true"></a></h3>
+<p>Today, <code>kubectl drain</code>, autoscalers and deschedulers remove Pods through API-initiated eviction, which respects PodDisruptionBudgets (PDBs, limits on how many replicas may be down) but knows nothing else about the application.</p>
+<p>v1.38 introduces, in the release post’s words, “new declarative APIs called EvictionRequest and Eviction behind the <code>EvictionRequestAPI</code> feature gate”. A requester, for example a node maintenance controller, creates an EvictionRequest. Pods list <strong>responders</strong> in a new <code>.spec.evictionResponders</code> field: controllers that get the chance to act first (migrate data, finish a computation), highest priority first. Then, “if there is no responder, or responders stop making progress, the eviction falls back to the existing API-initiated eviction, taking PodDisruptionBudgets into consideration.”</p>
+<pre class="code-block language-yaml"><code class=" language-yaml"><span class="token comment"># Illustrative, built from the lifecycle.k8s.io/v1alpha1 API reference</span>
+<span class="token key atrule">apiVersion</span><span class="token punctuation">:</span> lifecycle.k8s.io/v1alpha1
+<span class="token key atrule">kind</span><span class="token punctuation">:</span> EvictionRequest
+<span class="token key atrule">metadata</span><span class="token punctuation">:</span>
+  <span class="token key atrule">name</span><span class="token punctuation">:</span> maintenance<span class="token punctuation">-</span>web<span class="token punctuation">-</span><span class="token number">0</span>
+  <span class="token key atrule">namespace</span><span class="token punctuation">:</span> shop
+<span class="token key atrule">spec</span><span class="token punctuation">:</span>
+  <span class="token key atrule">intent</span><span class="token punctuation">:</span> Eviction            <span class="token comment"># or Withdrawn</span>
+  <span class="token key atrule">requester</span><span class="token punctuation">:</span> example.com/node<span class="token punctuation">-</span>maintenance
+  <span class="token key atrule">target</span><span class="token punctuation">:</span>
+    <span class="token key atrule">pod</span><span class="token punctuation">:</span>
+      <span class="token key atrule">name</span><span class="token punctuation">:</span> web<span class="token punctuation">-</span><span class="token number">0</span>
+      <span class="token key atrule">uid</span><span class="token punctuation">:</span> 3f1c9a2e<span class="token punctuation">-</span>7b4d<span class="token punctuation">-</span>4e8a<span class="token punctuation">-</span>9c1f<span class="token punctuation">-</span>2a6b8d0e5f71
+</code></pre><p>Per the API reference, deleting the object counts as a withdrawal, and Pods that belong to a PodGroup are not supported. The KEP leaves integration with Deployments and autoscaling to follow-up work.</p>
+<h3 id="6-2-other-alphas-worth-tracking" tabindex="-1">6.2 Other alphas worth tracking <a class="direct-link" href="#6-2-other-alphas-worth-tracking" aria-hidden="true"></a></h3>
+<ul>
+<li><strong>Dynamic Pods</strong> (KEP-5972, KEP-6395): a new <code>pods/dynamic</code> subresource lets you add and remove regular containers in a running Linux Pod (<code>DynamicContainers</code> gate), and node-local ephemeral volumes (<code>DynamicNodeLocalEphemeralVolumes</code>). The changelog notes that update permission on <code>pods/dynamic</code> “isn’t granted by the default <code>admin</code>, <code>edit</code>, or <code>view</code> roles”.</li>
+<li><strong>Workload-aware scheduling for Deployments</strong> (KEP-6276): <code>spec.scheduling</code> behind <code>WorkloadWithDeployment</code>.</li>
+<li><strong>Per-container ulimits</strong> (KEP-5758), <strong>named rules for Job pod failure policies</strong> (KEP-4443) and <strong>leader election recovery for controller managers</strong> (KEP-6361).</li>
+</ul>
+<h2 id="7-security-changes" tabindex="-1">7. Security changes <a class="direct-link" href="#7-security-changes" aria-hidden="true"></a></h2>
+<ul>
+<li><strong>API server authentication to admission webhooks</strong> (KEP-6060, alpha): the API server presents short-lived service account tokens so that a webhook can verify its caller. The release post presents it as a response to CVE-2025-1974.</li>
+<li><strong>Kubelet certificate key algorithm</strong>: new <code>clientCertificateKeyAlgorithm</code> and <code>serverCertificateKeyAlgorithm</code> fields in <code>KubeletConfiguration</code> (default ECDSA-P256). The kubelet’s self-signed serving certificate now follows this setting; per the changelog it was previously always RSA-2048.</li>
+<li><strong>Post-quantum signatures</strong>: ML-DSA keys are accepted in CertificateSigningRequests (<code>CertificateSigningRequestMLDSA</code>), for service account tokens (<code>ServiceAccountTokenMLDSA</code>, beta) and for Pod certificates (<code>PodCertificateMLDSA</code>, beta). kubeadm accepts them too, but the changelog warns that such a setup “can fail”.</li>
+<li><strong>Dependencies</strong>: gRPC updates for CVE-2026-84445 and CVE-2026-84304, and the <code>go-jose</code> update described in section 4.</li>
+</ul>
+<h2 id="8-upgrade-considerations" tabindex="-1">8. Upgrade considerations <a class="direct-link" href="#8-upgrade-considerations" aria-hidden="true"></a></h2>
+<h3 id="8-1-version-skew" tabindex="-1">8.1 Version skew <a class="direct-link" href="#8-1-version-skew" aria-hidden="true"></a></h3>
+<p>The API server must “not skip minor versions when upgrading”, so a v1.36 cluster goes through v1.37 first. In highly available control planes, “the newest and oldest <code>kube-apiserver</code> instances must be within one minor version.” The kubelet “must not be newer than <code>kube-apiserver</code>” and may be up to three minor versions older, so v1.35 nodes can stay during a v1.38 control plane upgrade. kubectl is supported within one minor version of the API server.</p>
+<p>v1.35 reaches end of life on 28 February 2027 according to the releases page.</p>
+<p>Managed Kubernetes services add each minor version on their own schedule, after the upstream release, and decide which feature gates and alpha APIs are available. Check the provider’s version calendar, not the upstream date.</p>
+<h3 id="8-2-checklist" tabindex="-1">8.2 Checklist <a class="direct-link" href="#8-2-checklist" aria-hidden="true"></a></h3>
+<pre class="code-block language-bash"><code class=" language-bash"><span class="token comment"># Illustrative pre-upgrade checks</span>
+kubectl get nodes <span class="token parameter variable">-o</span> wide          <span class="token comment"># kubelet version and container runtime per node</span>
+<span class="token function">grep</span> <span class="token parameter variable">-rn</span> <span class="token string">"KUBECTL_REMOTE_COMMAND_WEBSOCKETS\|KUBECTL_PORT_FORWARD_WEBSOCKETS"</span> ci/ scripts/
+</code></pre><ol>
+<li>Read the full “Urgent Upgrade Notes” of the v1.38 changelog, not only this summary.</li>
+<li>Remove the twelve deleted feature gates, and any <code>DRADeviceTaints=false</code> or <code>DRADeviceTaintRules=false</code>, from every component.</li>
+<li>Inventory container runtime versions per node. Plan the move off containerd 1.x before v1.39.</li>
+<li>On swap-enabled nodes, find Pods whose pod-level memory request equals the limit.</li>
+<li>Scan manifests, charts and automation for IP and CIDR values the strict validation rejects.</li>
+<li>Check env files, user namespace ID ranges and OIDC issuer key sizes against the urgent notes.</li>
+<li>Update kubectl in CI, drop the removed environment variables, migrate kuberc files to <code>v1</code>.</li>
+<li>Update monitoring (Windows memory metrics) and rebuild out-of-tree scheduler plugins.</li>
+<li>Upgrade a non-production cluster first, control plane before nodes, one minor version at a time.</li>
+</ol>
+<h3 id="8-3-open-questions" tabindex="-1">8.3 Open questions <a class="direct-link" href="#8-3-open-questions" aria-hidden="true"></a></h3>
+<p>The official sources do not say why the cgroup driver fallback removal was postponed, nor whether v1.39 will introduce it exactly as the sneak peek described. The status of pod-level checkpoint and restore in v1.38 is not documented beyond the KEP page. The effect of <code>ConsistentGetFromCache</code> on large clusters will only be known from production reports. The EvictionRequest API has no integration yet with the built-in workload controllers, so its value depends on follow-up work.</p>
+<h2 id="sources" tabindex="-1">Sources <a class="direct-link" href="#sources" aria-hidden="true"></a></h2>
+<ul>
+<li><a href="https://kubernetes.io/blog/2026/12/16/kubernetes-v1-38-release/">Kubernetes v1.38: The Lotus of the Heart (release post, 16 December 2026)</a></li>
+<li><a href="https://kubernetes.io/blog/2026/11/23/kubernetes-v1-38-sneak-peek/">Kubernetes v1.38 Sneak Peek (23 November 2026)</a></li>
+<li><a href="https://kubernetes.io/releases/">Kubernetes releases page</a></li>
+<li><a href="https://github.com/kubernetes/kubernetes/releases">kubernetes/kubernetes releases on GitHub</a></li>
+<li><a href="https://github.com/kubernetes/kubernetes/blob/master/CHANGELOG/CHANGELOG-1.38.md">CHANGELOG-1.38.md</a></li>
+<li><a href="https://github.com/kubernetes/kubernetes/pull/144484">Pull request #144484: Defer removal of cgroupDriver fallback to a future release</a></li>
+<li><a href="https://www.kubernetes.dev/resources/keps/4033/">KEP-4033: Discover cgroup driver from CRI</a></li>
+<li><a href="https://www.kubernetes.dev/resources/keps/4563/">KEP-4563: EvictionRequest API</a></li>
+<li><a href="https://www.kubernetes.dev/resources/keps/5823/">KEP-5823: Pod-level Checkpoint/Restore</a></li>
+<li><a href="https://kubernetes.io/docs/reference/kubernetes-api/lifecycle/eviction-request-v1alpha1/">EvictionRequest v1alpha1 API reference</a></li>
+<li><a href="https://kubernetes.io/docs/tasks/configure-pod-container/assign-pod-level-resources/">Assign pod-level CPU and memory resources</a></li>
+<li><a href="https://kubernetes.io/docs/reference/kubectl/kuberc/">kuberc reference</a></li>
+<li><a href="https://kubernetes.io/docs/concepts/cluster-administration/swap-memory-management/">Swap memory management</a></li>
+<li><a href="https://kubernetes.io/docs/concepts/workloads/controllers/job/">Jobs, including integration with Workload APIs</a></li>
+<li><a href="https://kubernetes.io/releases/version-skew-policy/">Version skew policy</a></li>
+<li><a href="https://kubernetes.io/blog/2026/08/26/kubernetes-v1-37-release/">Kubernetes v1.37 release post (26 August 2026)</a></li>
+<li><a href="https://www.sysdig.com/blog/kubernetes-1-38-new-security-features">Sysdig: Kubernetes 1.38 security features (pre-release analysis, 3 December 2026)</a></li>
+</ul>
+
+        </div>
+
+        
+
+        <nav class="article-navigation">
+          
+            
+            
+
+            <div class="article-navigation-prev">
+              
+                <span class="article-navigation-label">Previous Article</span>
+                <a href="/_posts/2026-12-17-ontologies-knowledge-graphs-ai/">Ontologies, Knowledge Graphs and AI at the End of 2026: What an Ontology Is, and How to Use One with LLMs and Agents</a>
+              
+            </div>
+
+            <div class="article-navigation-next text-right">
+              
+                <span class="article-navigation-label">Next Article</span>
+                <a href="/_posts/2026-12-11-python-3-15-data-engineers/">Python 3.15 for Data and Platform Engineers: Free Threading, abi3t, the JIT and Lazy Imports</a>
+              
+            </div>
+          
+        </nav>
+      </article>
+    </div>
+
+    <div class="col-lg-4">
+      <aside class="sidebar">
+        <div class="sidebar-sticky">
+          <nav class="sidebar-box toc-box" aria-label="Table of contents" hidden>
+            <h3 class="sidebar-title">On this page</h3>
+            <ol class="toc-list"></ol>
+          </nav>
+          <div class="sidebar-box">
+            <h3 class="sidebar-title">About</h3>
+            <p>Modern cloud, data, and AI architecture</p>
+            <a href="/about/" class="btn btn-outline-primary btn-sm">Learn more</a>
+          </div>
+          
+          <div class="sidebar-box">
+            <h3 class="sidebar-title">Stay Connected</h3>
+            <div class="social-media">
+              <a href="https://github.com/AbdelfattahAbouelaoualim" target="_blank" title="GitHub">
+                <i class="fab fa-github"></i>
+              </a>
+              <a href="https://www.linkedin.com/in/ia-ds-bg/" target="_blank" title="LinkedIn">
+                <i class="fab fa-linkedin-in"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div> 
+<script>
+(function () {
+  var content = document.querySelector('.article-content');
+  if (!content) return;
+  // reading progress
+  var bar = document.querySelector('.reading-progress span');
+  function progress() {
+    var r = content.getBoundingClientRect();
+    var total = content.offsetHeight - window.innerHeight;
+    var p = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 1;
+    if (bar) bar.style.transform = 'scaleX(' + p + ')';
+  }
+  window.addEventListener('scroll', progress, { passive: true });
+  window.addEventListener('resize', progress);
+  progress();
+  // table of contents
+  var heads = Array.prototype.slice.call(content.querySelectorAll('h2'));
+  var box = document.querySelector('.toc-box'), list = box && box.querySelector('.toc-list');
+  if (!list || heads.length < 3) return;
+  heads.forEach(function (h, i) {
+    if (!h.id) h.id = 'section-' + (i + 1);
+    var li = document.createElement('li'), a = document.createElement('a');
+    a.href = '#' + h.id;
+    a.textContent = h.textContent.replace(/#\s*$/, '').trim().replace(/^\d+[.)]\s*/, '');
+    li.appendChild(a); list.appendChild(li);
+  });
+  box.hidden = false;
+  var links = list.querySelectorAll('a');
+  function spy() {
+    var idx = 0;
+    heads.forEach(function (h, i) { if (h.getBoundingClientRect().top < 140) idx = i; });
+    links.forEach(function (l, i) { l.classList.toggle('active', i === idx); });
+  }
+  window.addEventListener('scroll', spy, { passive: true });
+  spy();
+})();
+</script>
+
+    </main>
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="container">
+        <div class="row">
+          <div class="col-lg-4 mb-4">
+            <h5>About</h5>
+            <p>Modern cloud, data, and AI architecture</p>
+            <div class="social-media mt-3">
+              <a href="https://github.com/AbdelfattahAbouelaoualim" target="_blank" title="GitHub">
+                <i class="fab fa-github"></i>
+              </a>
+              <a href="https://www.linkedin.com/in/ia-ds-bg/" target="_blank" title="LinkedIn">
+                <i class="fab fa-linkedin-in"></i>
+              </a>
+            </div>
+          </div>
+          <div class="col-lg-4 mb-4">
+            <h5>Quick Links</h5>
+            <ul>
+                <li>
+                  <a href="/">Home</a>
+                </li>
+                <li>
+                  <a href="/about/">About</a>
+                </li>
+                <li>
+                  <a href="/author/">Author</a>
+                </li>
+                <li>
+                  <a href="/contact/">Contact</a>
+                </li>
+            </ul>
+          </div>
+          <div class="col-lg-4">
+            <h5>Categories</h5>
+            <ul>
+                
+                  <li>
+                    <a href="/categories/#computer-science">Computer Science</a>
+                  </li>
+                
+                
+                  <li>
+                    <a href="/categories/#data-engineering">Data Engineering</a>
+                  </li>
+                
+                
+                  <li>
+                    <a href="/categories/#mathematics">Mathematics</a>
+                  </li>
+                
+                
+                  <li>
+                    <a href="/categories/#graph-theory">Graph Theory</a>
+                  </li>
+                
+                
+                  <li>
+                    <a href="/categories/#machine-learning">Machine Learning</a>
+                  </li>
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <p>&copy; 2026 The Architect · Built with Eleventy</p>
+        </div>
+      </div>
+    </footer>
+    <!-- Back to Top Button -->
+    <div id="back-to-top" class="d-none">
+      <a href="#" class="btn btn-primary btn-sm rounded-circle">
+        <i class="fas fa-arrow-up"></i>
+      </a>
+    </div>
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      // Back to top button
+      $(window).scroll(function () {
+        if ($(this).scrollTop() > 300) {
+          $('#back-to-top').removeClass('d-none').addClass('d-block');
+        } else {
+          $('#back-to-top').removeClass('d-block').addClass('d-none');
+        }
+      });
+      $('#back-to-top a').click(function (e) {
+        e.preventDefault();
+        $('html, body').animate({
+          scrollTop: 0
+        }, 300);
+        return false;
+      });
+    </script>
+  </body>
+</html>

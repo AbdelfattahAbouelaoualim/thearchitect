@@ -4,17 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BigQuery AI Functions in SQL: AI.IF, AI.CLASSIFY, AI.AGG and Friends at the End of 2026 | The Architect</title>
-    <meta name="description" content="What BigQuery&#39;s SQL AI functions do as of December 2026, which are GA, how authentication, quotas and optimized mode work, and the design patterns that keep cost and quality under control."> <!-- CSS -->
+    <meta name="description" content="What BigQuery&#39;s SQL AI functions do as of late November 2026, which are GA, how authentication, quotas and optimized mode work, and the design patterns that keep cost and quality under control."> <!-- CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
-    <link rel="stylesheet" href="/css/theme-architect.css?v=mxj4fof2">
+    <link rel="stylesheet" href="/css/theme-architect.css?v=mxs2v7du">
      <!-- Prism CSS for code syntax highlighting -->
     <link
-    rel="stylesheet" href="/css/prism.css?v=mxj4fof2"> <!-- Favicons -->
+    rel="stylesheet" href="/css/prism.css?v=mxs2v7du"> <!-- Favicons -->
     <link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon-16x16.png">
@@ -23,7 +23,7 @@
     <link rel="alternate" type="application/atom+xml" href="/feed.xml" title="The Architect">
     <meta property="og:site_name" content="The Architect">
     <meta property="og:title" content="BigQuery AI Functions in SQL: AI.IF, AI.CLASSIFY, AI.AGG and Friends at the End of 2026">
-    <meta property="og:description" content="What BigQuery&#39;s SQL AI functions do as of December 2026, which are GA, how authentication, quotas and optimized mode work, and the design patterns that keep cost and quality under control.">
+    <meta property="og:description" content="What BigQuery&#39;s SQL AI functions do as of late November 2026, which are GA, how authentication, quotas and optimized mode work, and the design patterns that keep cost and quality under control.">
     <meta property="og:url" content="https://www.thearchitect.page/_posts/2026-12-11-bigquery-ai-functions-sql/">
     <meta property="og:type" content="article">
     <meta property="og:image" content="https://www.thearchitect.page/img/bigquery-gcp-advanced.jpg">
@@ -38,7 +38,7 @@
   <body>
     
     
-    <a class="announcement-bar" href="/_posts/2026-12-11-ai-agents-architecture-2026/"><span class="announcement-tag">New</span> Architecture of Production AI Agents at the End of 2026: Loops, Protocols, Evaluation and Security <span aria-hidden="true">→</span></a>
+    <a class="announcement-bar" href="/_posts/2026-12-17-ontologies-knowledge-graphs-ai/"><span class="announcement-tag">New</span> Ontologies, Knowledge Graphs and AI at the End of 2026: What an Ontology Is, and How to Use One with LLMs and Agents <span aria-hidden="true">→</span></a>
     
     <!-- Navigation -->
     <nav class="navbar navbar-expand-lg navbar-light sticky-top">
@@ -83,7 +83,7 @@
         <header class="article-header">
           <h1 class="article-title">BigQuery AI Functions in SQL: AI.IF, AI.CLASSIFY, AI.AGG and Friends at the End of 2026</h1>
           <div class="article-meta">
-            <span><i class="far fa-calendar-alt mr-1"></i> 11 Dec 2026</span>
+            <span><i class="far fa-calendar-alt mr-1"></i> 19 Nov 2026</span>
             <span class="ml-3"><i class="far fa-clock mr-1"></i> 12 min read</span>
             
             <span class="ml-3">
@@ -94,13 +94,13 @@
 
         
         <div class="article-image mb-4 is-cover">
-          <img src="/img/covers/bigquery-ai-functions-sql.svg?v=mxj4fof2" alt="" class="img-fluid w-100">
+          <img src="/img/covers/bigquery-ai-functions-sql.svg?v=mxs2v7du" alt="" class="img-fluid w-100">
         </div>
         
 
         <div class="article-content">
           <p>BigQuery now lets you call a large language model from a <code>WHERE</code> clause. <code>AI.IF</code> filters rows on a condition written in plain English, <code>AI.CLASSIFY</code> assigns labels, <code>AI.SCORE</code> ranks, and <code>AI.AGG</code> summarises a whole group of rows the way <code>STRING_AGG</code> concatenates them. Around these “managed” functions, Google has added document chunking, translation and a statistical root-cause function, all callable from GoogleSQL. During 2026 most of them moved from Preview to general availability (GA), but the path was not linear: two functions were temporarily disabled during Preview, and blog posts written at different moments disagree on what is GA.</p>
-<p>This post sorts that out. It covers what each function does, its status as of December 2026 with the date taken from the official release notes, how authentication works (your own credentials or a connection), how quotas and costs are controlled, and the pitfalls and design patterns that matter once you run these functions on millions of rows.</p>
+<p>This post sorts that out. It covers what each function does, its status as of late November 2026 with the date taken from the official release notes, how authentication works (your own credentials or a connection), how quotas and costs are controlled, and the pitfalls and design patterns that matter once you run these functions on millions of rows.</p>
 <p>All sources are public Google Cloud documentation and release notes, plus one Google Cloud blog post, linked at the end. I did not run any of these functions for this post: the SQL examples follow the syntax in the official reference pages and are illustrative, not tested on a live system.</p>
 <h2 id="1-two-families-of-ai-functions" tabindex="-1">1. Two families of AI functions <a class="direct-link" href="#1-two-families-of-ai-functions" aria-hidden="true"></a></h2>
 <p>The BigQuery generative AI overview splits the functions into two groups.</p>
@@ -110,7 +110,7 @@
 </ul>
 <p>Managed functions trade control for convenience: you describe the intent and BigQuery chooses the model and prompt wrapper. General-purpose functions make you own the prompt and parsing, and give per-row diagnostics in return.</p>
 <p>Three other functions covered here are not Gemini calls: <code>AI.CHUNK_DOCUMENT</code> uses Document AI, <code>AI.TRANSLATE</code> the Cloud Translation API, and <code>AI.KEY_DRIVERS</code> is statistical.</p>
-<h2 id="2-status-as-of-december-2026" tabindex="-1">2. Status as of December 2026 <a class="direct-link" href="#2-status-as-of-december-2026" aria-hidden="true"></a></h2>
+<h2 id="2-status-as-of-late-november-2026" tabindex="-1">2. Status as of late November 2026 <a class="direct-link" href="#2-status-as-of-late-november-2026" aria-hidden="true"></a></h2>
 <p>The table below comes from the BigQuery release notes. Where third-party articles give different dates, the release notes win.</p>
 <table>
 <thead>
@@ -301,7 +301,7 @@
 <li>Set <code>max_error_ratio</code> on every production query.</li>
 </ol>
 <h3 id="open-questions" tabindex="-1">Open questions <a class="direct-link" href="#open-questions" aria-hidden="true"></a></h3>
-<p>The function pages give no prices, optimized mode has no published savings figures, and DSQ makes throughput hard to predict. Google Drive <code>ObjectRef</code> support is still in Preview behind an allowlist as of December 2026.</p>
+<p>The function pages give no prices, optimized mode has no published savings figures, and DSQ makes throughput hard to predict. Google Drive <code>ObjectRef</code> support is still in Preview behind an allowlist as of late November 2026.</p>
 <h2 id="sources" tabindex="-1">Sources <a class="direct-link" href="#sources" aria-hidden="true"></a></h2>
 <ul>
 <li><a href="https://docs.cloud.google.com/bigquery/docs/release-notes">BigQuery release notes</a></li>
@@ -332,14 +332,14 @@
             <div class="article-navigation-prev">
               
                 <span class="article-navigation-label">Previous Article</span>
-                <a href="/_posts/2026-12-11-ai-agents-architecture-2026/">Architecture of Production AI Agents at the End of 2026: Loops, Protocols, Evaluation and Security</a>
+                <a href="/_posts/2026-12-11-postgresql-19/">PostgreSQL 19 for Architects and DBAs: REPACK, Smarter Autovacuum, Plan Advice and Read-Your-Writes</a>
               
             </div>
 
             <div class="article-navigation-next text-right">
               
                 <span class="article-navigation-label">Next Article</span>
-                <a href="/_posts/2026-12-11-dbt-fusion-engine-2026/">dbt v2 at the End of 2026: What the Rust Engine (Formerly Fusion) Changes, and How to Migrate</a>
+                <a href="/_posts/2026-11-14-post-quantum-tls-migration/">Post-Quantum TLS in Late 2026: What Is Standard, What Is Deployed, and What Architects Should Plan</a>
               
             </div>
           

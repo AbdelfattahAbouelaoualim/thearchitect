@@ -10,7 +10,7 @@
   </url>
   <url>
     <loc>https://www.thearchitect.page/_posts/2020-03-14-ML/</loc>
-    <lastmod>2020-03-14</lastmod>
+    <lastmod>2020-04-02</lastmod>
   </url>
   <url>
     <loc>https://www.thearchitect.page/_posts/2021-02-06-bandit/</loc>
@@ -18,7 +18,7 @@
   </url>
   <url>
     <loc>https://www.thearchitect.page/_posts/2021-04-18-NodeClassification/</loc>
-    <lastmod>2021-04-25</lastmod>
+    <lastmod>2021-04-18</lastmod>
   </url>
   <url>
     <loc>https://www.thearchitect.page/_posts/2021-04-25-NP/</loc>
@@ -26,11 +26,11 @@
   </url>
   <url>
     <loc>https://www.thearchitect.page/_posts/2021-04-26-PN/</loc>
-    <lastmod>2021-04-26</lastmod>
+    <lastmod>2021-05-02</lastmod>
   </url>
   <url>
     <loc>https://www.thearchitect.page/_posts/2021-05-01-MP/</loc>
-    <lastmod>2021-05-01</lastmod>
+    <lastmod>2021-05-09</lastmod>
   </url>
   <url>
     <loc>https://www.thearchitect.page/_posts/2022-11-03-bigquery-gcp/</loc>
@@ -49,20 +49,20 @@
     <lastmod>2022-12-03</lastmod>
   </url>
   <url>
-    <loc>https://www.thearchitect.page/_posts/2023-10-24-poetry/</loc>
-    <lastmod>2023-10-24</lastmod>
-  </url>
-  <url>
-    <loc>https://www.thearchitect.page/_posts/2023-10-25-terraform-docker/</loc>
-    <lastmod>2023-10-25</lastmod>
+    <loc>https://www.thearchitect.page/_posts/2020-03-14-DS/</loc>
+    <lastmod>2023-09-28</lastmod>
   </url>
   <url>
     <loc>https://www.thearchitect.page/_posts/2020-03-14-AI/</loc>
-    <lastmod>2023-10-27</lastmod>
+    <lastmod>2023-10-06</lastmod>
   </url>
   <url>
-    <loc>https://www.thearchitect.page/_posts/2020-03-14-DS/</loc>
-    <lastmod>2023-10-27</lastmod>
+    <loc>https://www.thearchitect.page/_posts/2023-10-24-poetry/</loc>
+    <lastmod>2023-10-13</lastmod>
+  </url>
+  <url>
+    <loc>https://www.thearchitect.page/_posts/2023-10-25-terraform-docker/</loc>
+    <lastmod>2023-10-20</lastmod>
   </url>
   <url>
     <loc>https://www.thearchitect.page/_posts/2023-10-27-azuredevops/</loc>
@@ -70,7 +70,7 @@
   </url>
   <url>
     <loc>https://www.thearchitect.page/_posts/2023-10-28-datamesh/</loc>
-    <lastmod>2023-10-28</lastmod>
+    <lastmod>2023-11-04</lastmod>
   </url>
   <url>
     <loc>https://www.thearchitect.page/_posts/2023-11-21-neo4j/</loc>
@@ -81,71 +81,91 @@
     <lastmod>2025-02-28</lastmod>
   </url>
   <url>
-    <loc>https://www.thearchitect.page/_posts/2026-12-07-graph-learning-2026/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <loc>https://www.thearchitect.page/_posts/2026-10-28-duckdb-2-0-ducklake/</loc>
+    <lastmod>2026-10-28</lastmod>
   </url>
   <url>
-    <loc>https://www.thearchitect.page/_posts/2026-12-11-ai-agents-architecture-2026/</loc>
-    <lastmod>2026-12-11</lastmod>
+    <loc>https://www.thearchitect.page/_posts/2026-12-11-llm-inference-kubernetes-llm-d/</loc>
+    <lastmod>2026-11-04</lastmod>
+  </url>
+  <url>
+    <loc>https://www.thearchitect.page/_posts/2026-11-10-airflow-3-4/</loc>
+    <lastmod>2026-11-10</lastmod>
+  </url>
+  <url>
+    <loc>https://www.thearchitect.page/_posts/2026-11-14-post-quantum-tls-migration/</loc>
+    <lastmod>2026-11-14</lastmod>
   </url>
   <url>
     <loc>https://www.thearchitect.page/_posts/2026-12-11-bigquery-ai-functions-sql/</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-11-19</lastmod>
   </url>
   <url>
-    <loc>https://www.thearchitect.page/_posts/2026-12-11-dbt-fusion-engine-2026/</loc>
-    <lastmod>2026-12-11</lastmod>
+    <loc>https://www.thearchitect.page/_posts/2026-12-11-postgresql-19/</loc>
+    <lastmod>2026-11-23</lastmod>
   </url>
   <url>
     <loc>https://www.thearchitect.page/_posts/2026-12-11-graph-databases-gql-2026/</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-11-27</lastmod>
+  </url>
+  <url>
+    <loc>https://www.thearchitect.page/_posts/2026-12-11-ai-agents-architecture-2026/</loc>
+    <lastmod>2026-12-01</lastmod>
+  </url>
+  <url>
+    <loc>https://www.thearchitect.page/_posts/2026-12-07-graph-learning-2026/</loc>
+    <lastmod>2026-12-04</lastmod>
+  </url>
+  <url>
+    <loc>https://www.thearchitect.page/_posts/2026-12-11-dbt-fusion-engine-2026/</loc>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://www.thearchitect.page/_posts/2026-12-11-iceberg-v3-google-cloud-lakehouse/</loc>
     <lastmod>2026-12-11</lastmod>
   </url>
   <url>
-    <loc>https://www.thearchitect.page/_posts/2026-12-11-llm-inference-kubernetes-llm-d/</loc>
-    <lastmod>2026-12-11</lastmod>
-  </url>
-  <url>
     <loc>https://www.thearchitect.page/_posts/2026-12-11-mcp-stateless-specification-2026/</loc>
-    <lastmod>2026-12-11</lastmod>
-  </url>
-  <url>
-    <loc>https://www.thearchitect.page/_posts/2026-12-11-postgresql-19/</loc>
-    <lastmod>2026-12-11</lastmod>
-  </url>
-  <url>
-    <loc>https://www.thearchitect.page/_posts/2026-12-11-python-3-15-data-engineers/</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://www.thearchitect.page/_posts/2026-12-11-terraform-1-16-opentofu-1-13/</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://www.thearchitect.page/_posts/2026-12-11-python-3-15-data-engineers/</loc>
+    <lastmod>2026-12-14</lastmod>
+  </url>
+  <url>
+    <loc>https://www.thearchitect.page/_posts/2026-12-16-kubernetes-1-38/</loc>
+    <lastmod>2026-12-16</lastmod>
+  </url>
+  <url>
+    <loc>https://www.thearchitect.page/_posts/2026-12-17-ontologies-knowledge-graphs-ai/</loc>
+    <lastmod>2026-12-17</lastmod>
   </url>
   <url>
     <loc>https://www.thearchitect.page/about/</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-17</lastmod>
   </url>
   <url>
     <loc>https://www.thearchitect.page/author/</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-17</lastmod>
   </url>
   <url>
     <loc>https://www.thearchitect.page/categories/</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-17</lastmod>
   </url>
   <url>
     <loc>https://www.thearchitect.page/contact/</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-17</lastmod>
   </url>
   <url>
     <loc>https://www.thearchitect.page/</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-17</lastmod>
   </url>
   <url>
     <loc>https://www.thearchitect.page/blog/</loc>
-    <lastmod>2026-12-11</lastmod>
+    <lastmod>2026-12-17</lastmod>
   </url>
 </urlset>

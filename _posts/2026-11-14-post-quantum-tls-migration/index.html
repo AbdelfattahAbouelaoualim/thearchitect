@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Post-Quantum TLS in Late 2026: What Is Standard, What Is Deployed, and What Architects Should Plan | The Architect</title>
+    <meta name="description" content="Where the post-quantum migration of TLS stands in mid-November 2026: NIST standards, hybrid X25519MLKEM768, adoption figures, certificates, official deadlines, and a phased plan for platform architects."> <!-- CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+    <link rel="stylesheet" href="/css/theme-architect.css?v=mxs2v7du">
+     <!-- Prism CSS for code syntax highlighting -->
+    <link
+    rel="stylesheet" href="/css/prism.css?v=mxs2v7du"> <!-- Favicons -->
+    <link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon-16x16.png">
+    <link rel="manifest" href="/site.webmanifest">
+    <link rel="canonical" href="https://www.thearchitect.page/_posts/2026-11-14-post-quantum-tls-migration/">
+    <link rel="alternate" type="application/atom+xml" href="/feed.xml" title="The Architect">
+    <meta property="og:site_name" content="The Architect">
+    <meta property="og:title" content="Post-Quantum TLS in Late 2026: What Is Standard, What Is Deployed, and What Architects Should Plan">
+    <meta property="og:description" content="Where the post-quantum migration of TLS stands in mid-November 2026: NIST standards, hybrid X25519MLKEM768, adoption figures, certificates, official deadlines, and a phased plan for platform architects.">
+    <meta property="og:url" content="https://www.thearchitect.page/_posts/2026-11-14-post-quantum-tls-migration/">
+    <meta property="og:type" content="article">
+    <meta property="og:image" content="https://www.thearchitect.page/img/cloud.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    
+    <link rel="mask-icon" href="/img/safari-pinned-tab.svg" color="#5bbad5">
+    <link rel="shortcut icon" href="/favicon.ico?v=2" type="image/x-icon">
+    <meta name="msapplication-TileColor" content="#da532c">
+    <meta name="msapplication-config" content="/img/browserconfig.xml">
+    <meta name="theme-color" content="#0c0d10">
+  </head>
+  <body>
+    
+    
+    <a class="announcement-bar" href="/_posts/2026-12-17-ontologies-knowledge-graphs-ai/"><span class="announcement-tag">New</span> Ontologies, Knowledge Graphs and AI at the End of 2026: What an Ontology Is, and How to Use One with LLMs and Agents <span aria-hidden="true">→</span></a>
+    
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light sticky-top">
+      <div class="container">
+        <a class="navbar-brand" href="/">The Architect</a>
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-toggle="collapse"
+          data-target="#navbarNav"
+          aria-controls="navbarNav"
+          aria-expanded="false"
+          aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ml-auto">
+              <li class="nav-item ">
+                <a class="nav-link" href="/">Home</a>
+              </li>
+              <li class="nav-item ">
+                <a class="nav-link" href="/about/">About</a>
+              </li>
+              <li class="nav-item ">
+                <a class="nav-link" href="/author/">Author</a>
+              </li>
+              <li class="nav-item ">
+                <a class="nav-link" href="/contact/">Contact</a>
+              </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+    <!-- Main Content -->
+    <main>
+      <div class="reading-progress" aria-hidden="true"><span></span></div>
+
+<div class="container">
+  <div class="row">
+    <div class="col-lg-8">
+      <article class="post">
+        <header class="article-header">
+          <h1 class="article-title">Post-Quantum TLS in Late 2026: What Is Standard, What Is Deployed, and What Architects Should Plan</h1>
+          <div class="article-meta">
+            <span><i class="far fa-calendar-alt mr-1"></i> 14 Nov 2026</span>
+            <span class="ml-3"><i class="far fa-clock mr-1"></i> 14 min read</span>
+            
+            <span class="ml-3">
+              <i class="far fa-folder-open mr-1"></i><a href="/categories/#computer-science">Computer Science</a>, <a href="/categories/#cloud-computing">Cloud Computing</a></span>
+            
+          </div>
+        </header>
+
+        
+        <div class="article-image mb-4 is-cover">
+          <img src="/img/covers/post-quantum-tls-migration.svg?v=mxs2v7du" alt="" class="img-fluid w-100">
+        </div>
+        
+
+        <div class="article-content">
+          <p>In 2026 the post-quantum migration of TLS stopped being a research topic and became a set of dated obligations. The hybrid key exchange that browsers already ship by default is now an IETF standard, NIST finalised its transition report on 27 October 2026, and US federal policy now puts 2030 and 2031 deadlines on the most sensitive systems. The certificate side of TLS is still unsettled: there is no publicly trusted post-quantum certificate, and no agreement yet on how to get one.</p>
+<p>This post describes where things stand as of mid-November 2026 for cloud and platform architects: the threat model, the algorithms and their standards, TLS key exchange and its measured adoption, the certificate problem, the official timelines, what the three large cloud providers document, and then the architecture work itself, with a phased plan, a checklist and open questions.</p>
+<p>All sources are public and linked at the end: NIST publications, IETF documents, vendor documentation and release notes, plus one secondary source, DigiCert’s guide on post-quantum TLS migration. I did not run tests or benchmarks for this post; every figure is quoted from its source, and the command snippets are illustrative and were not run against a live system.</p>
+<h2 id="1-the-threat-model-splits-the-work-in-two" tabindex="-1">1. The threat model splits the work in two <a class="direct-link" href="#1-the-threat-model-splits-the-work-in-two" aria-hidden="true"></a></h2>
+<p>A <strong>cryptographically relevant quantum computer</strong> (CRQC) is a quantum computer large enough to break RSA and elliptic-curve cryptography. None is known to exist. The urgency comes from <strong>harvest now, decrypt later</strong> (HNDL), in which, as NIST IR 8547 puts it, “adversaries collect encrypted data now with the goal of decrypting it once quantum technology matures.”</p>
+<p>TLS uses public-key cryptography for two different jobs, and HNDL affects only one of them:</p>
+<ul>
+<li><strong>Key exchange</strong> establishes the session keys. A recorded session whose key exchange used only X25519 or ECDH can be decrypted later. The exposure is retroactive.</li>
+<li><strong>Authentication</strong> (the certificate and the handshake signature) proves who the server is at connection time. Forging a signature requires a CRQC during the handshake; a recorded handshake cannot be forged afterwards.</li>
+</ul>
+<p>This is why every source I read gives the same order: key exchange now, authentication with more care. NIST says it “expects to prioritize the migration to quantum-resistant key-establishment schemes” for “interactive protocols like TLS and Internet Key Exchange (IKE)”. Authentication is less urgent but takes longer, because it involves certificate authorities, root stores and every client that validates a chain.</p>
+<h2 id="2-the-algorithms-and-their-standards" tabindex="-1">2. The algorithms and their standards <a class="direct-link" href="#2-the-algorithms-and-their-standards" aria-hidden="true"></a></h2>
+<p>A <strong>KEM</strong> (key-encapsulation mechanism) is, in NIST’s words, a scheme “used to establish a shared secret key between two parties communicating over a public channel”. In TLS it replaces the Diffie-Hellman exchange. NIST released its three principal post-quantum standards in August 2024.</p>
+<table>
+<thead>
+<tr>
+<th>Standard</th>
+<th>Algorithm</th>
+<th>Purpose</th>
+<th>Status as of mid-November 2026</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FIPS 203</td>
+<td>ML-KEM (from CRYSTALS-Kyber)</td>
+<td>Key establishment</td>
+<td>Final, August 2024</td>
+</tr>
+<tr>
+<td>FIPS 204</td>
+<td>ML-DSA (from CRYSTALS-Dilithium)</td>
+<td>Signatures</td>
+<td>Final, August 2024</td>
+</tr>
+<tr>
+<td>FIPS 205</td>
+<td>SLH-DSA (from SPHINCS+)</td>
+<td>Hash-based signatures</td>
+<td>Final, August 2024</td>
+</tr>
+<tr>
+<td>FIPS 206 (planned)</td>
+<td>FN-DSA (from FALCON)</td>
+<td>Signatures, additional alternative</td>
+<td>In development, no final standard</td>
+</tr>
+<tr>
+<td>Number not confirmed</td>
+<td>HQC-KEM</td>
+<td>Key establishment, alternative to ML-KEM</td>
+<td>Selected 11 March 2025, FIPS in development</td>
+</tr>
+</tbody>
+</table>
+<p>On the two unfinished items, the final IR 8547 says only that “A FIPS that specifies HQC-KEM is under development” and that NIST “is developing a FIPS that specifies a digital signature algorithm derived from FALCON”. I found no NIST publication date for either.</p>
+<p>For parameter choice, IR 8547 is direct: “NIST recommends using ML-KEM-768 as the default parameter set, as it provides a large security margin at a reasonable performance cost.” Symmetric cryptography at 128 bits of classical security or more is far less affected.</p>
+<h2 id="3-key-exchange-hybrid-x25519mlkem768" tabindex="-1">3. Key exchange: hybrid X25519MLKEM768 <a class="direct-link" href="#3-key-exchange-hybrid-x25519mlkem768" aria-hidden="true"></a></h2>
+<h3 id="3-1-what-hybrid-means-and-where-the-standard-is" tabindex="-1">3.1 What hybrid means and where the standard is <a class="direct-link" href="#3-1-what-hybrid-means-and-where-the-standard-is" aria-hidden="true"></a></h3>
+<p>A <strong>hybrid</strong> key exchange runs a classical algorithm and a post-quantum one together and derives the session key from both, so the session stays secure if at least one of them holds. NIST accepts hybrids but notes they “add complexity” and are “typically expected to be temporary measures that lead to a second transition” to post-quantum-only cryptography.</p>
+<p>For TLS 1.3 the IETF finished the two base documents this year:</p>
+<ul>
+<li><strong>RFC 9954</strong>, “Hybrid Key Exchange in TLS 1.3” (Informational, July 2026), defines the general construction.</li>
+<li><strong>RFC 10024</strong>, “Post-Quantum Traditional (PQ/T) Hybrid Key Agreement Mechanisms for TLS 1.3” (Proposed Standard, August 2026), defines three named groups. Only <code>X25519MLKEM768</code> (code point 0x11EC) is marked Recommended in the IANA registry; <code>SecP256r1MLKEM768</code> (0x11EB) and <code>SecP384r1MLKEM1024</code> (0x11ED) are registered but not marked Recommended.</li>
+</ul>
+<p>Two related documents are approved but not yet RFCs. <code>draft-ietf-tls-mlkem</code> (pure ML-KEM key agreement, without the classical half) was approved by the IESG on 3 September 2026, and <code>draft-ietf-tls-mldsa</code> (ML-DSA signatures in the TLS 1.3 handshake) on 10 September 2026. Both are Informational and sit in the RFC Editor queue, where the datatracker history shows they were briefly held after complaints and appeals. Application guidance is still a draft: <code>draft-ietf-uta-pqc-app-03</code> (July 2026) prefers hybrid and reserves pure ML-KEM for environments required to use it. All of this exists only in TLS 1.3, so moving off TLS 1.2 is a prerequisite.</p>
+<h3 id="3-2-the-cost-a-larger-clienthello" tabindex="-1">3.2 The cost: a larger ClientHello <a class="direct-link" href="#3-2-the-cost-a-larger-clienthello" aria-hidden="true"></a></h3>
+<p>RFC 10024 gives the key share sizes: 1216 bytes from the client and 1120 bytes from the server for <code>X25519MLKEM768</code>, against 32 bytes each way for X25519. The structural consequence is that the ClientHello (the first handshake message) no longer fits in one network packet, and software that assumed it always would can stall or reset the connection. The Go 1.24 release notes say the switch that disables the new default “can be useful when dealing with buggy TLS servers that do not handle large records correctly, causing a timeout during the handshake”.</p>
+<h3 id="3-3-measured-adoption" tabindex="-1">3.3 Measured adoption <a class="direct-link" href="#3-3-measured-adoption" aria-hidden="true"></a></h3>
+<p>Cloudflare publishes the most useful measurements because it sees both sides of the connection:</p>
+<ul>
+<li>Client side: support grew from “under 3% at the start of 2024” to “over 60% in February 2026” (Radar post, 27 February 2026). Its roadmap post of 7 April 2026 says “over 65% of human traffic to Cloudflare is post-quantum encrypted”.</li>
+<li>Origin side: the same February post reports that “approximately 10% of origins could benefit from a post-quantum-preferred key agreement today”, up from under 1% at the start of 2025.</li>
+</ul>
+<p>The gap between those two numbers is the point for architects. Browsers moved by default; servers and backends move only when someone upgrades them.</p>
+<h3 id="3-4-library-and-client-support" tabindex="-1">3.4 Library and client support <a class="direct-link" href="#3-4-library-and-client-support" aria-hidden="true"></a></h3>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Hybrid <code>X25519MLKEM768</code> support, as documented</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Chrome, Edge</td>
+<td>Default since version 131</td>
+</tr>
+<tr>
+<td>Firefox</td>
+<td>Default since 132 on desktop, 145 on Android</td>
+</tr>
+<tr>
+<td>Safari</td>
+<td>Default since Safari 26</td>
+</tr>
+<tr>
+<td>OpenSSL</td>
+<td>3.5.0 (8 April 2025): default key shares “offer X25519MLKEM768 and X25519”</td>
+</tr>
+<tr>
+<td>Go</td>
+<td>1.24: enabled by default when <code>Config.CurvePreferences</code> is nil</td>
+</tr>
+<tr>
+<td>Java (OpenJDK)</td>
+<td>JDK 27 via JEP 527: enabled by default alongside classical groups</td>
+</tr>
+<tr>
+<td>Node.js</td>
+<td>Default in 24.5.0+ and 22.20.0+</td>
+</tr>
+<tr>
+<td>BoringSSL, AWS-LC, s2n-tls</td>
+<td>Listed as supported, no version given</td>
+</tr>
+</tbody>
+</table>
+<p>The browser, Node.js and BoringSSL rows come from Cloudflare’s support page (last modified 24 June 2026); the OpenSSL, Go and Java rows come from each project’s own notes. A current stack negotiates the hybrid group without configuration; an older or explicitly pinned one does not. <code>draft-ietf-uta-pqc-app</code> adds that applications relying on defaults should verify what is actually negotiated.</p>
+<pre class="code-block language-bash"><code class=" language-bash"><span class="token comment"># Illustrative, from the DigiCert guide: offer only the hybrid group and</span>
+<span class="token comment"># check that the handshake succeeds and reports it as the negotiated group</span>
+openssl s_client <span class="token parameter variable">-connect</span> example.com:443 <span class="token parameter variable">-groups</span> X25519MLKEM768
+
+<span class="token comment"># Illustrative, from the Go 1.24 release notes: revert the default for one</span>
+<span class="token comment"># Go program while a broken peer or middlebox is being fixed</span>
+<span class="token assign-left variable">GODEBUG</span><span class="token operator">=</span>tlsmlkem<span class="token operator">=</span><span class="token number">0</span> ./my-service
+</code></pre><h2 id="4-certificates-and-authentication-the-unsettled-half" tabindex="-1">4. Certificates and authentication: the unsettled half <a class="direct-link" href="#4-certificates-and-authentication-the-unsettled-half" aria-hidden="true"></a></h2>
+<h3 id="4-1-size-is-the-core-problem" tabindex="-1">4.1 Size is the core problem <a class="direct-link" href="#4-1-size-is-the-core-problem" aria-hidden="true"></a></h3>
+<p>ML-DSA keys and signatures are much larger than elliptic-curve ones, and a TLS handshake carries several: the certificate chain, the handshake signature, and Certificate Transparency proofs (SCTs).</p>
+<table>
+<thead>
+<tr>
+<th>Algorithm</th>
+<th>Public key (bytes)</th>
+<th>Signature (bytes)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ECDSA P-256</td>
+<td>64</td>
+<td>72</td>
+</tr>
+<tr>
+<td>ML-DSA-44</td>
+<td>1,312</td>
+<td>2,420</td>
+</tr>
+<tr>
+<td>ML-DSA-65</td>
+<td>1,952</td>
+<td>3,309</td>
+</tr>
+<tr>
+<td>ML-DSA-87</td>
+<td>2,592</td>
+<td>4,627</td>
+</tr>
+</tbody>
+</table>
+<p>These figures are from the DigiCert guide; the ML-DSA-44 row also appears in the Merkle Tree Certificates draft, which calculates that “two SCTs and a leaf certificate signature add 7,260 bytes of authentication overhead with ML-DSA-44”. DigiCert estimates that a composite chain (root, intermediate, leaf) adds between 12 and 25 KB to the handshake compared with an ECDSA chain.</p>
+<h3 id="4-2-three-candidate-models" tabindex="-1">4.2 Three candidate models <a class="direct-link" href="#4-2-three-candidate-models" aria-hidden="true"></a></h3>
+<p><strong>ML-DSA-only certificates.</strong> The X.509 encoding is standardised (RFC 9881, October 2025). DigiCert recommends this model by default and calls the choice “a policy preference, not a critical technical decision”, with ML-DSA-44 for most leaf certificates and ML-DSA-65 or ML-DSA-87 for long-lived trust anchors.</p>
+<p><strong>Composite certificates.</strong> A composite signature binds a classical and a post-quantum signature into one object, and both must verify. The LAMPS specification was published as RFC 10073 (Proposed Standard, November 2026). This is the option for organisations whose policy requires hybrid signatures.</p>
+<p><strong>Merkle Tree Certificates (MTC).</strong> Instead of sending a chain of signatures, the server sends a short proof that its certificate is included in a tree whose head the CA has signed. The draft (<code>draft-ietf-plants-merkle-tree-certs</code>, revision 08 dated 1 November 2026) is a working group document, not a standard.</p>
+<h3 id="4-3-the-public-web-pki-has-not-decided" tabindex="-1">4.3 The public web PKI has not decided <a class="direct-link" href="#4-3-the-public-web-pki-has-not-decided" aria-hidden="true"></a></h3>
+<p>For publicly trusted certificates, none of these is available. The DigiCert guide states that the CA/Browser Forum TLS Baseline Requirements “do not permit post-quantum algorithms in publicly trusted certificates”. A ballot to allow ML-DSA is in preparation; the Server Certificate Working Group minutes of 30 July 2026 record that “work continues to reconcile the two ML-DSA proposal drafts”. I found no later minutes showing a vote.</p>
+<p>Chrome’s position, published on 27 February 2026, explains the delay: “Chrome has no immediate plan to add traditional X.509 certificates containing post-quantum cryptography to the” Chrome Root Store. It is betting on MTC instead: a feasibility study with Cloudflare is under way, and requirements for a quantum-resistant root store accepting only MTCs are planned for Q3 2027. Cloudflare’s April roadmap targets mid-2027 for MTC-based authentication of visitor connections.</p>
+<p>Private PKI is different. Chrome said it would support post-quantum X.509 “for use only in private PKIs”, and the CA/Browser Forum minutes of 21 May 2026 record a Chrome representative stating that “ML-DSA trust anchor support for private PKI in TLS 1.3 will ship in Chrome 150”. ML-DSA certificates can therefore be piloted now for internal services; public websites wait for the ecosystem.</p>
+<h2 id="5-official-timelines" tabindex="-1">5. Official timelines <a class="direct-link" href="#5-official-timelines" aria-hidden="true"></a></h2>
+<table>
+<thead>
+<tr>
+<th>Authority</th>
+<th>Document</th>
+<th>Dates</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NIST</td>
+<td>IR 8547 final, 27 October 2026</td>
+<td>Quantum-vulnerable public-key algorithms deprecated after 2030, disallowed after 2035</td>
+</tr>
+<tr>
+<td>US federal policy (as summarised in IR 8547)</td>
+<td>EO 14412 and OMB M-26-15 (24 June 2026)</td>
+<td>High value assets and high impact systems: PQC key establishment by 31 December 2030, signatures by 31 December 2031; TLS 1.3 support by 2 January 2030</td>
+</tr>
+<tr>
+<td>EU Member States (NIS Cooperation Group)</td>
+<td>Coordinated Implementation Roadmap v1.1, 11 June 2025</td>
+<td>National roadmaps and pilots by 31.12.2026; high-risk use cases completed by 31.12.2030; medium-risk by 31.12.2035</td>
+</tr>
+<tr>
+<td>UK NCSC</td>
+<td>PQC migration timelines, 20 March 2025</td>
+<td>Discovery and plan by 2028; highest-priority migrations by 2031; complete by 2035</td>
+</tr>
+<tr>
+<td>Germany BSI and partners</td>
+<td>Joint statement, November 2024</td>
+<td>Most sensitive use cases protected at the latest by the end of 2030</td>
+</tr>
+</tbody>
+</table>
+<p>Three remarks. First, IR 8547 states that the 2030 to 2035 window “does not alter the earlier deadlines” for sensitive federal systems. Second, the EU roadmap is a recommendation to Member States, not a regulation; it recommends “standardised and tested hybrid solutions, whenever feasible and suitable” and says that for high-risk use cases quantum-vulnerable public-key mechanisms “shall not be used stand-alone after the end of 2030”. Third, the table omits NSA’s CNSA 2.0 (for US national security systems) and ANSSI: I could not open their documents at source, so I do not reproduce their dates. The one CNSA 2.0 fact I can confirm is indirect: AWS documents load balancer policies for CNSA 2.0 interoperability that use pure <code>MLKEM1024</code> rather than a hybrid.</p>
+<h2 id="6-what-the-cloud-providers-document" tabindex="-1">6. What the cloud providers document <a class="direct-link" href="#6-what-the-cloud-providers-document" aria-hidden="true"></a></h2>
+<p>In general terms, and limited to what the official pages say as of mid-November 2026:</p>
+<ul>
+<li><strong>Google Cloud.</strong> Application and proxy load balancers support <code>X25519MLKEM768</code> on frontend connections only. The documentation states it is enabled by default since October 2026, can be postponed with the <code>DEFERRED</code> value of the <code>post-quantum-key-exchange</code> SSL policy field, and becomes permanent after October 2027. A post of 12 August 2026 says ML-KEM, ML-DSA and SLH-DSA keys are generally available in Cloud KMS.</li>
+<li><strong>AWS.</strong> Application and Network Load Balancers offer security policies with <code>PQ</code> in the name, supporting the three RFC 10024 groups on TLS 1.3. The recommended policy is <code>ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09</code>. It is the console default for new HTTPS listeners, but the documentation says the CLI and CloudFormation still default to <code>ELBSecurityPolicy-2016-08</code>, which has no post-quantum group.</li>
+<li><strong>Azure.</strong> A post of 9 November 2026 announces a phased, platform-managed rollout of <code>X25519MLKEM768</code> for inbound connections to App Service and Azure Functions, with no setting to enable, require or disable it.</li>
+</ul>
+<pre class="code-block language-bash"><code class=" language-bash"><span class="token comment"># Illustrative, policy name from the AWS documentation; listener ARN is a placeholder</span>
+aws elbv2 modify-listener <span class="token punctuation">\</span>
+  --listener-arn <span class="token string">"<span class="token variable">$LISTENER_ARN</span>"</span> <span class="token punctuation">\</span>
+  --ssl-policy ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09
+</code></pre><p>Two patterns recur. Managed front ends are moving to hybrid by default, sometimes without asking. And the Google Cloud and Azure pages cover only the client-facing connection: the hop to your backend remains yours to check. Infrastructure as code that pins an old policy name also keeps a listener classical even where the console default has moved.</p>
+<h2 id="7-the-architect-s-work" tabindex="-1">7. The architect’s work <a class="direct-link" href="#7-the-architect-s-work" aria-hidden="true"></a></h2>
+<h3 id="7-1-cryptographic-inventory" tabindex="-1">7.1 Cryptographic inventory <a class="direct-link" href="#7-1-cryptographic-inventory" aria-hidden="true"></a></h3>
+<p>NIST and the NCSC both start here (“beginning with cryptographic inventories”; “Carry out a full discovery exercise”). An inventory lists where public-key cryptography is used, with which algorithm and library, owned by whom, protecting data with which confidentiality lifetime. For TLS, record each termination point rather than each application.</p>
+<pre class="code-block language-yaml"><code class=" language-yaml"><span class="token comment"># Illustrative inventory record (my own format, not a standard)</span>
+<span class="token punctuation">-</span> <span class="token key atrule">endpoint</span><span class="token punctuation">:</span> api.example.com<span class="token punctuation">:</span><span class="token number">443</span>
+  <span class="token key atrule">terminates_at</span><span class="token punctuation">:</span> managed load balancer
+  <span class="token key atrule">tls_versions</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token string">"1.2"</span><span class="token punctuation">,</span> <span class="token string">"1.3"</span><span class="token punctuation">]</span>
+  <span class="token key atrule">key_exchange_negotiated</span><span class="token punctuation">:</span> X25519        <span class="token comment"># observed, not assumed</span>
+  <span class="token key atrule">hybrid_capable</span><span class="token punctuation">:</span> <span class="token boolean important">false</span>                  <span class="token comment"># policy pinned in IaC</span>
+  <span class="token key atrule">certificate</span><span class="token punctuation">:</span> ECDSA P<span class="token punctuation">-</span><span class="token number">256</span><span class="token punctuation">,</span> public CA
+  <span class="token key atrule">data_lifetime_years</span><span class="token punctuation">:</span> <span class="token number">10</span>
+  <span class="token key atrule">hndl_exposure</span><span class="token punctuation">:</span> high
+  <span class="token key atrule">owner</span><span class="token punctuation">:</span> platform<span class="token punctuation">-</span>team
+</code></pre><p>The data lifetime drives priority: data that must stay confidential into the 2030s is exposed today.</p>
+<h3 id="7-2-crypto-agility" tabindex="-1">7.2 Crypto-agility <a class="direct-link" href="#7-2-crypto-agility" aria-hidden="true"></a></h3>
+<p><strong>Crypto-agility</strong> is the ability to change algorithms through configuration and upgrades rather than redesign. In practice: no hard-coded group or cipher lists in application code; TLS settings centralised in a few places (ingress, mesh, shared client libraries); automated certificate rotation; and headroom in protocols and storage for much larger keys and signatures. It matters because hybrids imply a second transition, and HQC and FN-DSA are still to come.</p>
+<h3 id="7-3-termination-points-and-middleboxes" tabindex="-1">7.3 Termination points and middleboxes <a class="direct-link" href="#7-3-termination-points-and-middleboxes" aria-hidden="true"></a></h3>
+<p>Draw each TLS path end to end: client, CDN, load balancer, ingress, sidecar, application, database. Each hop is a separate handshake with its own library and settings, and one classical hop across a network you do not control leaves the traffic exposed.</p>
+<p>Then test the large ClientHello through everything that inspects traffic: firewalls, proxies, older load balancers. <code>draft-ietf-uta-pqc-app</code> discusses the fragmentation of large ClientHellos and the HelloRetryRequest fallback, which costs a round trip. As the Go note shows, failures can appear as handshake timeouts, so stage the change and watch failure rates.</p>
+<h3 id="7-4-internal-mtls-and-service-meshes" tabindex="-1">7.4 Internal mTLS and service meshes <a class="direct-link" href="#7-4-internal-mtls-and-service-meshes" aria-hidden="true"></a></h3>
+<p>With mutual TLS (mTLS), where both sides present certificates, key exchange follows the TLS library of the proxy or runtime, so a library upgrade may enable hybrid without any mesh setting. Verify it rather than assume it, and check any option that pins curves. The certificate side of mTLS is a private PKI, where ML-DSA pilots are possible first; mTLS sends two chains, so the size cost is paid twice.</p>
+<h3 id="7-5-data-at-rest-and-long-lived-signatures" tabindex="-1">7.5 Data at rest and long-lived signatures <a class="direct-link" href="#7-5-data-at-rest-and-long-lived-signatures" aria-hidden="true"></a></h3>
+<p>TLS is not the whole problem. Data keys wrapped with RSA or ECDH have the same HNDL exposure if the wrapped keys can be copied. Long-lived signatures are where authentication becomes urgent: firmware and software signing, document signatures and long-lived root certificates must still be trustworthy after a CRQC exists. The DigiCert guide also lists SSH, S/MIME, IPsec and JOSE/COSE as needing separate plans.</p>
+<h2 id="8-a-phased-plan-a-checklist-and-open-questions" tabindex="-1">8. A phased plan, a checklist and open questions <a class="direct-link" href="#8-a-phased-plan-a-checklist-and-open-questions" aria-hidden="true"></a></h2>
+<h3 id="8-1-phases" tabindex="-1">8.1 Phases <a class="direct-link" href="#8-1-phases" aria-hidden="true"></a></h3>
+<ol>
+<li><strong>Now: key exchange.</strong> Inventory, move to TLS 1.3, upgrade libraries, enable hybrid on external endpoints, then on internal hops. No new certificates are needed.</li>
+<li><strong>2026 to 2027: authentication pilots.</strong> Test ML-DSA issuance and validation in a private CA. Decide once between ML-DSA-only and composite.</li>
+<li><strong>When the ecosystem is ready: public certificates.</strong> Follow the CA/Browser Forum ballot and the MTC timeline, with certificate lifecycles automated.</li>
+<li><strong>Before 2030: remove classical-only paths</strong> for high-risk data, in line with the NIST and EU dates.</li>
+</ol>
+<h3 id="8-2-checklist" tabindex="-1">8.2 Checklist <a class="direct-link" href="#8-2-checklist" aria-hidden="true"></a></h3>
+<ol>
+<li>List every TLS termination point and the group it actually negotiates.</li>
+<li>Remove TLS 1.2-only endpoints from paths carrying long-lived confidential data.</li>
+<li>Upgrade to library versions with hybrid defaults; search code and configuration for pinned groups.</li>
+<li>Check infrastructure-as-code defaults for load balancer policies.</li>
+<li>Test large ClientHellos through every middlebox, with rollback ready.</li>
+<li>Add the negotiated key exchange group to access logs and dashboards.</li>
+<li>Extend the inventory to key wrapping, code signing, SSH and VPNs.</li>
+<li>Ask each vendor for dated post-quantum support.</li>
+<li>Pilot ML-DSA in a private PKI; record certificate and handshake sizes.</li>
+<li>Assign an owner and review the plan against the official timelines.</li>
+</ol>
+<h3 id="8-3-open-questions" tabindex="-1">8.3 Open questions <a class="direct-link" href="#8-3-open-questions" aria-hidden="true"></a></h3>
+<p>The sources do not settle several points. Which certificate model the public web will use, and when: MTC is a draft and I found no vote on the ML-DSA ballot. When HQC and FN-DSA will be final. How long hybrids will be required or tolerated: the EU roadmap favours them, while pure ML-KEM is being specified for those who must use it. Whether regulators will turn the 2030 recommendations into obligations. And what post-quantum certificates cost in latency on constrained networks, which only measurements on your own traffic will answer.</p>
+<h2 id="sources" tabindex="-1">Sources <a class="direct-link" href="#sources" aria-hidden="true"></a></h2>
+<ul>
+<li><a href="https://csrc.nist.gov/pubs/ir/8547/final">NIST IR 8547, Transition to Post-Quantum Cryptography Standards (final, 27 October 2026)</a></li>
+<li><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf">NIST IR 8547, full text (PDF)</a></li>
+<li><a href="https://csrc.nist.gov/projects/post-quantum-cryptography">NIST Post-Quantum Cryptography project page</a></li>
+<li><a href="https://csrc.nist.gov/projects/post-quantum-cryptography/post-quantum-cryptography-standardization">NIST PQC standardization page (FN-DSA and HQC status)</a></li>
+<li><a href="https://datatracker.ietf.org/doc/draft-ietf-tls-hybrid-design/">RFC 9954, Hybrid Key Exchange in TLS 1.3 (datatracker)</a></li>
+<li><a href="https://datatracker.ietf.org/doc/draft-ietf-tls-ecdhe-mlkem/">RFC 10024, PQ/T Hybrid Key Agreement Mechanisms for TLS 1.3 (datatracker)</a></li>
+<li><a href="https://datatracker.ietf.org/doc/draft-ietf-tls-mlkem/">draft-ietf-tls-mlkem, ML-KEM Post-Quantum Key Agreement for TLS 1.3</a></li>
+<li><a href="https://datatracker.ietf.org/doc/draft-ietf-tls-mldsa/">draft-ietf-tls-mldsa, ML-DSA in TLS 1.3</a></li>
+<li><a href="https://datatracker.ietf.org/doc/draft-ietf-uta-pqc-app/">draft-ietf-uta-pqc-app, PQC Recommendations for TLS-based Applications</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9881.html">RFC 9881, Algorithm Identifiers for ML-DSA in X.509</a></li>
+<li><a href="https://datatracker.ietf.org/doc/draft-ietf-lamps-pq-composite-sigs/">RFC 10073, Composite ML-DSA (datatracker)</a></li>
+<li><a href="https://datatracker.ietf.org/doc/draft-ietf-plants-merkle-tree-certs/">draft-ietf-plants-merkle-tree-certs, Merkle Tree Certificates</a></li>
+<li><a href="https://www.digicert.com/articles/pqc/recommendations-for-post-quantum-tls-migration">DigiCert, Recommendations for post-quantum TLS migration (August 2026, page updated November 2026)</a></li>
+<li><a href="https://blog.cloudflare.com/post-quantum-roadmap/">Cloudflare, post-quantum roadmap (7 April 2026)</a></li>
+<li><a href="https://blog.cloudflare.com/radar-origin-pq-key-transparency-aspa/">Cloudflare Radar post on origin post-quantum support (27 February 2026)</a></li>
+<li><a href="https://developers.cloudflare.com/ssl/post-quantum-cryptography/pqc-support/">Cloudflare documentation, post-quantum cryptography support</a></li>
+<li><a href="https://blog.google/security/cultivating-a-robust-and-efficient-quantum-safe-https/">Chrome Security, Cultivating a robust and efficient quantum-safe HTTPS (27 February 2026)</a></li>
+<li><a href="https://cabforum.org/2026/05/21/2026-05-21-minutes-of-the-server-certificate-working-group/">CA/Browser Forum, Server Certificate Working Group minutes, 21 May 2026</a></li>
+<li><a href="https://cabforum.org/2026/07/30/2026-07-30-minutes-of-the-server-certificate-working-group/">CA/Browser Forum, Server Certificate Working Group minutes, 30 July 2026</a></li>
+<li><a href="https://github.com/openssl/openssl/blob/openssl-3.5/NEWS.md">OpenSSL 3.5 NEWS</a></li>
+<li><a href="https://openssl-library.org/post/2025-04-08-openssl-35-final-release/">OpenSSL 3.5 release announcement (8 April 2025)</a></li>
+<li><a href="https://go.dev/doc/go1.24">Go 1.24 release notes</a></li>
+<li><a href="https://inside.java/2026/05/17/quality-heads-up/">Inside Java, JDK 27: Post-Quantum Hybrid Key Exchange for TLS 1.3 (17 May 2026)</a></li>
+<li><a href="https://digital-strategy.ec.europa.eu/en/library/coordinated-implementation-roadmap-transition-post-quantum-cryptography">European Commission, Coordinated Implementation Roadmap for the transition to PQC (23 June 2025)</a></li>
+<li><a href="https://www.ncsc.gov.uk/guidance/pqc-migration-timelines">UK NCSC, Timelines for migration to post-quantum cryptography (20 March 2025)</a></li>
+<li><a href="https://www.bsi.bund.de/EN/Service-Navi/Presse/Pressemitteilungen/Presse2024/241127_Post-Quantum_Cryptography.html">BSI press release on the European joint statement (27 November 2024)</a></li>
+<li><a href="https://docs.cloud.google.com/load-balancing/docs/post-quantum-tls">Google Cloud, Post-quantum TLS for load balancers</a></li>
+<li><a href="https://cloud.google.com/blog/products/identity-security/pqc-in-plaintext-google-clouds-post-quantum-cryptography-roadmap">Google Cloud, post-quantum cryptography roadmap (12 August 2026)</a></li>
+<li><a href="https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html">AWS, Security policies for your Application Load Balancer</a></li>
+<li><a href="https://azure.github.io/AppService/2026/11/09/post-quantum-tls-app-service-azure-functions.html">Azure App Service team, Preparing App Service and Azure Functions TLS for post-quantum cryptography (9 November 2026)</a></li>
+</ul>
+
+        </div>
+
+        
+
+        <nav class="article-navigation">
+          
+            
+            
+
+            <div class="article-navigation-prev">
+              
+                <span class="article-navigation-label">Previous Article</span>
+                <a href="/_posts/2026-12-11-bigquery-ai-functions-sql/">BigQuery AI Functions in SQL: AI.IF, AI.CLASSIFY, AI.AGG and Friends at the End of 2026</a>
+              
+            </div>
+
+            <div class="article-navigation-next text-right">
+              
+                <span class="article-navigation-label">Next Article</span>
+                <a href="/_posts/2026-11-10-airflow-3-4/">Apache Airflow 3.4 for Data Platform Architects: Task Loops, Dags Beyond Python, AI Tasks and the Upgrade Traps</a>
+              
+            </div>
+          
+        </nav>
+      </article>
+    </div>
+
+    <div class="col-lg-4">
+      <aside class="sidebar">
+        <div class="sidebar-sticky">
+          <nav class="sidebar-box toc-box" aria-label="Table of contents" hidden>
+            <h3 class="sidebar-title">On this page</h3>
+            <ol class="toc-list"></ol>
+          </nav>
+          <div class="sidebar-box">
+            <h3 class="sidebar-title">About</h3>
+            <p>Modern cloud, data, and AI architecture</p>
+            <a href="/about/" class="btn btn-outline-primary btn-sm">Learn more</a>
+          </div>
+          
+          <div class="sidebar-box">
+            <h3 class="sidebar-title">Stay Connected</h3>
+            <div class="social-media">
+              <a href="https://github.com/AbdelfattahAbouelaoualim" target="_blank" title="GitHub">
+                <i class="fab fa-github"></i>
+              </a>
+              <a href="https://www.linkedin.com/in/ia-ds-bg/" target="_blank" title="LinkedIn">
+                <i class="fab fa-linkedin-in"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div> 
+<script>
+(function () {
+  var content = document.querySelector('.article-content');
+  if (!content) return;
+  // reading progress
+  var bar = document.querySelector('.reading-progress span');
+  function progress() {
+    var r = content.getBoundingClientRect();
+    var total = content.offsetHeight - window.innerHeight;
+    var p = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 1;
+    if (bar) bar.style.transform = 'scaleX(' + p + ')';
+  }
+  window.addEventListener('scroll', progress, { passive: true });
+  window.addEventListener('resize', progress);
+  progress();
+  // table of contents
+  var heads = Array.prototype.slice.call(content.querySelectorAll('h2'));
+  var box = document.querySelector('.toc-box'), list = box && box.querySelector('.toc-list');
+  if (!list || heads.length < 3) return;
+  heads.forEach(function (h, i) {
+    if (!h.id) h.id = 'section-' + (i + 1);
+    var li = document.createElement('li'), a = document.createElement('a');
+    a.href = '#' + h.id;
+    a.textContent = h.textContent.replace(/#\s*$/, '').trim().replace(/^\d+[.)]\s*/, '');
+    li.appendChild(a); list.appendChild(li);
+  });
+  box.hidden = false;
+  var links = list.querySelectorAll('a');
+  function spy() {
+    var idx = 0;
+    heads.forEach(function (h, i) { if (h.getBoundingClientRect().top < 140) idx = i; });
+    links.forEach(function (l, i) { l.classList.toggle('active', i === idx); });
+  }
+  window.addEventListener('scroll', spy, { passive: true });
+  spy();
+})();
+</script>
+
+    </main>
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="container">
+        <div class="row">
+          <div class="col-lg-4 mb-4">
+            <h5>About</h5>
+            <p>Modern cloud, data, and AI architecture</p>
+            <div class="social-media mt-3">
+              <a href="https://github.com/AbdelfattahAbouelaoualim" target="_blank" title="GitHub">
+                <i class="fab fa-github"></i>
+              </a>
+              <a href="https://www.linkedin.com/in/ia-ds-bg/" target="_blank" title="LinkedIn">
+                <i class="fab fa-linkedin-in"></i>
+              </a>
+            </div>
+          </div>
+          <div class="col-lg-4 mb-4">
+            <h5>Quick Links</h5>
+            <ul>
+                <li>
+                  <a href="/">Home</a>
+                </li>
+                <li>
+                  <a href="/about/">About</a>
+                </li>
+                <li>
+                  <a href="/author/">Author</a>
+                </li>
+                <li>
+                  <a href="/contact/">Contact</a>
+                </li>
+            </ul>
+          </div>
+          <div class="col-lg-4">
+            <h5>Categories</h5>
+            <ul>
+                
+                  <li>
+                    <a href="/categories/#computer-science">Computer Science</a>
+                  </li>
+                
+                
+                  <li>
+                    <a href="/categories/#data-engineering">Data Engineering</a>
+                  </li>
+                
+                
+                  <li>
+                    <a href="/categories/#mathematics">Mathematics</a>
+                  </li>
+                
+                
+                  <li>
+                    <a href="/categories/#graph-theory">Graph Theory</a>
+                  </li>
+                
+                
+                  <li>
+                    <a href="/categories/#machine-learning">Machine Learning</a>
+                  </li>
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+                
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <p>&copy; 2026 The Architect · Built with Eleventy</p>
+        </div>
+      </div>
+    </footer>
+    <!-- Back to Top Button -->
+    <div id="back-to-top" class="d-none">
+      <a href="#" class="btn btn-primary btn-sm rounded-circle">
+        <i class="fas fa-arrow-up"></i>
+      </a>
+    </div>
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      // Back to top button
+      $(window).scroll(function () {
+        if ($(this).scrollTop() > 300) {
+          $('#back-to-top').removeClass('d-none').addClass('d-block');
+        } else {
+          $('#back-to-top').removeClass('d-block').addClass('d-none');
+        }
+      });
+      $('#back-to-top a').click(function (e) {
+        e.preventDefault();
+        $('html, body').animate({
+          scrollTop: 0
+        }, 300);
+        return false;
+      });
+    </script>
+  </body>
+</html>
