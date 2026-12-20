@@ -15,7 +15,7 @@
   --ink-line: rgba(255, 255, 255, 0.09);
   --text: #1b1c20;           /* body text on paper */
   --text-2: #56585f;         /* secondary text */
-  --text-3: #6b6c72;         /* tertiary / meta */
+  --text-3: #66676d;         /* tertiary / meta */
   --paper: #f8f6f1;          /* warm reading canvas */
   --paper-2: #f0ece2;        /* sand wash */
   --white: #ffffff;
@@ -23,7 +23,7 @@
   --line-2: #d9d3c5;
   --on-dark: #f2efe8;
   --on-dark-2: #a8a7a3;
-  --copper: #8f6d2c;         /* the single accent */
+  --copper: #836224;         /* the single accent */
   --copper-light: #d9ba78;   /* accent on dark */
   --copper-wash: rgba(160, 125, 55, 0.10);
 
@@ -45,7 +45,7 @@
 /* ---------- Base ---------- */
 
 *, *::before, *::after { text-shadow: none !important; }
-html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 
 body {
   font-family: var(--font-sans);
@@ -422,7 +422,7 @@ main { min-height: 60vh; }
   color: var(--text-3);
   margin-bottom: 14px;
 }
-.post-preview-meta i, .article-meta i { color: var(--copper); opacity: 0.8; }
+.post-preview-meta .icon, .article-meta .icon { color: var(--copper); opacity: 0.8; }
 .post-preview-meta a, .article-meta a { color: var(--text-2); }
 .post-preview-meta a:hover, .article-meta a:hover { color: var(--copper); }
 
@@ -777,8 +777,9 @@ label { font-size: 13.5px; font-weight: 500; color: var(--text-2); margin-bottom
 
 /* ---------- Back to top ---------- */
 
-#back-to-top { position: fixed; right: 24px; bottom: 24px; z-index: 1000; }
-#back-to-top .btn {
+#back-to-top[hidden] { display: none !important; }
+#back-to-top {
+  position: fixed; right: 24px; bottom: 24px; z-index: 1000;
   width: 44px;
   height: 44px;
   padding: 0;
@@ -1135,7 +1136,7 @@ h3, .h3, h4, .h4 { letter-spacing: -0.004em; }
 .article-content > h2:first-child { padding-top: 0; border-top: 0; }
 
 /* primary buttons on ivory stay onyx; back-to-top gets the gold */
-#back-to-top .btn { background: var(--gold-grad) !important; border-color: transparent !important; color: #17130a !important; }
+#back-to-top { background: var(--gold-grad) !important; border-color: transparent !important; color: #17130a !important; }
 
 /* footer */
 .footer h5 { color: var(--copper-light); }
@@ -1146,7 +1147,7 @@ h3, .h3, h4, .h4 { letter-spacing: -0.004em; }
 .author-profile { display: flex; gap: 36px; align-items: flex-start; }
 .author-portrait {
   flex: 0 0 148px; width: 148px; height: 148px; border-radius: 50%; object-fit: cover;
-  box-shadow: 0 0 0 1px var(--line), 0 0 0 6px var(--paper), 0 0 0 7px rgba(143, 109, 44, 0.45);
+  box-shadow: 0 0 0 1px var(--line), 0 0 0 6px var(--paper), 0 0 0 7px rgba(131, 98, 36, 0.45);
 }
 /* a page header band already provides the top spacing */
 .hero-small + .container .card { margin-top: 0; }
@@ -1172,7 +1173,7 @@ h3, .h3, h4, .h4 { letter-spacing: -0.004em; }
 }
 .author-hero h1 { margin-bottom: 12px; }
 .author-hero .lead { margin-bottom: 28px; }
-.author-hero .btn i { margin-right: 6px; }
+.author-hero .btn .icon { margin-right: 6px; }
 .author-stats {
   display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin: 56px 0 0;
   border-top: 1px solid var(--ink-line);
@@ -1224,4 +1225,37 @@ h3, .h3, h4, .h4 { letter-spacing: -0.004em; }
   .author-stats dt { font-size: 30px; }
   .expertise-grid { grid-template-columns: 1fr; }
   .author-posts li { flex-direction: column; gap: 4px; }
+}
+
+/* ---------- Accessibility and touch refinements ---------- */
+
+/* inline SVG icons (replace the icon font) */
+.icon { display: inline-block; width: 1em; height: 1em; fill: currentColor; vertical-align: -0.125em; flex: 0 0 auto; }
+
+/* keyboard users can jump over the navigation */
+.skip-link {
+  position: absolute; left: 16px; top: -64px; z-index: 2000;
+  padding: 10px 18px; border-radius: var(--r-pill);
+  background: var(--copper-light); color: var(--ink); font-weight: 600; font-size: 15px;
+}
+.skip-link:focus { top: 12px; color: var(--ink); }
+main:focus { outline: none; }
+
+/* the focus ring must stay visible on the dark bands */
+.navbar :focus-visible, .hero :focus-visible, .footer :focus-visible, .announcement-bar:focus-visible { outline-color: var(--copper-light); }
+
+/* headings reached through the table of contents clear the sticky bar */
+.article-content h2, .article-content h3, .article-content h4 { scroll-margin-top: 96px; }
+
+/* comfortable targets */
+.navbar-light .navbar-toggler { min-width: 44px; min-height: 44px; }
+.social-media a { width: 44px; height: 44px; }
+.post-card-cats a { padding: 5px 12px; }
+.footer li { margin-bottom: 2px; }
+.footer li a { display: inline-block; padding: 6px 0; }
+@media (pointer: coarse) {
+  .post-card-cats { gap: 8px; }
+  .post-card-cats a { padding: 9px 14px; font-size: 12px; }
+  .footer li a { padding: 11px 0; }
+  .toc-list a, .sidebar-more, .link-chevron { padding-top: 10px; padding-bottom: 10px; }
 }

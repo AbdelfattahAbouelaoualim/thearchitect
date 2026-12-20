@@ -28,6 +28,19 @@ module.exports = function(eleventyConfig) {
   });
   eleventyConfig.addPlugin(pluginNavigation);
 
+  // Inline SVG icons, read at build time from the Font Awesome Free set kept
+  // in the repository. Replaces the icon font and its stylesheet.
+  const iconCache = {};
+  eleventyConfig.addShortcode("icon", function(name, style, extraClass) {
+    const key = `${style || "solid"}/${name}`;
+    if (!iconCache[key]) {
+      const svg = fs.readFileSync(`fontawesome-free-5.12.1-web/svgs/${key}.svg`, "utf8");
+      iconCache[key] = svg.replace(/<!--[\s\S]*?-->/g, "").trim();
+    }
+    const cls = ["icon", extraClass].filter(Boolean).join(" ");
+    return iconCache[key].replace("<svg ", `<svg class="${cls}" aria-hidden="true" focusable="false" `);
+  });
+
   // Copy les fichiers statiques
   eleventyConfig.addPassthroughCopy("img");
   eleventyConfig.addPassthroughCopy("css");
