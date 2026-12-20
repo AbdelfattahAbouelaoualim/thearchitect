@@ -10,10 +10,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
-    <link rel="stylesheet" href="/css/theme-architect.css?v=mxw5bnqr">
+    <link rel="stylesheet" href="/css/theme-architect.css?v=mxw7a43g">
      <!-- Prism CSS for code syntax highlighting -->
     <link
-    rel="stylesheet" href="/css/prism.css?v=mxw5bnqr"> <!-- Favicons -->
+    rel="stylesheet" href="/css/prism.css?v=mxw7a43g"> <!-- Favicons -->
     <link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon-16x16.png">
@@ -92,7 +92,7 @@
 
         
         <div class="article-image mb-4 is-cover">
-          <img src="/img/covers/bigquery-ai-functions-sql.svg?v=mxw5bnqr" alt="" class="img-fluid w-100" width="800" height="600" fetchpriority="high">
+          <img src="/img/covers/bigquery-ai-functions-sql.svg?v=mxw7a43g" alt="" class="img-fluid w-100" width="800" height="600" fetchpriority="high">
         </div>
         
 
@@ -174,13 +174,13 @@
 <h2 id="3-the-managed-functions" tabindex="-1">3. The managed functions <a class="direct-link" href="#3-the-managed-functions" aria-hidden="true"></a></h2>
 <h3 id="3-1-ai-if-a-natural-language-predicate" tabindex="-1">3.1 AI.IF: a natural-language predicate <a class="direct-link" href="#3-1-ai-if-a-natural-language-predicate" aria-hidden="true"></a></h3>
 <p><code>AI.IF</code> returns a <code>BOOL</code>, so it can sit in a <code>WHERE</code> clause or a join condition. The prompt is either a <code>STRING</code> or a <code>STRUCT</code> that mixes text and <code>ObjectRef</code> values (references to images, audio, video or documents in Cloud Storage); BigQuery concatenates the struct fields in order. Optional arguments include <code>examples</code> (sample inputs with their expected <code>BOOL</code>, the reference recommends at most five), <code>connection_id</code>, <code>endpoint</code>, <code>embeddings</code>, <code>optimization_mode</code> and <code>max_error_ratio</code>.</p>
-<pre class="code-block language-sql"><code class=" language-sql"><span class="token comment">-- Illustrative, not run.</span>
+<pre class="code-block language-sql" data-lang="sql"><code class=" language-sql"><span class="token comment">-- Illustrative, not run.</span>
 <span class="token keyword">SELECT</span> ticket_id<span class="token punctuation">,</span> ticket_text
 <span class="token keyword">FROM</span> support<span class="token punctuation">.</span>tickets
 <span class="token keyword">WHERE</span> AI<span class="token punctuation">.</span><span class="token keyword">IF</span><span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token string">'This ticket reports a billing problem: '</span><span class="token punctuation">,</span> ticket_text<span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
 </code></pre><h3 id="3-2-ai-score-ranking" tabindex="-1">3.2 AI.SCORE: ranking <a class="direct-link" href="#3-2-ai-score-ranking" aria-hidden="true"></a></h3>
 <p><code>AI.SCORE</code> returns a <code>FLOAT64</code> and is typically used with <code>ORDER BY</code>. The reference states that BigQuery rewrites your prompt to generate a scoring rubric, and that “there is no fixed default range for the score”. It recommends putting the scale in the prompt. The documented example looks like this:</p>
-<pre class="code-block language-sql"><code class=" language-sql"><span class="token keyword">SELECT</span>
+<pre class="code-block language-sql" data-lang="sql"><code class=" language-sql"><span class="token keyword">SELECT</span>
   feedback<span class="token punctuation">,</span>
   AI<span class="token punctuation">.</span>SCORE<span class="token punctuation">(</span><span class="token punctuation">(</span><span class="token string">'On a scale from 1 to 10, rate how urgent this feedback is: '</span><span class="token punctuation">,</span> feedback<span class="token punctuation">)</span><span class="token punctuation">)</span> <span class="token keyword">AS</span> score
 <span class="token keyword">FROM</span> mydataset<span class="token punctuation">.</span>customer_feedback
@@ -188,7 +188,7 @@
 </code></pre><p>A practical consequence: scores are relative to the rubric BigQuery generated for that prompt. Comparing scores across different prompts, or across runs where the selected model may differ, is not meaningful unless you pin the model (section 4) and keep the prompt fixed.</p>
 <h3 id="3-3-ai-classify-labels-from-a-closed-list" tabindex="-1">3.3 AI.CLASSIFY: labels from a closed list <a class="direct-link" href="#3-3-ai-classify-labels-from-a-closed-list" aria-hidden="true"></a></h3>
 <p><code>AI.CLASSIFY</code> takes the input and a <code>categories</code> array, either plain labels or <code>(label, description)</code> pairs. It returns a <code>STRING</code> by default. With <code>output_mode =&gt; 'multi'</code> it returns an <code>ARRAY&lt;STRING&gt;</code> of zero or more labels. The reference suggests adding an <code>'Other'</code> category for inputs that fit nothing.</p>
-<pre class="code-block language-sql"><code class=" language-sql"><span class="token comment">-- Illustrative, not run.</span>
+<pre class="code-block language-sql" data-lang="sql"><code class=" language-sql"><span class="token comment">-- Illustrative, not run.</span>
 <span class="token keyword">SELECT</span>
   ticket_id<span class="token punctuation">,</span>
   AI<span class="token punctuation">.</span>CLASSIFY<span class="token punctuation">(</span>
@@ -208,7 +208,7 @@
 <h2 id="5-end-user-credentials-or-a-connection" tabindex="-1">5. End-user credentials or a connection <a class="direct-link" href="#5-end-user-credentials-or-a-connection" aria-hidden="true"></a></h2>
 <p>Calling Gemini from BigQuery originally required a Cloud resource <strong>connection</strong>: a BigQuery object backed by a Google-managed service account, which you grant access to Vertex AI. The November 18, 2025 release notes added <strong>end-user credentials (EUC)</strong> to the general-purpose functions, and since January 22, 2026 <code>AI.IF</code>, <code>AI.SCORE</code> and <code>AI.CLASSIFY</code> support them too: if you omit <code>connection_id</code>, the query runs with the caller’s Google Account. The reference pages for <code>AI.AGG</code>, <code>AI.CHUNK_DOCUMENT</code> and <code>AI.TRANSLATE</code> document the same default.</p>
 <p>The permissions guide says that “in most cases” you can use your own credentials and leave the connection out. The caller then needs two roles on the project:</p>
-<pre class="code-block language-sql"><code class=" language-sql"><span class="token keyword">GRANT</span> <span class="token identifier"><span class="token punctuation">`</span>roles/aiplatform.user<span class="token punctuation">`</span></span><span class="token punctuation">,</span> <span class="token identifier"><span class="token punctuation">`</span>roles/bigquery.jobUser<span class="token punctuation">`</span></span>
+<pre class="code-block language-sql" data-lang="sql"><code class=" language-sql"><span class="token keyword">GRANT</span> <span class="token identifier"><span class="token punctuation">`</span>roles/aiplatform.user<span class="token punctuation">`</span></span><span class="token punctuation">,</span> <span class="token identifier"><span class="token punctuation">`</span>roles/bigquery.jobUser<span class="token punctuation">`</span></span>
 <span class="token keyword">ON</span> PROJECT <span class="token identifier"><span class="token punctuation">`</span>PROJECT_ID<span class="token punctuation">`</span></span>
 <span class="token keyword">TO</span> <span class="token string">"USER_OR_GROUP"</span><span class="token punctuation">;</span>
 </code></pre><p>It also gives one explicit reason to use a connection: “If your query job is expected to run for 48 hours or longer, you should use a BigQuery connection.” The connection’s service account needs <code>roles/aiplatform.user</code>, and connections can be created in SQL (<code>CREATE CONNECTION ... OPTIONS (connection_type = &quot;CLOUD_RESOURCE&quot;)</code>, DDL that became GA on April 2, 2026).</p>
@@ -257,7 +257,7 @@
 <li>The local model handles most rows; rows with missing embeddings, and some rows kept for consistency, still go to the LLM.</li>
 </ol>
 <p>Requirements: an <code>embeddings</code> argument (or autonomous embedding generation on the table), all embeddings from the same model, and roughly 3,000 rows. <code>MINIMIZE_COST</code> is the default when embeddings are provided; <code>MAXIMIZE_QUALITY</code> always calls the LLM. <code>max_error_ratio</code> is not supported with <code>MINIMIZE_COST</code>. The documented example:</p>
-<pre class="code-block language-sql"><code class=" language-sql"><span class="token keyword">SELECT</span>
+<pre class="code-block language-sql" data-lang="sql"><code class=" language-sql"><span class="token keyword">SELECT</span>
   title<span class="token punctuation">,</span>
   body<span class="token punctuation">,</span>
   AI<span class="token punctuation">.</span><span class="token keyword">IF</span><span class="token punctuation">(</span>
@@ -322,26 +322,56 @@
 
         
 
+        <aside class="author-card" aria-label="About the author">
+          <img src="/img/author-portrait.jpg?v=mxw7a43g" alt="" width="72" height="72" loading="lazy">
+          <div>
+            <span class="author-card-label">Written by</span>
+            <a class="author-card-name" href="/author/">Abdelfattah Abouelaoualim</a>
+            <p>Cloud, data and AI architect. Ph.D. in Computer Science.</p>
+          </div>
+          <a class="link-chevron" href="/author/">About the author</a>
+        </aside>
+
         <nav class="article-navigation">
           
             
             
 
+            
             <div class="article-navigation-prev">
-              
                 <span class="article-navigation-label">Previous Article</span>
                 <a href="/_posts/2026-12-11-postgresql-19/">PostgreSQL 19 for Architects and DBAs: REPACK, Smarter Autovacuum, Plan Advice and Read-Your-Writes</a>
-              
             </div>
+            
 
+            
             <div class="article-navigation-next text-right">
-              
                 <span class="article-navigation-label">Next Article</span>
                 <a href="/_posts/2026-11-14-post-quantum-tls-migration/">Post-Quantum TLS in Late 2026: What Is Standard, What Is Deployed, and What Architects Should Plan</a>
-              
             </div>
+            
           
         </nav>
+        <section class="related" aria-labelledby="related-title">
+          <h2 class="section-title" id="related-title">Keep reading</h2>
+          <div class="related-grid">
+            <a class="related-card" href="/_posts/2025-02-28-bigquery-gcp-advanced/">
+              <img src="/img/covers/warehouse-advanced.svg?v=mxw7a43g" alt="" loading="lazy" width="800" height="600">
+              <span class="related-meta">28 Feb 2025</span>
+              <span class="related-title">BigQuery: Advanced Data Management on GCP</span>
+            </a>
+            <a class="related-card" href="/_posts/2026-12-11-iceberg-v3-google-cloud-lakehouse/">
+              <img src="/img/covers/iceberg-v3-google-cloud-lakehouse.svg?v=mxw7a43g" alt="" loading="lazy" width="800" height="600">
+              <span class="related-meta">11 Dec 2026</span>
+              <span class="related-title">Apache Iceberg V3 on Google Cloud Lakehouse: What the Spec Adds and What Is Actually Supported</span>
+            </a>
+            <a class="related-card" href="/_posts/2023-10-27-azuredevops/">
+              <img src="/img/covers/pipeline.svg?v=mxw7a43g" alt="" loading="lazy" width="800" height="600">
+              <span class="related-meta">27 Oct 2023</span>
+              <span class="related-title">Navigating Continuous Data Pipelines: An Extensive Look into CI/CD with Azure DevOps, dbt, Airflow, GCS, and BigQuery</span>
+            </a>
+          </div>
+        </section>
       </article>
     </div>
 
@@ -378,6 +408,24 @@
 (function () {
   var content = document.querySelector('.article-content');
   if (!content) return;
+  // code blocks: language label and copy button
+  Array.prototype.forEach.call(content.querySelectorAll('pre.code-block'), function (pre) {
+    var frame = document.createElement('div'); frame.className = 'code-frame';
+    var bar = document.createElement('div'); bar.className = 'code-bar';
+    var lang = document.createElement('span'); lang.textContent = pre.getAttribute('data-lang') || 'text';
+    var btn = document.createElement('button'); btn.type = 'button'; btn.textContent = 'Copy';
+    btn.setAttribute('aria-label', 'Copy code to clipboard');
+    btn.addEventListener('click', function () {
+      if (!navigator.clipboard) return;
+      navigator.clipboard.writeText(pre.textContent).then(function () {
+        btn.textContent = 'Copied';
+        setTimeout(function () { btn.textContent = 'Copy'; }, 1600);
+      });
+    });
+    bar.appendChild(lang); bar.appendChild(btn);
+    pre.parentNode.insertBefore(frame, pre);
+    frame.appendChild(bar); frame.appendChild(pre);
+  });
   // reading progress
   var bar = document.querySelector('.reading-progress span');
   function progress() {
@@ -450,46 +498,21 @@
           <div class="col-lg-4">
             <h5>Categories</h5>
             <ul>
-                
-                  <li>
-                    <a href="/categories/#computer-science">Computer Science</a>
-                  </li>
-                
-                
                   <li>
                     <a href="/categories/#data-engineering">Data Engineering</a>
                   </li>
-                
-                
                   <li>
-                    <a href="/categories/#mathematics">Mathematics</a>
+                    <a href="/categories/#cloud-computing">Cloud Computing</a>
                   </li>
-                
-                
                   <li>
-                    <a href="/categories/#graph-theory">Graph Theory</a>
+                    <a href="/categories/#computer-science">Computer Science</a>
                   </li>
-                
-                
                   <li>
-                    <a href="/categories/#machine-learning">Machine Learning</a>
+                    <a href="/categories/#devops">DevOps</a>
                   </li>
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
+                  <li>
+                    <a href="/categories/#artificial-intelligence">Artificial Intelligence</a>
+                  </li>
             </ul>
           </div>
         </div>

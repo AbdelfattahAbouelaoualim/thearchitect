@@ -10,10 +10,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
-    <link rel="stylesheet" href="/css/theme-architect.css?v=mxw5bnqr">
+    <link rel="stylesheet" href="/css/theme-architect.css?v=mxw7a43g">
      <!-- Prism CSS for code syntax highlighting -->
     <link
-    rel="stylesheet" href="/css/prism.css?v=mxw5bnqr"> <!-- Favicons -->
+    rel="stylesheet" href="/css/prism.css?v=mxw7a43g"> <!-- Favicons -->
     <link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon-16x16.png">
@@ -92,7 +92,7 @@
 
         
         <div class="article-image mb-4 is-cover">
-          <img src="/img/covers/containers.svg?v=mxw5bnqr" alt="" class="img-fluid w-100" width="800" height="600" fetchpriority="high">
+          <img src="/img/covers/containers.svg?v=mxw7a43g" alt="" class="img-fluid w-100" width="800" height="600" fetchpriority="high">
         </div>
         
 
@@ -102,7 +102,7 @@
 <h3 id="docker-containerization-at-its-best" tabindex="-1">Docker: Containerization at its Best <a class="direct-link" href="#docker-containerization-at-its-best" aria-hidden="true"></a></h3>
 <p>Docker is a platform that enables developers to create, deploy, and run applications in containers. Containers allow a developer to package up an application with all parts it needs, such as libraries and other dependencies, and ship it all out as one package.</p>
 <h4 id="example-dockerizing-a-simple-application" tabindex="-1">Example: Dockerizing a Simple Application <a class="direct-link" href="#example-dockerizing-a-simple-application" aria-hidden="true"></a></h4>
-<pre class="code-block language-bash"><code class=" language-bash"><span class="token comment"># Create a Dockerfile</span>
+<pre class="code-block language-bash" data-lang="bash"><code class=" language-bash"><span class="token comment"># Create a Dockerfile</span>
 <span class="token builtin class-name">echo</span> <span class="token string">'
 FROM python:3.8-slim-buster
 
@@ -121,7 +121,7 @@ CMD ["python", "app.py"]
 </code></pre><h3 id="gke-orchestrate-containers-with-kubernetes" tabindex="-1">GKE: Orchestrate Containers with Kubernetes <a class="direct-link" href="#gke-orchestrate-containers-with-kubernetes" aria-hidden="true"></a></h3>
 <p>Google Kubernetes Engine (GKE) provides a managed environment for deploying, managing, and scaling your containerized applications using Google infrastructure. It leverages Kubernetes, the open-source container orchestration system.</p>
 <h4 id="example-deploying-to-gke" tabindex="-1">Example: Deploying to GKE <a class="direct-link" href="#example-deploying-to-gke" aria-hidden="true"></a></h4>
-<pre class="code-block language-bash"><code class=" language-bash"><span class="token comment"># Create a Kubernetes deployment configuration</span>
+<pre class="code-block language-bash" data-lang="bash"><code class=" language-bash"><span class="token comment"># Create a Kubernetes deployment configuration</span>
 <span class="token builtin class-name">echo</span> <span class="token string">'
 apiVersion: apps/v1
 kind: Deployment
@@ -147,7 +147,7 @@ kubectl apply <span class="token parameter variable">-f</span> deployment.yaml
 </code></pre><h3 id="terraform-infrastructure-as-code" tabindex="-1">Terraform: Infrastructure as Code <a class="direct-link" href="#terraform-infrastructure-as-code" aria-hidden="true"></a></h3>
 <p>Terraform is an open-source infrastructure as code software tool that enables users to define and provision a datacenter infrastructure using a high-level configuration language.</p>
 <h4 id="example-provisioning-gke-cluster-using-terraform" tabindex="-1">Example: Provisioning GKE Cluster using Terraform <a class="direct-link" href="#example-provisioning-gke-cluster-using-terraform" aria-hidden="true"></a></h4>
-<pre class="code-block language-hcl"><code class=" language-hcl"><span class="token keyword">provider<span class="token type variable"> "google" </span></span><span class="token punctuation">{</span>
+<pre class="code-block language-hcl" data-lang="hcl"><code class=" language-hcl"><span class="token keyword">provider<span class="token type variable"> "google" </span></span><span class="token punctuation">{</span>
   <span class="token property">credentials</span> <span class="token punctuation">=</span> file(<span class="token string">"&lt;YOUR-GCP-JSON-KEY>"</span>)
   <span class="token property">project</span>     <span class="token punctuation">=</span> <span class="token string">"&lt;YOUR-GCP-PROJECT>"</span>
   <span class="token property">region</span>      <span class="token punctuation">=</span> <span class="token string">"us-central1"</span>
@@ -180,26 +180,56 @@ kubectl apply <span class="token parameter variable">-f</span> deployment.yaml
 
         
 
+        <aside class="author-card" aria-label="About the author">
+          <img src="/img/author-portrait.jpg?v=mxw7a43g" alt="" width="72" height="72" loading="lazy">
+          <div>
+            <span class="author-card-label">Written by</span>
+            <a class="author-card-name" href="/author/">Abdelfattah Abouelaoualim</a>
+            <p>Cloud, data and AI architect. Ph.D. in Computer Science.</p>
+          </div>
+          <a class="link-chevron" href="/author/">About the author</a>
+        </aside>
+
         <nav class="article-navigation">
           
             
             
 
+            
             <div class="article-navigation-prev">
-              
                 <span class="article-navigation-label">Previous Article</span>
                 <a href="/_posts/2023-10-27-azuredevops/">Navigating Continuous Data Pipelines: An Extensive Look into CI/CD with Azure DevOps, dbt, Airflow, GCS, and BigQuery</a>
-              
             </div>
+            
 
+            
             <div class="article-navigation-next text-right">
-              
                 <span class="article-navigation-label">Next Article</span>
                 <a href="/_posts/2023-10-24-poetry/">Mastering Dependencies with Poetry: An Expert&#39;s Guide</a>
-              
             </div>
+            
           
         </nav>
+        <section class="related" aria-labelledby="related-title">
+          <h2 class="section-title" id="related-title">Keep reading</h2>
+          <div class="related-grid">
+            <a class="related-card" href="/_posts/2026-12-16-kubernetes-1-38/">
+              <img src="/img/covers/kubernetes-1-38.svg?v=mxw7a43g" alt="" loading="lazy" width="800" height="600">
+              <span class="related-meta">16 Dec 2026</span>
+              <span class="related-title">Kubernetes 1.38 for Platform Architects: Stable Pod-Level Resources, a Swap Trap and a Postponed cgroup Driver Change</span>
+            </a>
+            <a class="related-card" href="/_posts/2026-12-11-terraform-1-16-opentofu-1-13/">
+              <img src="/img/covers/terraform-1-16-opentofu-1-13.svg?v=mxw7a43g" alt="" loading="lazy" width="800" height="600">
+              <span class="related-meta">13 Dec 2026</span>
+              <span class="related-title">Terraform 1.16/1.17 vs OpenTofu 1.12/1.13: Where Infrastructure as Code Stands at the End of 2026</span>
+            </a>
+            <a class="related-card" href="/_posts/2026-12-11-llm-inference-kubernetes-llm-d/">
+              <img src="/img/covers/llm-inference-kubernetes-llm-d.svg?v=mxw7a43g" alt="" loading="lazy" width="800" height="600">
+              <span class="related-meta">04 Nov 2026</span>
+              <span class="related-title">Distributed LLM Inference on Kubernetes at the End of 2026: Inference Gateways, llm-d 1.0 and GKE</span>
+            </a>
+          </div>
+        </section>
       </article>
     </div>
 
@@ -236,6 +266,24 @@ kubectl apply <span class="token parameter variable">-f</span> deployment.yaml
 (function () {
   var content = document.querySelector('.article-content');
   if (!content) return;
+  // code blocks: language label and copy button
+  Array.prototype.forEach.call(content.querySelectorAll('pre.code-block'), function (pre) {
+    var frame = document.createElement('div'); frame.className = 'code-frame';
+    var bar = document.createElement('div'); bar.className = 'code-bar';
+    var lang = document.createElement('span'); lang.textContent = pre.getAttribute('data-lang') || 'text';
+    var btn = document.createElement('button'); btn.type = 'button'; btn.textContent = 'Copy';
+    btn.setAttribute('aria-label', 'Copy code to clipboard');
+    btn.addEventListener('click', function () {
+      if (!navigator.clipboard) return;
+      navigator.clipboard.writeText(pre.textContent).then(function () {
+        btn.textContent = 'Copied';
+        setTimeout(function () { btn.textContent = 'Copy'; }, 1600);
+      });
+    });
+    bar.appendChild(lang); bar.appendChild(btn);
+    pre.parentNode.insertBefore(frame, pre);
+    frame.appendChild(bar); frame.appendChild(pre);
+  });
   // reading progress
   var bar = document.querySelector('.reading-progress span');
   function progress() {
@@ -308,46 +356,21 @@ kubectl apply <span class="token parameter variable">-f</span> deployment.yaml
           <div class="col-lg-4">
             <h5>Categories</h5>
             <ul>
-                
-                  <li>
-                    <a href="/categories/#computer-science">Computer Science</a>
-                  </li>
-                
-                
                   <li>
                     <a href="/categories/#data-engineering">Data Engineering</a>
                   </li>
-                
-                
                   <li>
-                    <a href="/categories/#mathematics">Mathematics</a>
+                    <a href="/categories/#cloud-computing">Cloud Computing</a>
                   </li>
-                
-                
                   <li>
-                    <a href="/categories/#graph-theory">Graph Theory</a>
+                    <a href="/categories/#computer-science">Computer Science</a>
                   </li>
-                
-                
                   <li>
-                    <a href="/categories/#machine-learning">Machine Learning</a>
+                    <a href="/categories/#devops">DevOps</a>
                   </li>
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
+                  <li>
+                    <a href="/categories/#artificial-intelligence">Artificial Intelligence</a>
+                  </li>
             </ul>
           </div>
         </div>

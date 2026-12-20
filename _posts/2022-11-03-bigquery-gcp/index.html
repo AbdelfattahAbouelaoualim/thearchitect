@@ -10,10 +10,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
-    <link rel="stylesheet" href="/css/theme-architect.css?v=mxw5bnqr">
+    <link rel="stylesheet" href="/css/theme-architect.css?v=mxw7a43g">
      <!-- Prism CSS for code syntax highlighting -->
     <link
-    rel="stylesheet" href="/css/prism.css?v=mxw5bnqr"> <!-- Favicons -->
+    rel="stylesheet" href="/css/prism.css?v=mxw7a43g"> <!-- Favicons -->
     <link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon-16x16.png">
@@ -92,7 +92,7 @@
 
         
         <div class="article-image mb-4 is-cover">
-          <img src="/img/covers/warehouse.svg?v=mxw5bnqr" alt="" class="img-fluid w-100" width="800" height="600" fetchpriority="high">
+          <img src="/img/covers/warehouse.svg?v=mxw7a43g" alt="" class="img-fluid w-100" width="800" height="600" fetchpriority="high">
         </div>
         
 
@@ -102,11 +102,11 @@
 <h3 id="getting-started-with-bigquery" tabindex="-1">Getting Started with BigQuery <a class="direct-link" href="#getting-started-with-bigquery" aria-hidden="true"></a></h3>
 <h4 id="1-setting-up-bigquery" tabindex="-1">1. Setting up BigQuery <a class="direct-link" href="#1-setting-up-bigquery" aria-hidden="true"></a></h4>
 <p>Access BigQuery through the GCP Console, command-line tool, or by making calls to the BigQuery REST API using client libraries.</p>
-<pre class="code-block language-bash"><code class=" language-bash"><span class="token comment"># Access BigQuery from command-line</span>
+<pre class="code-block language-bash" data-lang="bash"><code class=" language-bash"><span class="token comment"># Access BigQuery from command-line</span>
 $ bq <span class="token function">ls</span>
 </code></pre><h4 id="2-creating-datasets-and-tables" tabindex="-1">2. Creating Datasets and Tables <a class="direct-link" href="#2-creating-datasets-and-tables" aria-hidden="true"></a></h4>
 <p>Organize your data in BigQuery by creating datasets and tables.</p>
-<pre class="code-block language-sql"><code class=" language-sql"><span class="token comment">-- Create a dataset</span>
+<pre class="code-block language-sql" data-lang="sql"><code class=" language-sql"><span class="token comment">-- Create a dataset</span>
 <span class="token keyword">CREATE</span> <span class="token keyword">SCHEMA</span> my_dataset<span class="token punctuation">;</span>
 
 <span class="token comment">-- Create a table</span>
@@ -116,27 +116,27 @@ $ bq <span class="token function">ls</span>
 <span class="token punctuation">)</span><span class="token punctuation">;</span>
 </code></pre><h3 id="querying-data" tabindex="-1">Querying Data <a class="direct-link" href="#querying-data" aria-hidden="true"></a></h3>
 <p>BigQuery’s SQL dialect allows for familiar querying of data, with additional functions for handling nested and repeated data.</p>
-<pre class="code-block language-sql"><code class=" language-sql"><span class="token comment">-- Example query</span>
+<pre class="code-block language-sql" data-lang="sql"><code class=" language-sql"><span class="token comment">-- Example query</span>
 <span class="token keyword">SELECT</span> column1<span class="token punctuation">,</span> <span class="token function">COUNT</span><span class="token punctuation">(</span><span class="token operator">*</span><span class="token punctuation">)</span> <span class="token keyword">as</span> count
 <span class="token keyword">FROM</span> my_dataset<span class="token punctuation">.</span>my_table
 <span class="token keyword">GROUP</span> <span class="token keyword">BY</span> column1<span class="token punctuation">;</span>
 </code></pre><h3 id="loading-and-exporting-data" tabindex="-1">Loading and Exporting Data <a class="direct-link" href="#loading-and-exporting-data" aria-hidden="true"></a></h3>
 <p>Load data into BigQuery from various sources like Google Sheets, Cloud Storage, or streaming data.</p>
-<pre class="code-block language-bash"><code class=" language-bash"><span class="token comment"># Load data from Cloud Storage</span>
+<pre class="code-block language-bash" data-lang="bash"><code class=" language-bash"><span class="token comment"># Load data from Cloud Storage</span>
 $ bq load <span class="token parameter variable">--source_format</span><span class="token operator">=</span>CSV my_dataset.my_table gs://my_bucket/my_data.csv
 </code></pre><p>Export data from BigQuery to Cloud Storage for further analysis or backup.</p>
-<pre class="code-block language-bash"><code class=" language-bash"><span class="token comment"># Export data to Cloud Storage</span>
+<pre class="code-block language-bash" data-lang="bash"><code class=" language-bash"><span class="token comment"># Export data to Cloud Storage</span>
 $ bq extract my_dataset.my_table gs://my_bucket/my_data_export.csv
 </code></pre><h3 id="materialized-views" tabindex="-1">Materialized Views <a class="direct-link" href="#materialized-views" aria-hidden="true"></a></h3>
 <p>Materialized views in BigQuery provide a way to compute and store query results for improved performance and efficiency.</p>
-<pre class="code-block language-sql"><code class=" language-sql"><span class="token comment">-- Create a materialized view</span>
+<pre class="code-block language-sql" data-lang="sql"><code class=" language-sql"><span class="token comment">-- Create a materialized view</span>
 <span class="token keyword">CREATE</span> MATERIALIZED <span class="token keyword">VIEW</span> my_dataset<span class="token punctuation">.</span>my_materialized_view <span class="token keyword">AS</span>
 <span class="token keyword">SELECT</span> column1<span class="token punctuation">,</span> <span class="token function">COUNT</span><span class="token punctuation">(</span><span class="token operator">*</span><span class="token punctuation">)</span> <span class="token keyword">as</span> count
 <span class="token keyword">FROM</span> my_dataset<span class="token punctuation">.</span>my_table
 <span class="token keyword">GROUP</span> <span class="token keyword">BY</span> column1<span class="token punctuation">;</span>
 </code></pre><h3 id="access-control-and-security" tabindex="-1">Access Control and Security <a class="direct-link" href="#access-control-and-security" aria-hidden="true"></a></h3>
 <p>Control access to your data by setting IAM roles and permissions, ensuring that only authorized individuals can access sensitive data.</p>
-<pre class="code-block language-bash"><code class=" language-bash"><span class="token comment"># Set IAM roles</span>
+<pre class="code-block language-bash" data-lang="bash"><code class=" language-bash"><span class="token comment"># Set IAM roles</span>
 $ gcloud projects add-iam-policy-binding my_project <span class="token parameter variable">--member</span><span class="token operator">=</span>user:example@example.com <span class="token parameter variable">--role</span><span class="token operator">=</span>roles/bigquery.user
 </code></pre><h3 id="conclusion" tabindex="-1">Conclusion <a class="direct-link" href="#conclusion" aria-hidden="true"></a></h3>
 <p>BigQuery offers a robust platform for data analytics, enabling businesses to unlock insights from their data swiftly and efficiently. Its serverless model, powerful SQL capabilities, and seamless integration with other GCP services make it an indispensable tool for data engineers and analysts. By leveraging BigQuery, organizations can foster a data-driven culture, empowering them to make informed decisions and stay ahead in today’s competitive landscape.</p>
@@ -145,26 +145,56 @@ $ gcloud projects add-iam-policy-binding my_project <span class="token parameter
 
         
 
+        <aside class="author-card" aria-label="About the author">
+          <img src="/img/author-portrait.jpg?v=mxw7a43g" alt="" width="72" height="72" loading="lazy">
+          <div>
+            <span class="author-card-label">Written by</span>
+            <a class="author-card-name" href="/author/">Abdelfattah Abouelaoualim</a>
+            <p>Cloud, data and AI architect. Ph.D. in Computer Science.</p>
+          </div>
+          <a class="link-chevron" href="/author/">About the author</a>
+        </aside>
+
         <nav class="article-navigation">
           
             
             
 
+            
             <div class="article-navigation-prev">
-              
                 <span class="article-navigation-label">Previous Article</span>
                 <a href="/_posts/2022-10-18-terraform-gcp/">Harnessing Terraform for GCP: A Data Engineer&#39;s Toolkit</a>
-              
             </div>
+            
 
+            
             <div class="article-navigation-next text-right">
-              
                 <span class="article-navigation-label">Next Article</span>
                 <a href="/_posts/2021-05-01-MP/">How to use MongoDB with Python</a>
-              
             </div>
+            
           
         </nav>
+        <section class="related" aria-labelledby="related-title">
+          <h2 class="section-title" id="related-title">Keep reading</h2>
+          <div class="related-grid">
+            <a class="related-card" href="/_posts/2022-11-03-gcp-network/">
+              <img src="/img/covers/network.svg?v=mxw7a43g" alt="" loading="lazy" width="800" height="600">
+              <span class="related-meta">03 Nov 2022</span>
+              <span class="related-title">Navigating GCP Network: A Closer Look at Key Features</span>
+            </a>
+            <a class="related-card" href="/_posts/2022-10-18-terraform-gcp/">
+              <img src="/img/covers/infra-as-code.svg?v=mxw7a43g" alt="" loading="lazy" width="800" height="600">
+              <span class="related-meta">18 Oct 2022</span>
+              <span class="related-title">Harnessing Terraform for GCP: A Data Engineer&#39;s Toolkit</span>
+            </a>
+            <a class="related-card" href="/_posts/2026-12-11-python-3-15-data-engineers/">
+              <img src="/img/covers/python-3-15-data-engineers.svg?v=mxw7a43g" alt="" loading="lazy" width="800" height="600">
+              <span class="related-meta">14 Dec 2026</span>
+              <span class="related-title">Python 3.15 for Data and Platform Engineers: Free Threading, abi3t, the JIT and Lazy Imports</span>
+            </a>
+          </div>
+        </section>
       </article>
     </div>
 
@@ -201,6 +231,24 @@ $ gcloud projects add-iam-policy-binding my_project <span class="token parameter
 (function () {
   var content = document.querySelector('.article-content');
   if (!content) return;
+  // code blocks: language label and copy button
+  Array.prototype.forEach.call(content.querySelectorAll('pre.code-block'), function (pre) {
+    var frame = document.createElement('div'); frame.className = 'code-frame';
+    var bar = document.createElement('div'); bar.className = 'code-bar';
+    var lang = document.createElement('span'); lang.textContent = pre.getAttribute('data-lang') || 'text';
+    var btn = document.createElement('button'); btn.type = 'button'; btn.textContent = 'Copy';
+    btn.setAttribute('aria-label', 'Copy code to clipboard');
+    btn.addEventListener('click', function () {
+      if (!navigator.clipboard) return;
+      navigator.clipboard.writeText(pre.textContent).then(function () {
+        btn.textContent = 'Copied';
+        setTimeout(function () { btn.textContent = 'Copy'; }, 1600);
+      });
+    });
+    bar.appendChild(lang); bar.appendChild(btn);
+    pre.parentNode.insertBefore(frame, pre);
+    frame.appendChild(bar); frame.appendChild(pre);
+  });
   // reading progress
   var bar = document.querySelector('.reading-progress span');
   function progress() {
@@ -273,46 +321,21 @@ $ gcloud projects add-iam-policy-binding my_project <span class="token parameter
           <div class="col-lg-4">
             <h5>Categories</h5>
             <ul>
-                
-                  <li>
-                    <a href="/categories/#computer-science">Computer Science</a>
-                  </li>
-                
-                
                   <li>
                     <a href="/categories/#data-engineering">Data Engineering</a>
                   </li>
-                
-                
                   <li>
-                    <a href="/categories/#mathematics">Mathematics</a>
+                    <a href="/categories/#cloud-computing">Cloud Computing</a>
                   </li>
-                
-                
                   <li>
-                    <a href="/categories/#graph-theory">Graph Theory</a>
+                    <a href="/categories/#computer-science">Computer Science</a>
                   </li>
-                
-                
                   <li>
-                    <a href="/categories/#machine-learning">Machine Learning</a>
+                    <a href="/categories/#devops">DevOps</a>
                   </li>
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
+                  <li>
+                    <a href="/categories/#artificial-intelligence">Artificial Intelligence</a>
+                  </li>
             </ul>
           </div>
         </div>

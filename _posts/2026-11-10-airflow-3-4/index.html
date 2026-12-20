@@ -10,10 +10,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
-    <link rel="stylesheet" href="/css/theme-architect.css?v=mxw5bnqr">
+    <link rel="stylesheet" href="/css/theme-architect.css?v=mxw7a43g">
      <!-- Prism CSS for code syntax highlighting -->
     <link
-    rel="stylesheet" href="/css/prism.css?v=mxw5bnqr"> <!-- Favicons -->
+    rel="stylesheet" href="/css/prism.css?v=mxw7a43g"> <!-- Favicons -->
     <link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon-16x16.png">
@@ -92,7 +92,7 @@
 
         
         <div class="article-image mb-4 is-cover">
-          <img src="/img/covers/airflow-3-4.svg?v=mxw5bnqr" alt="" class="img-fluid w-100" width="800" height="600" fetchpriority="high">
+          <img src="/img/covers/airflow-3-4.svg?v=mxw7a43g" alt="" class="img-fluid w-100" width="800" height="600" fetchpriority="high">
         </div>
         
 
@@ -138,7 +138,7 @@
 <h3 id="2-1-what-a-loop-is" tabindex="-1">2.1 What a loop is <a class="direct-link" href="#2-1-what-a-loop-is" aria-hidden="true"></a></h3>
 <p>A Dag is a directed acyclic graph: tasks cannot point back at themselves. “Repeat these tasks until the result is good enough” had no native form. Dynamic task mapping (creating N parallel copies of a task at runtime) fans out; it does not repeat sequentially. AIP-111 names three use cases: traversing data of unknown depth (paging through a source), convergence loops in machine learning, and agentic refinement (generate, score, refine).</p>
 <p>In the words of the release notes, “a decorated task group can be repeated a number of times decided at runtime using <code>.loop()</code>”. A conditional loop behaves like <code>do ... while</code>: the body runs at least once, an optional <code>until</code> function decides whether to stop, and a mandatory <code>max_iterations</code> bounds it. Iterations run one after another.</p>
-<pre class="code-block language-python"><code class=" language-python"><span class="token comment"># Illustrative, adapted from the 3.4.0 announcement and the loops documentation</span>
+<pre class="code-block language-python" data-lang="python"><code class=" language-python"><span class="token comment"># Illustrative, adapted from the 3.4.0 announcement and the loops documentation</span>
 <span class="token keyword">from</span> airflow<span class="token punctuation">.</span>sdk <span class="token keyword">import</span> LoopDecision<span class="token punctuation">,</span> dag<span class="token punctuation">,</span> task<span class="token punctuation">,</span> task_group
 
 
@@ -197,7 +197,7 @@ queue_to_coordinator = {&quot;typescript&quot;: &quot;ts&quot;, &quot;java&quot;
 <p>The same importer framework ships a native YAML format. It is opt-in: the importer must be registered on every component that loads Dags (Dag processor, workers, and wherever <code>airflow dags</code> commands run).</p>
 <pre class="code-block"><code class="">[dag_processor]
 dag_importer_configs = [{&quot;classpath&quot;: &quot;airflow.sdk.importers.yaml_importer.YamlDagImporter&quot;}]
-</code></pre><pre class="code-block language-yaml"><code class=" language-yaml"><span class="token comment"># Illustrative, adapted from the YAML Dags documentation</span>
+</code></pre><pre class="code-block language-yaml" data-lang="yaml"><code class=" language-yaml"><span class="token comment"># Illustrative, adapted from the YAML Dags documentation</span>
 <span class="token key atrule">$schema</span><span class="token punctuation">:</span> https<span class="token punctuation">:</span>//airflow.apache.org/schemas/dag/2026<span class="token punctuation">-</span>10<span class="token punctuation">-</span>30.json
 <span class="token key atrule">dag_id</span><span class="token punctuation">:</span> daily_report
 <span class="token key atrule">schedule</span><span class="token punctuation">:</span> <span class="token string">"0 3 * * *"</span>
@@ -225,7 +225,7 @@ dag_importer_configs = [{&quot;classpath&quot;: &quot;airflow.sdk.importers.yaml
 <li><code>@task.llm</code> / <code>LLMOperator</code>: one prompt, one answer, optionally a structured output validated against a Pydantic model.</li>
 <li><code>@task.agent</code> / <code>AgentOperator</code>: a model that calls tools in a loop until it has an answer. Tools come from <strong>toolsets</strong>: <code>SQLToolset</code>, <code>HookToolset</code>, <code>ObjectStorageToolset</code>, <code>MCPToolset</code> (MCP, the Model Context Protocol, is an open protocol for exposing tools to models).</li>
 </ul>
-<pre class="code-block language-python"><code class=" language-python"><span class="token comment"># Illustrative, adapted from the provider's AgentOperator documentation</span>
+<pre class="code-block language-python" data-lang="python"><code class=" language-python"><span class="token comment"># Illustrative, adapted from the provider's AgentOperator documentation</span>
 <span class="token keyword">from</span> airflow<span class="token punctuation">.</span>providers<span class="token punctuation">.</span>common<span class="token punctuation">.</span>ai<span class="token punctuation">.</span>operators<span class="token punctuation">.</span>agent <span class="token keyword">import</span> AgentOperator
 <span class="token keyword">from</span> airflow<span class="token punctuation">.</span>providers<span class="token punctuation">.</span>common<span class="token punctuation">.</span>ai<span class="token punctuation">.</span>toolsets<span class="token punctuation">.</span>sql <span class="token keyword">import</span> SQLToolset
 
@@ -258,7 +258,7 @@ AgentOperator<span class="token punctuation">(</span>
 <h2 id="6-scheduling-and-ui-assetandtimeschedule-and-dag-folders" tabindex="-1">6. Scheduling and UI: AssetAndTimeSchedule and Dag folders <a class="direct-link" href="#6-scheduling-and-ui-assetandtimeschedule-and-dag-folders" aria-hidden="true"></a></h2>
 <h3 id="6-1-assetandtimeschedule" tabindex="-1">6.1 AssetAndTimeSchedule <a class="direct-link" href="#6-1-assetandtimeschedule" aria-hidden="true"></a></h3>
 <p>An <strong>asset</strong> is Airflow’s name for a piece of data a Dag produces or consumes; Dags can be scheduled on asset updates. <code>AssetOrTimeSchedule</code> already let either a timetable or assets start a run. The new <code>AssetAndTimeSchedule</code> is the AND: the Dag keeps its timetable, and a scheduled run is created only when the scheduled time has arrived and every required asset has a queued event.</p>
-<pre class="code-block language-python"><code class=" language-python"><span class="token comment"># Illustrative, adapted from the asset scheduling documentation</span>
+<pre class="code-block language-python" data-lang="python"><code class=" language-python"><span class="token comment"># Illustrative, adapted from the asset scheduling documentation</span>
 <span class="token keyword">from</span> airflow<span class="token punctuation">.</span>sdk <span class="token keyword">import</span> DAG<span class="token punctuation">,</span> Asset<span class="token punctuation">,</span> AssetAndTimeSchedule<span class="token punctuation">,</span> CronTriggerTimetable
 
 example_asset <span class="token operator">=</span> Asset<span class="token punctuation">(</span><span class="token string">"s3://asset/example.csv"</span><span class="token punctuation">)</span>
@@ -379,26 +379,56 @@ example_asset <span class="token operator">=</span> Asset<span class="token punc
 
         
 
+        <aside class="author-card" aria-label="About the author">
+          <img src="/img/author-portrait.jpg?v=mxw7a43g" alt="" width="72" height="72" loading="lazy">
+          <div>
+            <span class="author-card-label">Written by</span>
+            <a class="author-card-name" href="/author/">Abdelfattah Abouelaoualim</a>
+            <p>Cloud, data and AI architect. Ph.D. in Computer Science.</p>
+          </div>
+          <a class="link-chevron" href="/author/">About the author</a>
+        </aside>
+
         <nav class="article-navigation">
           
             
             
 
+            
             <div class="article-navigation-prev">
-              
                 <span class="article-navigation-label">Previous Article</span>
                 <a href="/_posts/2026-11-14-post-quantum-tls-migration/">Post-Quantum TLS in Late 2026: What Is Standard, What Is Deployed, and What Architects Should Plan</a>
-              
             </div>
+            
 
+            
             <div class="article-navigation-next text-right">
-              
                 <span class="article-navigation-label">Next Article</span>
                 <a href="/_posts/2026-12-11-llm-inference-kubernetes-llm-d/">Distributed LLM Inference on Kubernetes at the End of 2026: Inference Gateways, llm-d 1.0 and GKE</a>
-              
             </div>
+            
           
         </nav>
+        <section class="related" aria-labelledby="related-title">
+          <h2 class="section-title" id="related-title">Keep reading</h2>
+          <div class="related-grid">
+            <a class="related-card" href="/_posts/2023-10-27-azuredevops/">
+              <img src="/img/covers/pipeline.svg?v=mxw7a43g" alt="" loading="lazy" width="800" height="600">
+              <span class="related-meta">27 Oct 2023</span>
+              <span class="related-title">Navigating Continuous Data Pipelines: An Extensive Look into CI/CD with Azure DevOps, dbt, Airflow, GCS, and BigQuery</span>
+            </a>
+            <a class="related-card" href="/_posts/2026-12-16-kubernetes-1-38/">
+              <img src="/img/covers/kubernetes-1-38.svg?v=mxw7a43g" alt="" loading="lazy" width="800" height="600">
+              <span class="related-meta">16 Dec 2026</span>
+              <span class="related-title">Kubernetes 1.38 for Platform Architects: Stable Pod-Level Resources, a Swap Trap and a Postponed cgroup Driver Change</span>
+            </a>
+            <a class="related-card" href="/_posts/2026-12-11-python-3-15-data-engineers/">
+              <img src="/img/covers/python-3-15-data-engineers.svg?v=mxw7a43g" alt="" loading="lazy" width="800" height="600">
+              <span class="related-meta">14 Dec 2026</span>
+              <span class="related-title">Python 3.15 for Data and Platform Engineers: Free Threading, abi3t, the JIT and Lazy Imports</span>
+            </a>
+          </div>
+        </section>
       </article>
     </div>
 
@@ -435,6 +465,24 @@ example_asset <span class="token operator">=</span> Asset<span class="token punc
 (function () {
   var content = document.querySelector('.article-content');
   if (!content) return;
+  // code blocks: language label and copy button
+  Array.prototype.forEach.call(content.querySelectorAll('pre.code-block'), function (pre) {
+    var frame = document.createElement('div'); frame.className = 'code-frame';
+    var bar = document.createElement('div'); bar.className = 'code-bar';
+    var lang = document.createElement('span'); lang.textContent = pre.getAttribute('data-lang') || 'text';
+    var btn = document.createElement('button'); btn.type = 'button'; btn.textContent = 'Copy';
+    btn.setAttribute('aria-label', 'Copy code to clipboard');
+    btn.addEventListener('click', function () {
+      if (!navigator.clipboard) return;
+      navigator.clipboard.writeText(pre.textContent).then(function () {
+        btn.textContent = 'Copied';
+        setTimeout(function () { btn.textContent = 'Copy'; }, 1600);
+      });
+    });
+    bar.appendChild(lang); bar.appendChild(btn);
+    pre.parentNode.insertBefore(frame, pre);
+    frame.appendChild(bar); frame.appendChild(pre);
+  });
   // reading progress
   var bar = document.querySelector('.reading-progress span');
   function progress() {
@@ -507,46 +555,21 @@ example_asset <span class="token operator">=</span> Asset<span class="token punc
           <div class="col-lg-4">
             <h5>Categories</h5>
             <ul>
-                
-                  <li>
-                    <a href="/categories/#computer-science">Computer Science</a>
-                  </li>
-                
-                
                   <li>
                     <a href="/categories/#data-engineering">Data Engineering</a>
                   </li>
-                
-                
                   <li>
-                    <a href="/categories/#mathematics">Mathematics</a>
+                    <a href="/categories/#cloud-computing">Cloud Computing</a>
                   </li>
-                
-                
                   <li>
-                    <a href="/categories/#graph-theory">Graph Theory</a>
+                    <a href="/categories/#computer-science">Computer Science</a>
                   </li>
-                
-                
                   <li>
-                    <a href="/categories/#machine-learning">Machine Learning</a>
+                    <a href="/categories/#devops">DevOps</a>
                   </li>
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
+                  <li>
+                    <a href="/categories/#artificial-intelligence">Artificial Intelligence</a>
+                  </li>
             </ul>
           </div>
         </div>

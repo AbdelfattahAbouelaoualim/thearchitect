@@ -10,10 +10,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
-    <link rel="stylesheet" href="/css/theme-architect.css?v=mxw5bnqr">
+    <link rel="stylesheet" href="/css/theme-architect.css?v=mxw7a43g">
      <!-- Prism CSS for code syntax highlighting -->
     <link
-    rel="stylesheet" href="/css/prism.css?v=mxw5bnqr"> <!-- Favicons -->
+    rel="stylesheet" href="/css/prism.css?v=mxw7a43g"> <!-- Favicons -->
     <link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon-16x16.png">
@@ -92,7 +92,7 @@
 
         
         <div class="article-image mb-4 is-cover">
-          <img src="/img/covers/duckdb-2-0-ducklake.svg?v=mxw5bnqr" alt="" class="img-fluid w-100" width="800" height="600" fetchpriority="high">
+          <img src="/img/covers/duckdb-2-0-ducklake.svg?v=mxw7a43g" alt="" class="img-fluid w-100" width="800" height="600" fetchpriority="high">
         </div>
         
 
@@ -106,7 +106,7 @@
 <h3 id="2-1-what-quack-is" tabindex="-1">2.1 What Quack is <a class="direct-link" href="#2-1-what-quack-is" aria-hidden="true"></a></h3>
 <p>Quack is DuckDB’s native client-server protocol. The documentation says it “turns a DuckDB instance into a server that other DuckDB instances (clients) can connect to over HTTP.” It became a core extension in 1.5.3; the 2.0 announcement says the release “ships a polished version of the Quack protocol” and adds the <code>CONNECT</code> statement on top.</p>
 <p>The default port is 9494 and the server listens on <code>localhost</code> only:</p>
-<pre class="code-block language-sql"><code class=" language-sql"><span class="token comment">-- Server side, from the docs</span>
+<pre class="code-block language-sql" data-lang="sql"><code class=" language-sql"><span class="token comment">-- Server side, from the docs</span>
 <span class="token keyword">CALL</span> quack_serve<span class="token punctuation">(</span>token <span class="token operator">=</span> <span class="token string">'my_token'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
 
 <span class="token comment">-- Client side</span>
@@ -123,7 +123,7 @@ DISCONNECT<span class="token punctuation">;</span>
 <li><strong><code>quack_query(uri, query)</code></strong>: a stateless function for a single query.</li>
 </ul>
 <p><code>CONNECT</code> also accepts PostgreSQL and MySQL connection strings, where a new remote pushdown optimizer, in the announcement’s words, “ships queries directly to the remote server instead of pulling tables over the wire”:</p>
-<pre class="code-block language-sql"><code class=" language-sql"><span class="token comment">-- From the CONNECT docs</span>
+<pre class="code-block language-sql" data-lang="sql"><code class=" language-sql"><span class="token comment">-- From the CONNECT docs</span>
 <span class="token keyword">CONNECT</span> <span class="token string">'postgres:dbname=mydb host=localhost'</span><span class="token punctuation">;</span>
 <span class="token keyword">SELECT</span> <span class="token function">count</span><span class="token punctuation">(</span><span class="token operator">*</span><span class="token punctuation">)</span> <span class="token keyword">FROM</span> orders<span class="token punctuation">;</span>   <span class="token comment">-- runs on the PostgreSQL server</span>
 DISCONNECT<span class="token punctuation">;</span>
@@ -144,18 +144,18 @@ DISCONNECT<span class="token punctuation">;</span>
 <li><code>X'...'</code> and <code>B'...'</code> literals produce <code>BLOB</code> and <code>BITSTRING</code> values, not <code>VARCHAR</code>.</li>
 </ul>
 <p>The old parser remains available as a best-effort fallback:</p>
-<pre class="code-block language-sql"><code class=" language-sql">INSTALL <span class="token operator">AND</span> <span class="token keyword">LOAD</span> legacy_parser<span class="token punctuation">;</span>
+<pre class="code-block language-sql" data-lang="sql"><code class=" language-sql">INSTALL <span class="token operator">AND</span> <span class="token keyword">LOAD</span> legacy_parser<span class="token punctuation">;</span>
 <span class="token keyword">SET</span> enable_legacy_parser <span class="token operator">=</span> <span class="token boolean">true</span><span class="token punctuation">;</span>
 </code></pre><h2 id="4-asynchronous-i-o" tabindex="-1">4. Asynchronous I/O <a class="direct-link" href="#4-asynchronous-i-o" aria-hidden="true"></a></h2>
 <p>Previously, a worker thread that needed data issued a read and waited. DuckDB 2.0 works by “issuing reads in the background and keeping multiple requests in flight”. The I/O documentation says it helps most when synchronous reads do not saturate the available bandwidth, as on object storage such as S3. It applies to Parquet, to uncompressed seekable UTF-8 CSV files and to DuckDB’s own format, including through DuckLake. JSON still uses synchronous I/O.</p>
 <p>Two settings control it. <code>async_threads</code> sizes a separate pool for blocking I/O (default: four times the system thread count, capped at 256). <code>read_ahead_depth</code> controls how many upcoming scan jobs, such as Parquet row groups, are fetched in advance (default <code>-1</code>, bounded only by memory; <code>0</code> turns it off).</p>
-<pre class="code-block language-sql"><code class=" language-sql"><span class="token comment">-- Illustrative, from the I/O docs</span>
+<pre class="code-block language-sql" data-lang="sql"><code class=" language-sql"><span class="token comment">-- Illustrative, from the I/O docs</span>
 <span class="token keyword">SET</span> async_threads <span class="token operator">=</span> <span class="token number">48</span><span class="token punctuation">;</span>
 <span class="token keyword">SET</span> read_ahead_depth <span class="token operator">=</span> <span class="token number">5</span><span class="token punctuation">;</span>
 </code></pre><p>The announcement shows throughput charts but no single headline figure, so I quote none.</p>
 <h2 id="5-nearest-joins" tabindex="-1">5. NEAREST joins <a class="direct-link" href="#5-nearest-joins" aria-hidden="true"></a></h2>
 <p>A <code>NEAREST</code> join, per the docs, “matches each left side row with the top-k right side rows according to a similarity or distance measure.” It expresses top-k similarity search (for example finding the closest embeddings, the vectors a model produces to represent text or images) as a join clause. The forms are <code>NEAREST k BY SIMILARITY expression</code> (higher is closer) and <code>NEAREST k BY DISTANCE expression</code> (lower is closer), optionally prefixed with <code>APPROX</code>:</p>
-<pre class="code-block language-sql"><code class=" language-sql"><span class="token comment">-- From the FROM clause docs</span>
+<pre class="code-block language-sql" data-lang="sql"><code class=" language-sql"><span class="token comment">-- From the FROM clause docs</span>
 <span class="token keyword">SELECT</span> q<span class="token punctuation">.</span>user_id<span class="token punctuation">,</span> t<span class="token punctuation">.</span>product_id
 <span class="token keyword">FROM</span> users q
     <span class="token keyword">INNER</span> <span class="token keyword">JOIN</span> products t APPROX NEAREST <span class="token number">2</span>
@@ -214,7 +214,7 @@ DISCONNECT<span class="token punctuation">;</span>
 </tbody>
 </table>
 <p>Storage pinning is the item I would handle first, because one upgraded writer can lock every older reader out of a shared file:</p>
-<pre class="code-block language-sql"><code class=" language-sql"><span class="token comment">-- Keep a new file readable by 1.x</span>
+<pre class="code-block language-sql" data-lang="sql"><code class=" language-sql"><span class="token comment">-- Keep a new file readable by 1.x</span>
 ATTACH <span class="token string">'file.db'</span> <span class="token punctuation">(</span>STORAGE_VERSION <span class="token string">'v1.5.6'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
 
 <span class="token comment">-- Temporary escape hatch for old lambdas (removed in 2.1)</span>
@@ -227,7 +227,7 @@ ATTACH <span class="token string">'file.db'</span> <span class="token punctuatio
 <h3 id="9-1-the-design" tabindex="-1">9.1 The design <a class="direct-link" href="#9-1-the-design" aria-hidden="true"></a></h3>
 <p>A <strong>lakehouse format</strong> (or open table format) adds table semantics, such as transactions, snapshots and schema evolution, on top of data files in object storage. Apache Iceberg and Delta Lake store their metadata as files next to the data, and then rely on a <strong>catalog</strong> service to say which metadata file is current. DuckLake’s manifesto, published in May 2025, argues that once a database is needed for the catalog anyway, all metadata should live in it. In DuckLake, data stays in Parquet files and every piece of metadata (snapshots, file lists, statistics, schemas) is a row in ordinary SQL tables. A commit is a SQL transaction, which gives ACID transactions across several tables.</p>
 <p>DuckLake 1.0 was released on 13 April 2026 as “a production-ready release with guaranteed backward-compatibility”. The specification and the extension are MIT-licensed. Small writes can be inlined in the catalog to avoid small files (on by default, with a threshold of 10 rows in 1.0), and deletion vectors follow the Iceberg v3 approach (experimental in 1.0).</p>
-<pre class="code-block language-sql"><code class=" language-sql"><span class="token comment">-- From the DuckLake docs: PostgreSQL as the catalog database</span>
+<pre class="code-block language-sql" data-lang="sql"><code class=" language-sql"><span class="token comment">-- From the DuckLake docs: PostgreSQL as the catalog database</span>
 INSTALL ducklake<span class="token punctuation">;</span>
 INSTALL postgres<span class="token punctuation">;</span>
 ATTACH <span class="token string">'ducklake:postgres:dbname=ducklake_catalog host=localhost'</span> <span class="token keyword">AS</span> my_ducklake
@@ -236,7 +236,7 @@ ATTACH <span class="token string">'ducklake:postgres:dbname=ducklake_catalog hos
 </code></pre><p>The choice of catalog database determines concurrency. A DuckDB file suits a single client. SQLite allows several local clients with one writer at a time. PostgreSQL (12 or newer) is the option the docs recommend for a multi-user lakehouse. MySQL is listed but not recommended.</p>
 <h3 id="9-2-what-1-1-adds" tabindex="-1">9.2 What 1.1 adds <a class="direct-link" href="#9-2-what-1-1-adds" aria-hidden="true"></a></h3>
 <p>DuckLake 1.1 was released on 21 October 2026 and requires DuckDB 2.0.0 or later. The new extension still reads and writes 1.0 catalogs, and migration to the 1.1 specification is opt-in:</p>
-<pre class="code-block language-sql"><code class=" language-sql">ATTACH <span class="token string">'ducklake:metadata.ducklake'</span> <span class="token keyword">AS</span> lake <span class="token punctuation">(</span>AUTOMATIC_MIGRATION <span class="token boolean">true</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<pre class="code-block language-sql" data-lang="sql"><code class=" language-sql">ATTACH <span class="token string">'ducklake:metadata.ducklake'</span> <span class="token keyword">AS</span> lake <span class="token punctuation">(</span>AUTOMATIC_MIGRATION <span class="token boolean">true</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
 </code></pre><p>The post advises backing up the catalog and testing first. Features that need the migrated catalog include nested schemas, <code>VARIANT</code> inlining for PostgreSQL and SQLite catalogs, and partition transforms that follow the Iceberg convention. Better file pruning and finer compaction control work without migrating.</p>
 <p>The post reports “more than 200 bug fixes” since 1.0 and faster catalog operations. On one laptop with a local PostgreSQL 17, attaching and listing 10,000 tables on a PostgreSQL catalog went from 21.8 s to 0.82 s, and committing 100,000 inlined rows from 12.8 s to 0.13 s. A remote catalog adds network latency.</p>
 <h3 id="9-3-compared-with-iceberg-style-catalogs" tabindex="-1">9.3 Compared with Iceberg-style catalogs <a class="direct-link" href="#9-3-compared-with-iceberg-style-catalogs" aria-hidden="true"></a></h3>
@@ -335,26 +335,56 @@ ATTACH <span class="token string">'ducklake:postgres:dbname=ducklake_catalog hos
 
         
 
+        <aside class="author-card" aria-label="About the author">
+          <img src="/img/author-portrait.jpg?v=mxw7a43g" alt="" width="72" height="72" loading="lazy">
+          <div>
+            <span class="author-card-label">Written by</span>
+            <a class="author-card-name" href="/author/">Abdelfattah Abouelaoualim</a>
+            <p>Cloud, data and AI architect. Ph.D. in Computer Science.</p>
+          </div>
+          <a class="link-chevron" href="/author/">About the author</a>
+        </aside>
+
         <nav class="article-navigation">
           
             
             
 
+            
             <div class="article-navigation-prev">
-              
                 <span class="article-navigation-label">Previous Article</span>
                 <a href="/_posts/2026-12-11-llm-inference-kubernetes-llm-d/">Distributed LLM Inference on Kubernetes at the End of 2026: Inference Gateways, llm-d 1.0 and GKE</a>
-              
             </div>
+            
 
+            
             <div class="article-navigation-next text-right">
-              
                 <span class="article-navigation-label">Next Article</span>
                 <a href="/_posts/2025-02-28-bigquery-gcp-advanced/">BigQuery: Advanced Data Management on GCP</a>
-              
             </div>
+            
           
         </nav>
+        <section class="related" aria-labelledby="related-title">
+          <h2 class="section-title" id="related-title">Keep reading</h2>
+          <div class="related-grid">
+            <a class="related-card" href="/_posts/2026-12-11-postgresql-19/">
+              <img src="/img/covers/postgresql-19.svg?v=mxw7a43g" alt="" loading="lazy" width="800" height="600">
+              <span class="related-meta">23 Nov 2026</span>
+              <span class="related-title">PostgreSQL 19 for Architects and DBAs: REPACK, Smarter Autovacuum, Plan Advice and Read-Your-Writes</span>
+            </a>
+            <a class="related-card" href="/_posts/2026-12-11-python-3-15-data-engineers/">
+              <img src="/img/covers/python-3-15-data-engineers.svg?v=mxw7a43g" alt="" loading="lazy" width="800" height="600">
+              <span class="related-meta">14 Dec 2026</span>
+              <span class="related-title">Python 3.15 for Data and Platform Engineers: Free Threading, abi3t, the JIT and Lazy Imports</span>
+            </a>
+            <a class="related-card" href="/_posts/2026-12-11-iceberg-v3-google-cloud-lakehouse/">
+              <img src="/img/covers/iceberg-v3-google-cloud-lakehouse.svg?v=mxw7a43g" alt="" loading="lazy" width="800" height="600">
+              <span class="related-meta">11 Dec 2026</span>
+              <span class="related-title">Apache Iceberg V3 on Google Cloud Lakehouse: What the Spec Adds and What Is Actually Supported</span>
+            </a>
+          </div>
+        </section>
       </article>
     </div>
 
@@ -391,6 +421,24 @@ ATTACH <span class="token string">'ducklake:postgres:dbname=ducklake_catalog hos
 (function () {
   var content = document.querySelector('.article-content');
   if (!content) return;
+  // code blocks: language label and copy button
+  Array.prototype.forEach.call(content.querySelectorAll('pre.code-block'), function (pre) {
+    var frame = document.createElement('div'); frame.className = 'code-frame';
+    var bar = document.createElement('div'); bar.className = 'code-bar';
+    var lang = document.createElement('span'); lang.textContent = pre.getAttribute('data-lang') || 'text';
+    var btn = document.createElement('button'); btn.type = 'button'; btn.textContent = 'Copy';
+    btn.setAttribute('aria-label', 'Copy code to clipboard');
+    btn.addEventListener('click', function () {
+      if (!navigator.clipboard) return;
+      navigator.clipboard.writeText(pre.textContent).then(function () {
+        btn.textContent = 'Copied';
+        setTimeout(function () { btn.textContent = 'Copy'; }, 1600);
+      });
+    });
+    bar.appendChild(lang); bar.appendChild(btn);
+    pre.parentNode.insertBefore(frame, pre);
+    frame.appendChild(bar); frame.appendChild(pre);
+  });
   // reading progress
   var bar = document.querySelector('.reading-progress span');
   function progress() {
@@ -463,46 +511,21 @@ ATTACH <span class="token string">'ducklake:postgres:dbname=ducklake_catalog hos
           <div class="col-lg-4">
             <h5>Categories</h5>
             <ul>
-                
-                  <li>
-                    <a href="/categories/#computer-science">Computer Science</a>
-                  </li>
-                
-                
                   <li>
                     <a href="/categories/#data-engineering">Data Engineering</a>
                   </li>
-                
-                
                   <li>
-                    <a href="/categories/#mathematics">Mathematics</a>
+                    <a href="/categories/#cloud-computing">Cloud Computing</a>
                   </li>
-                
-                
                   <li>
-                    <a href="/categories/#graph-theory">Graph Theory</a>
+                    <a href="/categories/#computer-science">Computer Science</a>
                   </li>
-                
-                
                   <li>
-                    <a href="/categories/#machine-learning">Machine Learning</a>
+                    <a href="/categories/#devops">DevOps</a>
                   </li>
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
+                  <li>
+                    <a href="/categories/#artificial-intelligence">Artificial Intelligence</a>
+                  </li>
             </ul>
           </div>
         </div>

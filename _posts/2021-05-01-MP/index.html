@@ -10,10 +10,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
-    <link rel="stylesheet" href="/css/theme-architect.css?v=mxw5bnqr">
+    <link rel="stylesheet" href="/css/theme-architect.css?v=mxw7a43g">
      <!-- Prism CSS for code syntax highlighting -->
     <link
-    rel="stylesheet" href="/css/prism.css?v=mxw5bnqr"> <!-- Favicons -->
+    rel="stylesheet" href="/css/prism.css?v=mxw7a43g"> <!-- Favicons -->
     <link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon-16x16.png">
@@ -92,7 +92,7 @@
 
         
         <div class="article-image mb-4 is-cover">
-          <img src="/img/covers/document-db.svg?v=mxw5bnqr" alt="" class="img-fluid w-100" width="800" height="600" fetchpriority="high">
+          <img src="/img/covers/document-db.svg?v=mxw7a43g" alt="" class="img-fluid w-100" width="800" height="600" fetchpriority="high">
         </div>
         
 
@@ -100,17 +100,17 @@
           <p>This tutorial shows how to query MongoDB from Python with <code>pymongo</code>, from a first lookup to aggregation pipelines with several stages.</p>
 <p>The examples run on data from the <a href="https://www.gdeltproject.org/">GDELT project</a>, a public database that monitors news media around the world. GDELT records <em>events</em> (who did what to whom, where and when) and <em>mentions</em> (each article that talks about an event). Here both have been loaded into a single collection, <code>mentions_events</code>, where each document is one mention together with the event it refers to.</p>
 <h2 id="connecting" tabindex="-1">Connecting <a class="direct-link" href="#connecting" aria-hidden="true"></a></h2>
-<pre class="code-block language-python"><code class=" language-python"><span class="token keyword">from</span> pymongo <span class="token keyword">import</span> MongoClient
+<pre class="code-block language-python" data-lang="python"><code class=" language-python"><span class="token keyword">from</span> pymongo <span class="token keyword">import</span> MongoClient
 <span class="token keyword">import</span> pprint
 <span class="token keyword">import</span> pandas <span class="token keyword">as</span> pd
 </code></pre><p><code>MongoClient</code> takes a connection string. The read preference <code>primaryPreferred</code> sends reads to the primary node of a replica set and falls back to a secondary when the primary is unavailable.</p>
-<pre class="code-block language-python"><code class=" language-python">client <span class="token operator">=</span> MongoClient<span class="token punctuation">(</span><span class="token string">'mongodb://localhost:27017/'</span><span class="token punctuation">,</span> readPreference<span class="token operator">=</span><span class="token string">'primaryPreferred'</span><span class="token punctuation">)</span>
+<pre class="code-block language-python" data-lang="python"><code class=" language-python">client <span class="token operator">=</span> MongoClient<span class="token punctuation">(</span><span class="token string">'mongodb://localhost:27017/'</span><span class="token punctuation">,</span> readPreference<span class="token operator">=</span><span class="token string">'primaryPreferred'</span><span class="token punctuation">)</span>
 db <span class="token operator">=</span> client<span class="token punctuation">[</span><span class="token string">'Connect_to_Spark_db'</span><span class="token punctuation">]</span>
 mentions_events <span class="token operator">=</span> db<span class="token punctuation">[</span><span class="token string">'mentions_events'</span><span class="token punctuation">]</span>
 </code></pre><p>Nothing is sent to the server yet: <code>pymongo</code> connects lazily, on the first real operation.</p>
 <h2 id="a-first-look-at-the-data" tabindex="-1">A first look at the data <a class="direct-link" href="#a-first-look-at-the-data" aria-hidden="true"></a></h2>
 <p><code>find_one</code> returns a single document as a Python dictionary. It is the quickest way to discover the fields of a collection.</p>
-<pre class="code-block language-python"><code class=" language-python">pprint<span class="token punctuation">.</span>pprint<span class="token punctuation">(</span>mentions_events<span class="token punctuation">.</span>find_one<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+<pre class="code-block language-python" data-lang="python"><code class=" language-python">pprint<span class="token punctuation">.</span>pprint<span class="token punctuation">(</span>mentions_events<span class="token punctuation">.</span>find_one<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
 </code></pre><p>The fields used in the rest of this tutorial are:</p>
 <table>
 <thead>
@@ -165,7 +165,7 @@ mentions_events <span class="token operator">=</span> db<span class="token punct
 <p>In Python, a pipeline is a list of dictionaries. The operator names start with <code>$</code> and must be quoted.</p>
 <h2 id="counting-distinct-actors" tabindex="-1">Counting distinct actors <a class="direct-link" href="#counting-distinct-actors" aria-hidden="true"></a></h2>
 <p>The first pipeline groups the documents by actor name, then counts the groups. The result is the number of distinct actors.</p>
-<pre class="code-block language-python"><code class=" language-python">agg <span class="token operator">=</span> db<span class="token punctuation">.</span>mentions_events<span class="token punctuation">.</span>aggregate<span class="token punctuation">(</span><span class="token punctuation">[</span>
+<pre class="code-block language-python" data-lang="python"><code class=" language-python">agg <span class="token operator">=</span> db<span class="token punctuation">.</span>mentions_events<span class="token punctuation">.</span>aggregate<span class="token punctuation">(</span><span class="token punctuation">[</span>
     <span class="token punctuation">{</span><span class="token string">"$limit"</span><span class="token punctuation">:</span> <span class="token number">5000000</span><span class="token punctuation">}</span><span class="token punctuation">,</span>
     <span class="token punctuation">{</span><span class="token string">"$group"</span><span class="token punctuation">:</span> <span class="token punctuation">{</span>
         <span class="token string">"_id"</span><span class="token punctuation">:</span> <span class="token punctuation">{</span><span class="token string">"actor"</span><span class="token punctuation">:</span> <span class="token string">"$Actor1Name"</span><span class="token punctuation">}</span><span class="token punctuation">,</span>
@@ -177,7 +177,7 @@ pprint<span class="token punctuation">.</span>pprint<span class="token punctuati
 </code></pre><p><code>&quot;$Actor1Name&quot;</code>, with a dollar sign, means “the value of the field <code>Actor1Name</code>”. Without the dollar sign it would be the plain string.</p>
 <h2 id="articles-per-day-country-and-language" tabindex="-1">Articles per day, country and language <a class="direct-link" href="#articles-per-day-country-and-language" aria-hidden="true"></a></h2>
 <p>The grouping key can have several parts. This pipeline adds up the number of mentions for each combination of date, country and language.</p>
-<pre class="code-block language-python"><code class=" language-python">agg <span class="token operator">=</span> db<span class="token punctuation">.</span>mentions_events<span class="token punctuation">.</span>aggregate<span class="token punctuation">(</span><span class="token punctuation">[</span>
+<pre class="code-block language-python" data-lang="python"><code class=" language-python">agg <span class="token operator">=</span> db<span class="token punctuation">.</span>mentions_events<span class="token punctuation">.</span>aggregate<span class="token punctuation">(</span><span class="token punctuation">[</span>
     <span class="token punctuation">{</span><span class="token string">"$limit"</span><span class="token punctuation">:</span> <span class="token number">10000</span><span class="token punctuation">}</span><span class="token punctuation">,</span>
     <span class="token punctuation">{</span><span class="token string">"$group"</span><span class="token punctuation">:</span> <span class="token punctuation">{</span>
         <span class="token string">"_id"</span><span class="token punctuation">:</span> <span class="token punctuation">{</span>
@@ -194,7 +194,7 @@ pprint<span class="token punctuation">.</span>pprint<span class="token punctuati
 </code></pre><p>The <code>$limit</code> stage at the top keeps the query fast while the pipeline is being written. Remove it to compute the result on the whole collection.</p>
 <h2 id="events-involving-a-given-actor" tabindex="-1">Events involving a given actor <a class="direct-link" href="#events-involving-a-given-actor" aria-hidden="true"></a></h2>
 <p><code>$match</code> filters the documents before they are grouped. Here it keeps the events in which one of the two actors is <code>TOURIST</code>. The <code>$group</code> stage has no aggregate: grouping on a set of fields simply returns each distinct combination once.</p>
-<pre class="code-block language-python"><code class=" language-python">agg <span class="token operator">=</span> db<span class="token punctuation">.</span>mentions_events<span class="token punctuation">.</span>aggregate<span class="token punctuation">(</span><span class="token punctuation">[</span>
+<pre class="code-block language-python" data-lang="python"><code class=" language-python">agg <span class="token operator">=</span> db<span class="token punctuation">.</span>mentions_events<span class="token punctuation">.</span>aggregate<span class="token punctuation">(</span><span class="token punctuation">[</span>
     <span class="token punctuation">{</span><span class="token string">"$match"</span><span class="token punctuation">:</span> <span class="token punctuation">{</span>
         <span class="token string">"$or"</span><span class="token punctuation">:</span> <span class="token punctuation">[</span><span class="token punctuation">{</span><span class="token string">"Actor1Name"</span><span class="token punctuation">:</span> <span class="token string">"TOURIST"</span><span class="token punctuation">}</span><span class="token punctuation">,</span> <span class="token punctuation">{</span><span class="token string">"Actor2Name"</span><span class="token punctuation">:</span> <span class="token string">"TOURIST"</span><span class="token punctuation">}</span><span class="token punctuation">]</span>
     <span class="token punctuation">}</span><span class="token punctuation">}</span><span class="token punctuation">,</span>
@@ -218,7 +218,7 @@ pprint<span class="token punctuation">.</span>pprint<span class="token punctuati
 </code></pre><p>Put <code>$match</code> as early as possible: at the start of a pipeline it can use an index, and every later stage has fewer documents to process.</p>
 <h2 id="positive-and-negative-articles" tabindex="-1">Positive and negative articles <a class="direct-link" href="#positive-and-negative-articles" aria-hidden="true"></a></h2>
 <p>This pipeline counts, for each month, country, language and actor, how many articles have a negative tone and how many have a positive one. The <code>$project</code> stage computes two flags with <code>$cond</code>, which works like an if/else: 1 when the condition holds, 0 otherwise. The <code>$group</code> stage then adds up the flags.</p>
-<pre class="code-block language-python"><code class=" language-python">agg <span class="token operator">=</span> db<span class="token punctuation">.</span>mentions_events<span class="token punctuation">.</span>aggregate<span class="token punctuation">(</span><span class="token punctuation">[</span>
+<pre class="code-block language-python" data-lang="python"><code class=" language-python">agg <span class="token operator">=</span> db<span class="token punctuation">.</span>mentions_events<span class="token punctuation">.</span>aggregate<span class="token punctuation">(</span><span class="token punctuation">[</span>
     <span class="token punctuation">{</span><span class="token string">"$project"</span><span class="token punctuation">:</span> <span class="token punctuation">{</span>
         <span class="token string">"monthmention"</span><span class="token punctuation">:</span> <span class="token number">1</span><span class="token punctuation">,</span>
         <span class="token string">"ActionGeo_CountryCode"</span><span class="token punctuation">:</span> <span class="token number">1</span><span class="token punctuation">,</span>
@@ -247,7 +247,7 @@ pprint<span class="token punctuation">.</span>pprint<span class="token punctuati
 ‘Nb_Articles_Positifs’: 3}</p>
 <h2 id="ranking-actors-by-goldstein-scale" tabindex="-1">Ranking actors by Goldstein scale <a class="direct-link" href="#ranking-actors-by-goldstein-scale" aria-hidden="true"></a></h2>
 <p>Two <code>$group</code> stages can follow each other. The first computes the average Goldstein score of each event for each actor. The second adds up these averages per actor. The final <code>$sort</code> orders the actors from the lowest total to the highest.</p>
-<pre class="code-block language-python"><code class=" language-python">agg <span class="token operator">=</span> db<span class="token punctuation">.</span>mentions_events<span class="token punctuation">.</span>aggregate<span class="token punctuation">(</span><span class="token punctuation">[</span>
+<pre class="code-block language-python" data-lang="python"><code class=" language-python">agg <span class="token operator">=</span> db<span class="token punctuation">.</span>mentions_events<span class="token punctuation">.</span>aggregate<span class="token punctuation">(</span><span class="token punctuation">[</span>
     <span class="token punctuation">{</span><span class="token string">"$limit"</span><span class="token punctuation">:</span> <span class="token number">10000</span><span class="token punctuation">}</span><span class="token punctuation">,</span>
     <span class="token punctuation">{</span><span class="token string">"$group"</span><span class="token punctuation">:</span> <span class="token punctuation">{</span>
         <span class="token string">"_id"</span><span class="token punctuation">:</span> <span class="token punctuation">{</span><span class="token string">"GLOBALEVENTID"</span><span class="token punctuation">:</span> <span class="token string">"$GLOBALEVENTID"</span><span class="token punctuation">,</span> <span class="token string">"Actor1Name"</span><span class="token punctuation">:</span> <span class="token string">"$Actor1Name"</span><span class="token punctuation">}</span><span class="token punctuation">,</span>
@@ -264,7 +264,7 @@ pprint<span class="token punctuation">.</span>pprint<span class="token punctuati
 <h2 id="from-results-to-pandas" tabindex="-1">From results to pandas <a class="direct-link" href="#from-results-to-pandas" aria-hidden="true"></a></h2>
 <p><code>aggregate</code> returns a cursor, and a cursor can be read only once. This is why the results above are stored with <code>list(agg)</code> before being used.</p>
 <p>A list of result documents converts directly into a DataFrame. <code>json_normalize</code> flattens the nested <code>_id</code> into one column per part of the key, named <code>_id.mois</code>, <code>_id.pays</code> and so on.</p>
-<pre class="code-block language-python"><code class=" language-python">df_3 <span class="token operator">=</span> pd<span class="token punctuation">.</span>json_normalize<span class="token punctuation">(</span>req3<span class="token punctuation">)</span>
+<pre class="code-block language-python" data-lang="python"><code class=" language-python">df_3 <span class="token operator">=</span> pd<span class="token punctuation">.</span>json_normalize<span class="token punctuation">(</span>req3<span class="token punctuation">)</span>
 df_3<span class="token punctuation">.</span>head<span class="token punctuation">(</span><span class="token punctuation">)</span>
 </code></pre><h2 id="practical-notes" tabindex="-1">Practical notes <a class="direct-link" href="#practical-notes" aria-hidden="true"></a></h2>
 <ul>
@@ -278,26 +278,56 @@ df_3<span class="token punctuation">.</span>head<span class="token punctuation">
 
         
 
+        <aside class="author-card" aria-label="About the author">
+          <img src="/img/author-portrait.jpg?v=mxw7a43g" alt="" width="72" height="72" loading="lazy">
+          <div>
+            <span class="author-card-label">Written by</span>
+            <a class="author-card-name" href="/author/">Abdelfattah Abouelaoualim</a>
+            <p>Cloud, data and AI architect. Ph.D. in Computer Science.</p>
+          </div>
+          <a class="link-chevron" href="/author/">About the author</a>
+        </aside>
+
         <nav class="article-navigation">
           
             
             
 
+            
             <div class="article-navigation-prev">
-              
                 <span class="article-navigation-label">Previous Article</span>
                 <a href="/_posts/2022-11-03-bigquery-gcp/">Unlocking Data Insights with BigQuery: A GCP Gem</a>
-              
             </div>
+            
 
+            
             <div class="article-navigation-next text-right">
-              
                 <span class="article-navigation-label">Next Article</span>
                 <a href="/_posts/2021-04-26-PN/">How to transfer a Python graph to a Neo4j graph</a>
-              
             </div>
+            
           
         </nav>
+        <section class="related" aria-labelledby="related-title">
+          <h2 class="section-title" id="related-title">Keep reading</h2>
+          <div class="related-grid">
+            <a class="related-card" href="/_posts/2020-03-14-DS/">
+              <img src="/img/covers/data-science-2023.svg?v=mxw7a43g" alt="" loading="lazy" width="800" height="600">
+              <span class="related-meta">28 Sep 2023</span>
+              <span class="related-title">Navigating the Data Revolution: The Pinnacle of Data Science in 2023</span>
+            </a>
+            <a class="related-card" href="/_posts/2021-04-26-PN/">
+              <img src="/img/covers/python-to-graph-db.svg?v=mxw7a43g" alt="" loading="lazy" width="800" height="600">
+              <span class="related-meta">02 May 2021</span>
+              <span class="related-title">How to transfer a Python graph to a Neo4j graph</span>
+            </a>
+            <a class="related-card" href="/_posts/2021-04-25-NP/">
+              <img src="/img/covers/graph-db-to-python.svg?v=mxw7a43g" alt="" loading="lazy" width="800" height="600">
+              <span class="related-meta">25 Apr 2021</span>
+              <span class="related-title">How to transfer a Neo4j graph to a Python graph</span>
+            </a>
+          </div>
+        </section>
       </article>
     </div>
 
@@ -334,6 +364,24 @@ df_3<span class="token punctuation">.</span>head<span class="token punctuation">
 (function () {
   var content = document.querySelector('.article-content');
   if (!content) return;
+  // code blocks: language label and copy button
+  Array.prototype.forEach.call(content.querySelectorAll('pre.code-block'), function (pre) {
+    var frame = document.createElement('div'); frame.className = 'code-frame';
+    var bar = document.createElement('div'); bar.className = 'code-bar';
+    var lang = document.createElement('span'); lang.textContent = pre.getAttribute('data-lang') || 'text';
+    var btn = document.createElement('button'); btn.type = 'button'; btn.textContent = 'Copy';
+    btn.setAttribute('aria-label', 'Copy code to clipboard');
+    btn.addEventListener('click', function () {
+      if (!navigator.clipboard) return;
+      navigator.clipboard.writeText(pre.textContent).then(function () {
+        btn.textContent = 'Copied';
+        setTimeout(function () { btn.textContent = 'Copy'; }, 1600);
+      });
+    });
+    bar.appendChild(lang); bar.appendChild(btn);
+    pre.parentNode.insertBefore(frame, pre);
+    frame.appendChild(bar); frame.appendChild(pre);
+  });
   // reading progress
   var bar = document.querySelector('.reading-progress span');
   function progress() {
@@ -406,46 +454,21 @@ df_3<span class="token punctuation">.</span>head<span class="token punctuation">
           <div class="col-lg-4">
             <h5>Categories</h5>
             <ul>
-                
-                  <li>
-                    <a href="/categories/#computer-science">Computer Science</a>
-                  </li>
-                
-                
                   <li>
                     <a href="/categories/#data-engineering">Data Engineering</a>
                   </li>
-                
-                
                   <li>
-                    <a href="/categories/#mathematics">Mathematics</a>
+                    <a href="/categories/#cloud-computing">Cloud Computing</a>
                   </li>
-                
-                
                   <li>
-                    <a href="/categories/#graph-theory">Graph Theory</a>
+                    <a href="/categories/#computer-science">Computer Science</a>
                   </li>
-                
-                
                   <li>
-                    <a href="/categories/#machine-learning">Machine Learning</a>
+                    <a href="/categories/#devops">DevOps</a>
                   </li>
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
+                  <li>
+                    <a href="/categories/#artificial-intelligence">Artificial Intelligence</a>
+                  </li>
             </ul>
           </div>
         </div>

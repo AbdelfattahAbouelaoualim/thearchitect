@@ -10,10 +10,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
-    <link rel="stylesheet" href="/css/theme-architect.css?v=mxw5bnqr">
+    <link rel="stylesheet" href="/css/theme-architect.css?v=mxw7a43g">
      <!-- Prism CSS for code syntax highlighting -->
     <link
-    rel="stylesheet" href="/css/prism.css?v=mxw5bnqr"> <!-- Favicons -->
+    rel="stylesheet" href="/css/prism.css?v=mxw7a43g"> <!-- Favicons -->
     <link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon-16x16.png">
@@ -92,7 +92,7 @@
 
         
         <div class="article-image mb-4 is-cover">
-          <img src="/img/covers/graph-db-to-python.svg?v=mxw5bnqr" alt="" class="img-fluid w-100" width="800" height="600" fetchpriority="high">
+          <img src="/img/covers/graph-db-to-python.svg?v=mxw7a43g" alt="" class="img-fluid w-100" width="800" height="600" fetchpriority="high">
         </div>
         
 
@@ -106,20 +106,20 @@
 </ol>
 <h2 id="connecting-to-neo4j" tabindex="-1">Connecting to Neo4j <a class="direct-link" href="#connecting-to-neo4j" aria-hidden="true"></a></h2>
 <p>The official driver is the only package needed on the Neo4j side.</p>
-<pre class="code-block language-python"><code class=" language-python">! pip install neo4j
-</code></pre><pre class="code-block language-python"><code class=" language-python"><span class="token keyword">from</span> neo4j <span class="token keyword">import</span> GraphDatabase
+<pre class="code-block language-python" data-lang="python"><code class=" language-python">! pip install neo4j
+</code></pre><pre class="code-block language-python" data-lang="python"><code class=" language-python"><span class="token keyword">from</span> neo4j <span class="token keyword">import</span> GraphDatabase
 </code></pre><p>The driver takes the address of the database and the credentials. A session is then opened to run queries.</p>
-<pre class="code-block language-python"><code class=" language-python">uri <span class="token operator">=</span> <span class="token string">"neo4j://localhost:7687"</span>
-</code></pre><pre class="code-block language-python"><code class=" language-python">connect <span class="token operator">=</span> GraphDatabase<span class="token punctuation">.</span>driver<span class="token punctuation">(</span>uri<span class="token punctuation">,</span> auth<span class="token operator">=</span><span class="token punctuation">(</span><span class="token string">"neo4j"</span><span class="token punctuation">,</span> <span class="token string">"************"</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
-</code></pre><pre class="code-block language-python"><code class=" language-python">session <span class="token operator">=</span> connect<span class="token punctuation">.</span>session<span class="token punctuation">(</span><span class="token punctuation">)</span>
+<pre class="code-block language-python" data-lang="python"><code class=" language-python">uri <span class="token operator">=</span> <span class="token string">"neo4j://localhost:7687"</span>
+</code></pre><pre class="code-block language-python" data-lang="python"><code class=" language-python">connect <span class="token operator">=</span> GraphDatabase<span class="token punctuation">.</span>driver<span class="token punctuation">(</span>uri<span class="token punctuation">,</span> auth<span class="token operator">=</span><span class="token punctuation">(</span><span class="token string">"neo4j"</span><span class="token punctuation">,</span> <span class="token string">"************"</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+</code></pre><pre class="code-block language-python" data-lang="python"><code class=" language-python">session <span class="token operator">=</span> connect<span class="token punctuation">.</span>session<span class="token punctuation">(</span><span class="token punctuation">)</span>
 </code></pre><h2 id="running-the-query" tabindex="-1">Running the query <a class="direct-link" href="#running-the-query" aria-hidden="true"></a></h2>
 <p>The Cypher query selects every path made of two consecutive relationships, and returns all the nodes and relationships on these paths. It is a simple way to extract a connected piece of the graph. On a large database, restrict the pattern with labels or add a <code>LIMIT</code>, because everything returned is loaded in the memory of the Python process.</p>
-<pre class="code-block language-python"><code class=" language-python">query <span class="token operator">=</span> <span class="token string">"match (n)-[p]->(m), (m)-[r]->(j) return *"</span>
-</code></pre><pre class="code-block language-python"><code class=" language-python">results <span class="token operator">=</span> session<span class="token punctuation">.</span>run<span class="token punctuation">(</span>query<span class="token punctuation">)</span>
+<pre class="code-block language-python" data-lang="python"><code class=" language-python">query <span class="token operator">=</span> <span class="token string">"match (n)-[p]->(m), (m)-[r]->(j) return *"</span>
+</code></pre><pre class="code-block language-python" data-lang="python"><code class=" language-python">results <span class="token operator">=</span> session<span class="token punctuation">.</span>run<span class="token punctuation">(</span>query<span class="token punctuation">)</span>
 </code></pre><h2 id="building-the-networkx-graph" tabindex="-1">Building the networkx graph <a class="direct-link" href="#building-the-networkx-graph" aria-hidden="true"></a></h2>
-<pre class="code-block language-python"><code class=" language-python"><span class="token keyword">import</span> networkx <span class="token keyword">as</span> nx
+<pre class="code-block language-python" data-lang="python"><code class=" language-python"><span class="token keyword">import</span> networkx <span class="token keyword">as</span> nx
 </code></pre><p>The result of a query can be seen as a table of records, but also as a graph: <code>results.graph()</code> gathers every distinct node and relationship of the result. Each node is added to the networkx graph with its labels and properties as attributes, and each relationship becomes an edge that keeps its type and properties.</p>
-<pre class="code-block language-python"><code class=" language-python">G <span class="token operator">=</span> nx<span class="token punctuation">.</span>Graph<span class="token punctuation">(</span><span class="token punctuation">)</span>
+<pre class="code-block language-python" data-lang="python"><code class=" language-python">G <span class="token operator">=</span> nx<span class="token punctuation">.</span>Graph<span class="token punctuation">(</span><span class="token punctuation">)</span>
 
 nodes <span class="token operator">=</span> <span class="token builtin">list</span><span class="token punctuation">(</span>results<span class="token punctuation">.</span>graph<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">.</span>_nodes<span class="token punctuation">.</span>values<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
 <span class="token keyword">for</span> node <span class="token keyword">in</span> nodes<span class="token punctuation">:</span>
@@ -130,10 +130,10 @@ rels <span class="token operator">=</span> <span class="token builtin">list</spa
     G<span class="token punctuation">.</span>add_edge<span class="token punctuation">(</span>rel<span class="token punctuation">.</span>start_node<span class="token punctuation">.</span><span class="token builtin">id</span><span class="token punctuation">,</span> rel<span class="token punctuation">.</span>end_node<span class="token punctuation">.</span><span class="token builtin">id</span><span class="token punctuation">,</span> key<span class="token operator">=</span>rel<span class="token punctuation">.</span><span class="token builtin">id</span><span class="token punctuation">,</span> <span class="token builtin">type</span><span class="token operator">=</span>rel<span class="token punctuation">.</span><span class="token builtin">type</span><span class="token punctuation">,</span> properties<span class="token operator">=</span>rel<span class="token punctuation">.</span>_properties<span class="token punctuation">)</span>
 </code></pre><p><code>nx.Graph()</code> is an undirected graph with at most one edge between two nodes. This is enough for the measures below. To keep the direction of the relationships, or several relationships between the same two nodes, use <code>nx.DiGraph()</code> or <code>nx.MultiDiGraph()</code> instead.</p>
 <h2 id="drawing-the-graph" tabindex="-1">Drawing the graph <a class="direct-link" href="#drawing-the-graph" aria-hidden="true"></a></h2>
-<pre class="code-block language-python"><code class=" language-python"><span class="token keyword">import</span> matplotlib<span class="token punctuation">.</span>pyplot <span class="token keyword">as</span> plt
+<pre class="code-block language-python" data-lang="python"><code class=" language-python"><span class="token keyword">import</span> matplotlib<span class="token punctuation">.</span>pyplot <span class="token keyword">as</span> plt
 <span class="token operator">%</span>matplotlib inline
 plt<span class="token punctuation">.</span>style<span class="token punctuation">.</span>use<span class="token punctuation">(</span><span class="token string">'ggplot'</span><span class="token punctuation">)</span>
-</code></pre><pre class="code-block language-python"><code class=" language-python">options <span class="token operator">=</span> <span class="token punctuation">{</span>
+</code></pre><pre class="code-block language-python" data-lang="python"><code class=" language-python">options <span class="token operator">=</span> <span class="token punctuation">{</span>
     <span class="token string">'node_color'</span><span class="token punctuation">:</span> <span class="token string">'blue'</span><span class="token punctuation">,</span>
     <span class="token string">'node_size'</span><span class="token punctuation">:</span> <span class="token number">800</span><span class="token punctuation">,</span>
     <span class="token string">'width'</span><span class="token punctuation">:</span> <span class="token number">5</span><span class="token punctuation">,</span>
@@ -145,14 +145,14 @@ plt<span class="token punctuation">.</span>show<span class="token punctuation">(
 </code></pre><p><img src="/img/Neo4j_to_Python/output_12_1.png" alt="png"></p>
 <p>The drawing shows the general shape: a few large hubs surrounded by many small nodes. Beyond a thousand nodes, a picture says little more than that, and numbers become more useful.</p>
 <h2 id="size-and-degree-distribution" tabindex="-1">Size and degree distribution <a class="direct-link" href="#size-and-degree-distribution" aria-hidden="true"></a></h2>
-<pre class="code-block language-python"><code class=" language-python"><span class="token keyword">print</span><span class="token punctuation">(</span>nx<span class="token punctuation">.</span>info<span class="token punctuation">(</span>G<span class="token punctuation">)</span><span class="token punctuation">)</span>
+<pre class="code-block language-python" data-lang="python"><code class=" language-python"><span class="token keyword">print</span><span class="token punctuation">(</span>nx<span class="token punctuation">.</span>info<span class="token punctuation">(</span>G<span class="token punctuation">)</span><span class="token punctuation">)</span>
 </code></pre><p>Name:<br>
 Type: Graph<br>
 Number of nodes: 1411<br>
 Number of edges: 1679<br>
 Average degree:   2.3799</p>
 <p>The graph has 1,411 nodes and 1,679 edges, an average of 2.4 connections per node. The average hides large differences, which the degree distribution reveals. The degree of a node is its number of connections; <code>nx.degree_histogram</code> counts how many nodes have each degree.</p>
-<pre class="code-block language-python"><code class=" language-python">degree_freq <span class="token operator">=</span> nx<span class="token punctuation">.</span>degree_histogram<span class="token punctuation">(</span>G<span class="token punctuation">)</span>
+<pre class="code-block language-python" data-lang="python"><code class=" language-python">degree_freq <span class="token operator">=</span> nx<span class="token punctuation">.</span>degree_histogram<span class="token punctuation">(</span>G<span class="token punctuation">)</span>
 y <span class="token operator">=</span> degree_freq
 plt<span class="token punctuation">.</span>figure<span class="token punctuation">(</span>figsize<span class="token operator">=</span><span class="token punctuation">(</span><span class="token number">8</span><span class="token punctuation">,</span> <span class="token number">8</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
 plt<span class="token punctuation">.</span>stem<span class="token punctuation">(</span>y<span class="token punctuation">)</span>
@@ -160,12 +160,12 @@ plt<span class="token punctuation">.</span>ylabel<span class="token punctuation"
 plt<span class="token punctuation">.</span>xlabel<span class="token punctuation">(</span><span class="token string">"Degre"</span><span class="token punctuation">)</span>
 </code></pre><p><img src="/img/Neo4j_to_Python/output_14_2.png" alt="png"></p>
 <p>Most nodes have a very small degree and a few have a very large one. On logarithmic axes, such a distribution looks roughly like a descending line, the signature of many real networks.</p>
-<pre class="code-block language-python"><code class=" language-python">plt<span class="token punctuation">.</span>figure<span class="token punctuation">(</span>figsize<span class="token operator">=</span><span class="token punctuation">(</span><span class="token number">8</span><span class="token punctuation">,</span> <span class="token number">8</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
+<pre class="code-block language-python" data-lang="python"><code class=" language-python">plt<span class="token punctuation">.</span>figure<span class="token punctuation">(</span>figsize<span class="token operator">=</span><span class="token punctuation">(</span><span class="token number">8</span><span class="token punctuation">,</span> <span class="token number">8</span><span class="token punctuation">)</span><span class="token punctuation">)</span>
 plt<span class="token punctuation">.</span>loglog<span class="token punctuation">(</span>y<span class="token punctuation">,</span> <span class="token string">'b-'</span><span class="token punctuation">)</span>
 plt<span class="token punctuation">.</span>ylabel<span class="token punctuation">(</span><span class="token string">"log-Frequence"</span><span class="token punctuation">)</span>
 plt<span class="token punctuation">.</span>xlabel<span class="token punctuation">(</span><span class="token string">"log-Degre"</span><span class="token punctuation">)</span>
 </code></pre><p><img src="/img/Neo4j_to_Python/output_15_1.png" alt="png"></p>
-<pre class="code-block language-python"><code class=" language-python">degrees <span class="token operator">=</span> <span class="token builtin">sorted</span><span class="token punctuation">(</span>G<span class="token punctuation">.</span>degree<span class="token punctuation">,</span> key<span class="token operator">=</span><span class="token keyword">lambda</span> x<span class="token punctuation">:</span> x<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">,</span> reverse<span class="token operator">=</span><span class="token boolean">True</span><span class="token punctuation">)</span>
+<pre class="code-block language-python" data-lang="python"><code class=" language-python">degrees <span class="token operator">=</span> <span class="token builtin">sorted</span><span class="token punctuation">(</span>G<span class="token punctuation">.</span>degree<span class="token punctuation">,</span> key<span class="token operator">=</span><span class="token keyword">lambda</span> x<span class="token punctuation">:</span> x<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">,</span> reverse<span class="token operator">=</span><span class="token boolean">True</span><span class="token punctuation">)</span>
 <span class="token keyword">print</span><span class="token punctuation">(</span><span class="token string-interpolation"><span class="token string">f'Maximum degree: </span><span class="token interpolation"><span class="token punctuation">{</span>degrees<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">}</span></span><span class="token string">'</span></span><span class="token punctuation">)</span>
 <span class="token keyword">print</span><span class="token punctuation">(</span><span class="token string-interpolation"><span class="token string">f'Minimum degree: </span><span class="token interpolation"><span class="token punctuation">{</span>degrees<span class="token punctuation">[</span><span class="token operator">-</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span><span class="token punctuation">}</span></span><span class="token string">'</span></span><span class="token punctuation">)</span>
 </code></pre><p>Maximum degree: 97<br>
@@ -173,9 +173,9 @@ Minimum degree: 1</p>
 <p>The best connected node has 97 neighbours, the least connected only one.</p>
 <h2 id="degree-centrality" tabindex="-1">Degree centrality <a class="direct-link" href="#degree-centrality" aria-hidden="true"></a></h2>
 <p>Degree centrality is the degree of a node divided by the largest possible degree, that is the number of other nodes. It ranges from 0 to 1 and is the simplest measure of the importance of a node.</p>
-<pre class="code-block language-python"><code class=" language-python"><span class="token keyword">def</span> <span class="token function">get_second_elem</span><span class="token punctuation">(</span>iterable<span class="token punctuation">)</span><span class="token punctuation">:</span>
+<pre class="code-block language-python" data-lang="python"><code class=" language-python"><span class="token keyword">def</span> <span class="token function">get_second_elem</span><span class="token punctuation">(</span>iterable<span class="token punctuation">)</span><span class="token punctuation">:</span>
     <span class="token keyword">return</span> iterable<span class="token punctuation">[</span><span class="token number">1</span><span class="token punctuation">]</span>
-</code></pre><pre class="code-block language-python"><code class=" language-python">all_deg <span class="token operator">=</span> <span class="token builtin">sorted</span><span class="token punctuation">(</span>nx<span class="token punctuation">.</span>degree_centrality<span class="token punctuation">(</span>G<span class="token punctuation">)</span><span class="token punctuation">.</span>items<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>key<span class="token operator">=</span>get_second_elem<span class="token punctuation">,</span> reverse<span class="token operator">=</span><span class="token boolean">True</span><span class="token punctuation">)</span>
+</code></pre><pre class="code-block language-python" data-lang="python"><code class=" language-python">all_deg <span class="token operator">=</span> <span class="token builtin">sorted</span><span class="token punctuation">(</span>nx<span class="token punctuation">.</span>degree_centrality<span class="token punctuation">(</span>G<span class="token punctuation">)</span><span class="token punctuation">.</span>items<span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>key<span class="token operator">=</span>get_second_elem<span class="token punctuation">,</span> reverse<span class="token operator">=</span><span class="token boolean">True</span><span class="token punctuation">)</span>
 <span class="token keyword">print</span><span class="token punctuation">(</span><span class="token string">"The 10 nodes with the greatest degree_centrality:"</span><span class="token punctuation">)</span>
 <span class="token keyword">for</span> node <span class="token keyword">in</span> all_deg<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">:</span><span class="token number">10</span><span class="token punctuation">]</span><span class="token punctuation">:</span>
     <span class="token keyword">print</span><span class="token punctuation">(</span>node<span class="token punctuation">)</span>
@@ -191,7 +191,7 @@ Minimum degree: 1</p>
 (4140, 0.02269503546099291)<br>
 (4199, 0.02269503546099291)</p>
 <p>The identifiers alone do not say much. Since each node kept its labels and properties, the ranking can be read again with the business meaning: the loop below walks down the ranking until it meets a node with the label <code>author</code>, and prints its name and topic.</p>
-<pre class="code-block language-python"><code class=" language-python"><span class="token keyword">for</span> d <span class="token keyword">in</span> all_deg<span class="token punctuation">:</span>
+<pre class="code-block language-python" data-lang="python"><code class=" language-python"><span class="token keyword">for</span> d <span class="token keyword">in</span> all_deg<span class="token punctuation">:</span>
     found_first_author_max_degree <span class="token operator">=</span> <span class="token boolean">False</span>
     <span class="token keyword">for</span> node <span class="token keyword">in</span> nodes<span class="token punctuation">:</span>
         <span class="token keyword">if</span> <span class="token punctuation">(</span>node<span class="token punctuation">.</span>_labels <span class="token operator">==</span> <span class="token punctuation">{</span><span class="token string">'author'</span><span class="token punctuation">}</span><span class="token punctuation">)</span> <span class="token keyword">and</span> <span class="token punctuation">(</span>node<span class="token punctuation">.</span>_id <span class="token operator">==</span> d<span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">)</span><span class="token punctuation">:</span>
@@ -222,26 +222,56 @@ His topic:  sarcopenia</p>
 
         
 
+        <aside class="author-card" aria-label="About the author">
+          <img src="/img/author-portrait.jpg?v=mxw7a43g" alt="" width="72" height="72" loading="lazy">
+          <div>
+            <span class="author-card-label">Written by</span>
+            <a class="author-card-name" href="/author/">Abdelfattah Abouelaoualim</a>
+            <p>Cloud, data and AI architect. Ph.D. in Computer Science.</p>
+          </div>
+          <a class="link-chevron" href="/author/">About the author</a>
+        </aside>
+
         <nav class="article-navigation">
           
             
             
 
+            
             <div class="article-navigation-prev">
-              
                 <span class="article-navigation-label">Previous Article</span>
                 <a href="/_posts/2021-04-26-PN/">How to transfer a Python graph to a Neo4j graph</a>
-              
             </div>
+            
 
+            
             <div class="article-navigation-next text-right">
-              
                 <span class="article-navigation-label">Next Article</span>
                 <a href="/_posts/2021-04-18-NodeClassification/">How to do node classification and choose important features</a>
-              
             </div>
+            
           
         </nav>
+        <section class="related" aria-labelledby="related-title">
+          <h2 class="section-title" id="related-title">Keep reading</h2>
+          <div class="related-grid">
+            <a class="related-card" href="/_posts/2020-03-14-DS/">
+              <img src="/img/covers/data-science-2023.svg?v=mxw7a43g" alt="" loading="lazy" width="800" height="600">
+              <span class="related-meta">28 Sep 2023</span>
+              <span class="related-title">Navigating the Data Revolution: The Pinnacle of Data Science in 2023</span>
+            </a>
+            <a class="related-card" href="/_posts/2021-05-01-MP/">
+              <img src="/img/covers/document-db.svg?v=mxw7a43g" alt="" loading="lazy" width="800" height="600">
+              <span class="related-meta">09 May 2021</span>
+              <span class="related-title">How to use MongoDB with Python</span>
+            </a>
+            <a class="related-card" href="/_posts/2021-04-26-PN/">
+              <img src="/img/covers/python-to-graph-db.svg?v=mxw7a43g" alt="" loading="lazy" width="800" height="600">
+              <span class="related-meta">02 May 2021</span>
+              <span class="related-title">How to transfer a Python graph to a Neo4j graph</span>
+            </a>
+          </div>
+        </section>
       </article>
     </div>
 
@@ -278,6 +308,24 @@ His topic:  sarcopenia</p>
 (function () {
   var content = document.querySelector('.article-content');
   if (!content) return;
+  // code blocks: language label and copy button
+  Array.prototype.forEach.call(content.querySelectorAll('pre.code-block'), function (pre) {
+    var frame = document.createElement('div'); frame.className = 'code-frame';
+    var bar = document.createElement('div'); bar.className = 'code-bar';
+    var lang = document.createElement('span'); lang.textContent = pre.getAttribute('data-lang') || 'text';
+    var btn = document.createElement('button'); btn.type = 'button'; btn.textContent = 'Copy';
+    btn.setAttribute('aria-label', 'Copy code to clipboard');
+    btn.addEventListener('click', function () {
+      if (!navigator.clipboard) return;
+      navigator.clipboard.writeText(pre.textContent).then(function () {
+        btn.textContent = 'Copied';
+        setTimeout(function () { btn.textContent = 'Copy'; }, 1600);
+      });
+    });
+    bar.appendChild(lang); bar.appendChild(btn);
+    pre.parentNode.insertBefore(frame, pre);
+    frame.appendChild(bar); frame.appendChild(pre);
+  });
   // reading progress
   var bar = document.querySelector('.reading-progress span');
   function progress() {
@@ -350,46 +398,21 @@ His topic:  sarcopenia</p>
           <div class="col-lg-4">
             <h5>Categories</h5>
             <ul>
-                
-                  <li>
-                    <a href="/categories/#computer-science">Computer Science</a>
-                  </li>
-                
-                
                   <li>
                     <a href="/categories/#data-engineering">Data Engineering</a>
                   </li>
-                
-                
                   <li>
-                    <a href="/categories/#mathematics">Mathematics</a>
+                    <a href="/categories/#cloud-computing">Cloud Computing</a>
                   </li>
-                
-                
                   <li>
-                    <a href="/categories/#graph-theory">Graph Theory</a>
+                    <a href="/categories/#computer-science">Computer Science</a>
                   </li>
-                
-                
                   <li>
-                    <a href="/categories/#machine-learning">Machine Learning</a>
+                    <a href="/categories/#devops">DevOps</a>
                   </li>
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
+                  <li>
+                    <a href="/categories/#artificial-intelligence">Artificial Intelligence</a>
+                  </li>
             </ul>
           </div>
         </div>

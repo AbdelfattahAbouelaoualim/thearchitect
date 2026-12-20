@@ -10,10 +10,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
-    <link rel="stylesheet" href="/css/theme-architect.css?v=mxw5bnqr">
+    <link rel="stylesheet" href="/css/theme-architect.css?v=mxw7a43g">
      <!-- Prism CSS for code syntax highlighting -->
     <link
-    rel="stylesheet" href="/css/prism.css?v=mxw5bnqr"> <!-- Favicons -->
+    rel="stylesheet" href="/css/prism.css?v=mxw7a43g"> <!-- Favicons -->
     <link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/img/favicon-16x16.png">
@@ -92,7 +92,7 @@
 
         
         <div class="article-image mb-4 is-cover">
-          <img src="/img/covers/property-graph.svg?v=mxw5bnqr" alt="" class="img-fluid w-100" width="800" height="600" fetchpriority="high">
+          <img src="/img/covers/property-graph.svg?v=mxw7a43g" alt="" class="img-fluid w-100" width="800" height="600" fetchpriority="high">
         </div>
         
 
@@ -112,7 +112,7 @@
 <p>The core features of Neo4j that make it stand out in 2023 include:</p>
 <h4 id="1-cypher-query-language" tabindex="-1">1. Cypher Query Language <a class="direct-link" href="#1-cypher-query-language" aria-hidden="true"></a></h4>
 <p>Cypher, Neo4j’s query language, is designed for simplicity and efficiency in querying graph data.</p>
-<pre class="code-block language-cypher"><code class=" language-cypher"><span class="token keyword">MATCH</span> <span class="token punctuation">(</span>n<span class="token operator">:</span><span class="token class-name">Person</span><span class="token punctuation">)</span><span class="token operator">-</span><span class="token punctuation">[</span><span class="token operator">:</span><span class="token relationship property">FRIENDS_WITH</span><span class="token punctuation">]</span><span class="token operator">-></span><span class="token punctuation">(</span>friend<span class="token punctuation">)</span>
+<pre class="code-block language-cypher" data-lang="cypher"><code class=" language-cypher"><span class="token keyword">MATCH</span> <span class="token punctuation">(</span>n<span class="token operator">:</span><span class="token class-name">Person</span><span class="token punctuation">)</span><span class="token operator">-</span><span class="token punctuation">[</span><span class="token operator">:</span><span class="token relationship property">FRIENDS_WITH</span><span class="token punctuation">]</span><span class="token operator">-></span><span class="token punctuation">(</span>friend<span class="token punctuation">)</span>
 <span class="token keyword">WHERE</span> n<span class="token punctuation">.</span>name <span class="token operator">=</span> <span class="token string">'Alice'</span>
 <span class="token keyword">RETURN</span> friend<span class="token punctuation">.</span>name
 </code></pre><h4 id="2-graph-data-model" tabindex="-1">2. Graph Data Model <a class="direct-link" href="#2-graph-data-model" aria-hidden="true"></a></h4>
@@ -131,7 +131,7 @@
 </ul>
 <h3 id="getting-started-with-neo4j" tabindex="-1">Getting Started with Neo4j <a class="direct-link" href="#getting-started-with-neo4j" aria-hidden="true"></a></h3>
 <p>Setting up a basic Neo4j instance involves:</p>
-<pre class="code-block language-bash"><code class=" language-bash"><span class="token comment"># Download and install Neo4j</span>
+<pre class="code-block language-bash" data-lang="bash"><code class=" language-bash"><span class="token comment"># Download and install Neo4j</span>
 <span class="token function">wget</span> https://neo4j.com/artifact.php?name<span class="token operator">=</span>neo4j-community-4.3.3-unix.tar.gz
 <span class="token function">tar</span> <span class="token parameter variable">-xf</span> neo4j-community-4.3.3-unix.tar.gz
 <span class="token builtin class-name">cd</span> neo4j-community-4.3.3
@@ -150,26 +150,56 @@
 
         
 
+        <aside class="author-card" aria-label="About the author">
+          <img src="/img/author-portrait.jpg?v=mxw7a43g" alt="" width="72" height="72" loading="lazy">
+          <div>
+            <span class="author-card-label">Written by</span>
+            <a class="author-card-name" href="/author/">Abdelfattah Abouelaoualim</a>
+            <p>Cloud, data and AI architect. Ph.D. in Computer Science.</p>
+          </div>
+          <a class="link-chevron" href="/author/">About the author</a>
+        </aside>
+
         <nav class="article-navigation">
           
             
             
 
+            
             <div class="article-navigation-prev">
-              
                 <span class="article-navigation-label">Previous Article</span>
                 <a href="/_posts/2025-02-28-bigquery-gcp-advanced/">BigQuery: Advanced Data Management on GCP</a>
-              
             </div>
+            
 
+            
             <div class="article-navigation-next text-right">
-              
                 <span class="article-navigation-label">Next Article</span>
                 <a href="/_posts/2023-10-28-datamesh/">Unveiling Data Mesh: Decentralizing Data at Scale</a>
-              
             </div>
+            
           
         </nav>
+        <section class="related" aria-labelledby="related-title">
+          <h2 class="section-title" id="related-title">Keep reading</h2>
+          <div class="related-grid">
+            <a class="related-card" href="/_posts/2026-12-11-graph-databases-gql-2026/">
+              <img src="/img/covers/graph-databases-gql-2026.svg?v=mxw7a43g" alt="" loading="lazy" width="800" height="600">
+              <span class="related-meta">27 Nov 2026</span>
+              <span class="related-title">Graph Databases at the End of 2026: GQL, SQL/PGQ and the Graph Layer Over Your Tables</span>
+            </a>
+            <a class="related-card" href="/_posts/2026-12-17-ontologies-knowledge-graphs-ai/">
+              <img src="/img/covers/ontologies-knowledge-graphs-ai.svg?v=mxw7a43g" alt="" loading="lazy" width="800" height="600">
+              <span class="related-meta">17 Dec 2026</span>
+              <span class="related-title">Ontologies, Knowledge Graphs and AI at the End of 2026: What an Ontology Is, and How to Use One with LLMs and Agents</span>
+            </a>
+            <a class="related-card" href="/_posts/2026-12-11-postgresql-19/">
+              <img src="/img/covers/postgresql-19.svg?v=mxw7a43g" alt="" loading="lazy" width="800" height="600">
+              <span class="related-meta">23 Nov 2026</span>
+              <span class="related-title">PostgreSQL 19 for Architects and DBAs: REPACK, Smarter Autovacuum, Plan Advice and Read-Your-Writes</span>
+            </a>
+          </div>
+        </section>
       </article>
     </div>
 
@@ -206,6 +236,24 @@
 (function () {
   var content = document.querySelector('.article-content');
   if (!content) return;
+  // code blocks: language label and copy button
+  Array.prototype.forEach.call(content.querySelectorAll('pre.code-block'), function (pre) {
+    var frame = document.createElement('div'); frame.className = 'code-frame';
+    var bar = document.createElement('div'); bar.className = 'code-bar';
+    var lang = document.createElement('span'); lang.textContent = pre.getAttribute('data-lang') || 'text';
+    var btn = document.createElement('button'); btn.type = 'button'; btn.textContent = 'Copy';
+    btn.setAttribute('aria-label', 'Copy code to clipboard');
+    btn.addEventListener('click', function () {
+      if (!navigator.clipboard) return;
+      navigator.clipboard.writeText(pre.textContent).then(function () {
+        btn.textContent = 'Copied';
+        setTimeout(function () { btn.textContent = 'Copy'; }, 1600);
+      });
+    });
+    bar.appendChild(lang); bar.appendChild(btn);
+    pre.parentNode.insertBefore(frame, pre);
+    frame.appendChild(bar); frame.appendChild(pre);
+  });
   // reading progress
   var bar = document.querySelector('.reading-progress span');
   function progress() {
@@ -278,46 +326,21 @@
           <div class="col-lg-4">
             <h5>Categories</h5>
             <ul>
-                
-                  <li>
-                    <a href="/categories/#computer-science">Computer Science</a>
-                  </li>
-                
-                
                   <li>
                     <a href="/categories/#data-engineering">Data Engineering</a>
                   </li>
-                
-                
                   <li>
-                    <a href="/categories/#mathematics">Mathematics</a>
+                    <a href="/categories/#cloud-computing">Cloud Computing</a>
                   </li>
-                
-                
                   <li>
-                    <a href="/categories/#graph-theory">Graph Theory</a>
+                    <a href="/categories/#computer-science">Computer Science</a>
                   </li>
-                
-                
                   <li>
-                    <a href="/categories/#machine-learning">Machine Learning</a>
+                    <a href="/categories/#devops">DevOps</a>
                   </li>
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
-                
+                  <li>
+                    <a href="/categories/#artificial-intelligence">Artificial Intelligence</a>
+                  </li>
             </ul>
           </div>
         </div>
