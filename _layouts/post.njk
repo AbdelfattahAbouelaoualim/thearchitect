@@ -43,26 +43,53 @@ layout: base.njk
         </div>
         {% endif %}
 
+        <aside class="author-card" aria-label="About the author">
+          <img src="{{ '/img/author-portrait.jpg' | url }}?v={{ buildId }}" alt="" width="72" height="72" loading="lazy">
+          <div>
+            <span class="author-card-label">Written by</span>
+            <a class="author-card-name" href="{{ '/author/' | url }}">Abdelfattah Abouelaoualim</a>
+            <p>Cloud, data and AI architect. Ph.D. in Computer Science.</p>
+          </div>
+          <a class="link-chevron" href="{{ '/author/' | url }}">About the author</a>
+        </aside>
+
         <nav class="article-navigation">
           {% if collections.posts %}
             {% set previousPost = collections.posts | getPreviousCollectionItem %}
             {% set nextPost = collections.posts | getNextCollectionItem %}
 
+            {% if previousPost %}
             <div class="article-navigation-prev">
-              {% if previousPost %}
                 <span class="article-navigation-label">Previous Article</span>
                 <a href="{{ previousPost.url | url }}">{{ previousPost.data.title }}</a>
-              {% endif %}
             </div>
+            {% endif %}
 
+            {% if nextPost %}
             <div class="article-navigation-next text-right">
-              {% if nextPost %}
                 <span class="article-navigation-label">Next Article</span>
                 <a href="{{ nextPost.url | url }}">{{ nextPost.data.title }}</a>
-              {% endif %}
             </div>
+            {% endif %}
           {% endif %}
         </nav>
+        {%- set related = collections.posts | relatedPosts(page.url, categories, 3) %}
+        {%- if related.length %}
+        <section class="related" aria-labelledby="related-title">
+          <h2 class="section-title" id="related-title">Keep reading</h2>
+          <div class="related-grid">
+            {%- for item in related %}
+            <a class="related-card" href="{{ item.url | url }}">
+              {%- if item.data.cover or item.data.image %}
+              <img src="{{ '/img/' + (item.data.cover or item.data.image) | url }}?v={{ buildId }}" alt="" loading="lazy" width="800" height="600">
+              {%- endif %}
+              <span class="related-meta">{{ item.date | readableDate }}</span>
+              <span class="related-title">{{ item.data.title }}</span>
+            </a>
+            {%- endfor %}
+          </div>
+        </section>
+        {%- endif %}
       </article>
     </div>
 
@@ -99,6 +126,24 @@ layout: base.njk
 (function () {
   var content = document.querySelector('.article-content');
   if (!content) return;
+  // code blocks: language label and copy button
+  Array.prototype.forEach.call(content.querySelectorAll('pre.code-block'), function (pre) {
+    var frame = document.createElement('div'); frame.className = 'code-frame';
+    var bar = document.createElement('div'); bar.className = 'code-bar';
+    var lang = document.createElement('span'); lang.textContent = pre.getAttribute('data-lang') || 'text';
+    var btn = document.createElement('button'); btn.type = 'button'; btn.textContent = 'Copy';
+    btn.setAttribute('aria-label', 'Copy code to clipboard');
+    btn.addEventListener('click', function () {
+      if (!navigator.clipboard) return;
+      navigator.clipboard.writeText(pre.textContent).then(function () {
+        btn.textContent = 'Copied';
+        setTimeout(function () { btn.textContent = 'Copy'; }, 1600);
+      });
+    });
+    bar.appendChild(lang); bar.appendChild(btn);
+    pre.parentNode.insertBefore(frame, pre);
+    frame.appendChild(bar); frame.appendChild(pre);
+  });
   // reading progress
   var bar = document.querySelector('.reading-progress span');
   function progress() {

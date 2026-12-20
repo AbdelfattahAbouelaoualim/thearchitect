@@ -124,12 +124,10 @@
           <div class="col-lg-4">
             <h5>Categories</h5>
             <ul>
-              {%- for cat, posts in collections.categories %}
-                {% if loop.index <= 5 %}
+              {%- for cat in collections.categories | topCategories(5) %}
                   <li>
-                    <a href="{{ '/categories/' | url }}#{{ cat | slug }}">{{ cat }}</a>
+                    <a href="{{ '/categories/' | url }}#{{ cat.name | slug }}">{{ cat.name }}</a>
                   </li>
-                {% endif %}
               {%- endfor %}
             </ul>
           </div>

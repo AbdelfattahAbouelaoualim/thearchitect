@@ -75,4 +75,37 @@ description: Modern cloud, data, and AI architecture
       </aside>
     </div>
   </div>
-</div> 
+</div>
+
+<section class="topics-band" aria-labelledby="topics-title">
+  <div class="container">
+    <div class="topics-head">
+      <div>
+        <span class="section-label">Index</span>
+        <h2 id="topics-title">Explore by topic</h2>
+      </div>
+      <a href="{{ '/categories/' | url }}" class="link-chevron">All categories</a>
+    </div>
+    <div class="topics-grid">
+      {%- for cat in collections.categories | topCategories(6) %}
+      <a class="topic-tile" href="{{ '/categories/' | url }}#{{ cat.name | slug }}">
+        <span class="topic-num">0{{ loop.index }}</span>
+        <span class="topic-name">{{ cat.name }}</span>
+        <span class="topic-count">{{ cat.count }} articles</span>
+      </a>
+      {%- endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="author-strip">
+  <div class="container">
+    <img src="{{ '/img/author-portrait.jpg' | url }}?v={{ buildId }}" alt="" width="112" height="112" loading="lazy">
+    <div>
+      <span class="section-label">The author</span>
+      <h2>Abdelfattah Abouelaoualim</h2>
+      <p>Cloud, data and AI architect with a Ph.D. in Computer Science. This blog is where he writes about the subjects he follows closely.</p>
+    </div>
+    <a href="{{ '/author/' | url }}" class="btn btn-outline-primary">About the author</a>
+  </div>
+</section>

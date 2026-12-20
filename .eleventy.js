@@ -101,6 +101,17 @@ module.exports = function(eleventyConfig) {
       .slice(0, count);
   });
 
+  // Articles sharing the most categories with the current one, newest first
+  eleventyConfig.addFilter("relatedPosts", function(posts, currentUrl, categories, count) {
+    const own = new Set(categories || []);
+    return posts
+      .filter(post => post.url !== currentUrl)
+      .map(post => ({ post, score: (post.data.categories || []).filter(c => own.has(c)).length }))
+      .sort((x, y) => y.score - x.score || y.post.date - x.post.date)
+      .slice(0, count)
+      .map(entry => entry.post);
+  });
+
   // Filtre slice pour prendre un sous-ensemble d'un tableau
   eleventyConfig.addFilter("slice", function(array, start, end) {
     return array.slice(start, end);
@@ -165,7 +176,8 @@ module.exports = function(eleventyConfig) {
       ? Prism.highlight(token.content, grammar, grammarName)
       : markdownLibrary.utils.escapeHtml(token.content);
 
-    return `<pre class="code-block${langClass}"><code class="${langClass}">${html}</code></pre>`;
+    const langAttr = langName ? ` data-lang="${markdownLibrary.utils.escapeHtml(langName)}"` : "";
+    return `<pre class="code-block${langClass}"${langAttr}><code class="${langClass}">${html}</code></pre>`;
   };
   
   eleventyConfig.setLibrary("md", markdownLibrary);
