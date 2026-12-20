@@ -1259,3 +1259,23 @@ main:focus { outline: none; }
   .footer li a { padding: 11px 0; }
   .toc-list a, .sidebar-more, .link-chevron { padding-top: 10px; padding-bottom: 10px; }
 }
+
+/* ---------- Typographic refinements ---------- */
+
+/* Fraunces is an optical-size font. The display cut (hairline strokes) is kept
+   for large headlines only; smaller titles use the sturdier text cut, so that
+   version numbers such as 1.38 or 3.15 stay legible in article titles. */
+h3, h4, h5, h6, .h3, .h4, .h5, .h6,
+.post-preview-title, .expertise-item h3, .author-posts a {
+  font-optical-sizing: auto;
+  font-variation-settings: normal;
+  font-weight: 400 !important;
+  letter-spacing: -0.005em;
+}
+.post-card--featured .post-preview-title { font-variation-settings: "opsz" 72; }
+.article-content h2 { font-variation-settings: "opsz" 60; }
+
+/* even line lengths in titles, no orphan word at the end of paragraphs */
+h1, h2, h3, h4, .post-preview-title, .article-title, .hero .lead { text-wrap: balance; }
+.article-content p, .article-content li, .post-preview-excerpt p { text-wrap: pretty; }
+.article-title { font-variation-settings: "opsz" 72; font-weight: 400 !important; letter-spacing: -0.02em; }

@@ -48,15 +48,13 @@ description: Modern cloud, data, and AI architecture
           <div class="sidebar-box">
             <h3 class="sidebar-title">Categories</h3>
             <ul class="categories-list categories-chips">
-              {%- for cat, posts in collections.categories %}
-              {%- if posts.length > 1 %}
+              {%- for cat in collections.categories | topCategories(8) %}
               <li>
-                <a href="{{ '/categories/' | url }}#{{ cat | slug }}">
-                  {{ cat }}
-                  <span class="badge">{{ posts.length }}</span>
+                <a href="{{ '/categories/' | url }}#{{ cat.name | slug }}">
+                  {{ cat.name }}
+                  <span class="badge">{{ cat.count }}</span>
                 </a>
               </li>
-              {%- endif %}
               {%- endfor %}
             </ul>
             <a class="sidebar-more" href="{{ '/categories/' | url }}">All categories →</a>

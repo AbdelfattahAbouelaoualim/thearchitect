@@ -93,6 +93,14 @@ module.exports = function(eleventyConfig) {
     return DateTime.fromJSDate(dateObj).toFormat(format);
   });
 
+  // Most used categories first, for the home page sidebar
+  eleventyConfig.addFilter("topCategories", function(categories, count) {
+    return Object.keys(categories)
+      .map(name => ({ name, count: categories[name].length }))
+      .sort((x, y) => y.count - x.count || x.name.localeCompare(y.name))
+      .slice(0, count);
+  });
+
   // Filtre slice pour prendre un sous-ensemble d'un tableau
   eleventyConfig.addFilter("slice", function(array, start, end) {
     return array.slice(start, end);
