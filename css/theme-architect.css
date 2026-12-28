@@ -1398,3 +1398,32 @@ h1, h2, h3, h4, .post-preview-title, .article-title, .hero .lead { text-wrap: ba
 @media (prefers-reduced-motion: reduce) {
   .related-card:hover { transform: none; }
 }
+
+/* ---------- Live hero graph (WebGL 2) ----------
+   The canvas sits over the static drawing and extends past it, so a rotated
+   graph still fits. Without WebGL 2 the static drawing simply stays. */
+.hero-graph, .hero-graph-hint { display: none; }
+@media (min-width: 1100px) {
+  .hero-graph {
+    display: block; position: absolute;
+    right: -38.7px; top: 50%; width: 585.5px; height: 460px;
+    transform: translateY(-50%);
+    opacity: 0; transition: opacity .5s var(--ease);
+    touch-action: pan-y; cursor: grab; border-radius: var(--r-lg);
+    -webkit-user-select: none; user-select: none;
+  }
+  .hero-graph.is-dragging { cursor: grabbing; }
+  .hero-graph:focus-visible { outline: 1px solid rgba(217, 186, 120, 0.75); outline-offset: -10px; }
+  .hero--live .hero-graph { opacity: 1; }
+  /* the vertices and edges are now drawn live: keep only the blueprint marks */
+  .hero.hero--live:not(.hero-small) .container::after {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 440 380' fill='none'%3E%3Cg stroke='rgba(255,255,255,0.13)' stroke-width='1' stroke-dasharray='3 5'%3E%3Cpath d='M0 190H440M260 0V380'/%3E%3Ccircle cx='260' cy='190' r='62'/%3E%3Ccircle cx='260' cy='190' r='118'/%3E%3C/g%3E%3Cg stroke='rgba(255,255,255,0.28)' stroke-width='1'%3E%3Cpath d='M90 352H330M90 346V358M330 346V358'/%3E%3C/g%3E%3Cg font-family='ui-monospace,Menlo,monospace' font-size='11' letter-spacing='1'%3E%3Ctext x='196' y='372' fill='rgba(255,255,255,0.45)'%3E240%3C/text%3E%3Ctext x='268' y='176' fill='%23d9ba78'%3Ev*%3C/text%3E%3Ctext x='12' y='24' fill='rgba(255,255,255,0.45)'%3EG = (V, E)%3C/text%3E%3C/g%3E%3C/svg%3E");
+  }
+  .hero--live .hero-graph-hint {
+    display: block; position: absolute; right: 24px; top: calc(50% + 198px);
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--on-dark-2); opacity: 0; transition: opacity .3s var(--ease); pointer-events: none;
+  }
+  .hero--live .hero-graph:hover + .hero-graph-hint,
+  .hero--live .hero-graph:focus-visible + .hero-graph-hint { opacity: 1; }
+}
