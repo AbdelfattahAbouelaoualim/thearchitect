@@ -6,7 +6,7 @@ permalink: /author/
 image: "author-portrait.jpg"
 ---
 
-<section class="hero hero-small author-hero mb-5">
+<section class="hero hero-small author-hero">
   <div class="container">
     <div class="author-hero-grid">
       <img class="author-hero-portrait" src="{{ '/img/' + image | url }}?v={{ buildId }}" alt="Portrait of Abdelfattah Abouelaoualim" width="400" height="400">
@@ -29,95 +29,154 @@ image: "author-portrait.jpg"
   </div>
 </section>
 
-<div class="container author-page">
-  <div class="row">
-    <div class="col-lg-8">
-      <article class="card mb-4">
-        <div class="card-body">
-          <h2 class="author-h2">Profile</h2>
-          <p class="author-intro">Abdelfattah Abouelaoualim is a cloud, data and AI architect with 23 years of experience across several industries. He currently works at Thales, for EDF.</p>
-          <p>His work spans cloud architecture, data engineering, machine learning and DevOps: designing data platforms, running high-performance data pipelines and developing machine learning solutions. He combines an academic background in mathematics and computer science with hands-on delivery.</p>
-          <p>He has led transformation projects for organizations such as Vinci Airports and Bull SAS, with a constant focus on efficiency, innovation and security at scale.</p>
-          <p class="mb-0">This blog is where he writes about the subjects he follows closely: cloud and data platforms, graph data, machine learning and the tooling around them.</p>
-        </div>
-      </article>
-
-      <section class="card mb-4">
-        <div class="card-body">
-          <h2 class="author-h2">Areas of expertise</h2>
-          <div class="expertise-grid">
-            <div class="expertise-item">
-              <span class="expertise-num">01</span>
-              <h3>Cloud architecture</h3>
-              <p>Platform design on Google Cloud, enterprise architecture practice (TOGAF), networking and security foundations.</p>
-            </div>
-            <div class="expertise-item">
-              <span class="expertise-num">02</span>
-              <h3>Data engineering</h3>
-              <p>Data platforms and warehouses, batch and streaming pipelines, analytics engineering and data modelling.</p>
-            </div>
-            <div class="expertise-item">
-              <span class="expertise-num">03</span>
-              <h3>Machine learning</h3>
-              <p>From models to production: classical ML, graph learning and the architecture of AI applications.</p>
-            </div>
-            <div class="expertise-item">
-              <span class="expertise-num">04</span>
-              <h3>DevOps</h3>
-              <p>Infrastructure as code, CI/CD, containers and the automation that keeps platforms reproducible.</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="card mb-4">
-        <div class="card-body">
-          <div class="d-flex justify-content-between align-items-center mb-3">
-            <h2 class="author-h2 mb-0">Recent writing</h2>
-            <a href="{{ '/blog/' | url }}" class="link-chevron">All articles</a>
-          </div>
-          <ul class="author-posts">
-            {%- for post in collections.posts | limit(5) %}
-            <li>
-              <a href="{{ post.url | url }}">{{ post.data.title }}</a>
-              <span>{{ post.date | readableDate }}</span>
-            </li>
-            {%- endfor %}
-          </ul>
-        </div>
-      </section>
+<section class="author-section">
+  <div class="container author-split">
+    <div class="author-split-head">
+      <span class="section-label">Profile</span>
+      <h2>An architect who still builds</h2>
     </div>
-
-    <div class="col-lg-4">
-      <aside class="sidebar">
-        <div class="sidebar-sticky">
-          <div class="sidebar-box">
-            <h3 class="sidebar-title">Education</h3>
-            <ol class="author-timeline">
-              <li><strong>Ph.D. in Computer Science</strong><span>Université Paris-Saclay</span></li>
-              <li><strong>Specialized Master's in Data &amp; Artificial Intelligence</strong><span>Télécom Paris</span></li>
-              <li><strong>Master's in Mathematics and Computer Science</strong><span>ENSIMAG</span></li>
-            </ol>
-          </div>
-          <div class="sidebar-box">
-            <h3 class="sidebar-title">Certifications</h3>
-            <ul class="author-certs">
-              <li>TOGAF Enterprise Architect</li>
-              <li>Google Cloud Professional Cloud Architect</li>
-              <li>Google Cloud Professional Data Engineer</li>
-              <li>Google Cloud Professional Machine Learning Engineer</li>
-              <li>Google Cloud Professional Cloud DevOps Engineer</li>
-            </ul>
-          </div>
-          <div class="sidebar-box">
-            <h3 class="sidebar-title">Follow Me</h3>
-            <div class="social-media">
-              <a href="https://github.com/AbdelfattahAbouelaoualim" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub">{% icon "github", "brands" %}</a>
-              <a href="https://www.linkedin.com/in/ia-ds-bg/" target="_blank" rel="noopener" title="LinkedIn" aria-label="LinkedIn">{% icon "linkedin-in", "brands" %}</a>
-            </div>
-          </div>
-        </div>
-      </aside>
+    <div class="author-split-body">
+      <p class="author-intro">Abdelfattah Abouelaoualim is a cloud, data and AI architect with 23 years of experience across several industries. He currently works at Thales, for EDF.</p>
+      <p>His work spans cloud architecture, data engineering, graph data, machine learning and DevOps: designing data platforms, running high-performance data pipelines and developing machine learning solutions. He combines an academic background in mathematics and computer science with hands-on delivery.</p>
+      <p>He has led transformation projects for organizations such as Vinci Airports and Bull SAS, with a constant focus on efficiency, innovation and security at scale.</p>
+      <p class="mb-0">This blog is where he writes about the subjects he follows closely: cloud and data platforms, graphs and knowledge graphs, machine learning and the tooling around them.</p>
     </div>
   </div>
-</div>
+</section>
+
+<section class="expertise-band" aria-labelledby="expertise-title">
+  <div class="container">
+    <div class="topics-head">
+      <div>
+        <span class="section-label">Practice</span>
+        <h2 id="expertise-title">Areas of expertise</h2>
+      </div>
+    </div>
+    <div class="expertise-tiles">
+      <div class="expertise-tile">
+        <div class="expertise-tile-head">
+          <svg class="expertise-glyph" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 30h32M10 22h24M14 14h16"/><path class="accent" d="M22 14v16"/><circle class="accent" cx="22" cy="14" r="2.4" fill="currentColor" stroke="none"/></svg>
+          <span class="expertise-num">01</span>
+        </div>
+        <h3>Cloud architecture</h3>
+        <p>Platform design on Google Cloud: landing zones, networking and security foundations, and the trade-offs between managed services.</p>
+        <ul class="expertise-tags"><li>Google Cloud</li><li>Networking</li><li>Security</li></ul>
+        {%- set n = collections.categories["Cloud Computing"] | length %}
+        {%- if n %}
+        <a class="link-chevron" href="{{ '/categories/' | url }}#{{ "Cloud Computing" | slug }}">{{ n }} articles in Cloud Computing</a>
+        {%- endif %}
+      </div>
+      <div class="expertise-tile">
+        <div class="expertise-tile-head">
+          <svg class="expertise-glyph" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><ellipse cx="22" cy="11" rx="12" ry="4.5"/><path d="M10 11v11c0 2.5 5.4 4.5 12 4.5s12-2 12-4.5V11"/><path class="accent" d="M10 22v11c0 2.5 5.4 4.5 12 4.5s12-2 12-4.5V22"/></svg>
+          <span class="expertise-num">02</span>
+        </div>
+        <h3>Data engineering</h3>
+        <p>Data platforms and warehouses, batch and streaming pipelines, open table formats, analytics engineering and data modelling.</p>
+        <ul class="expertise-tags"><li>BigQuery</li><li>Lakehouse</li><li>dbt</li><li>Airflow</li></ul>
+        {%- set n = collections.categories["Data Engineering"] | length %}
+        {%- if n %}
+        <a class="link-chevron" href="{{ '/categories/' | url }}#{{ "Data Engineering" | slug }}">{{ n }} articles in Data Engineering</a>
+        {%- endif %}
+      </div>
+      <div class="expertise-tile">
+        <div class="expertise-tile-head">
+          <svg class="expertise-glyph" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 12l13 4M22 16l12-6M22 16l-8 16M22 16l11 15M14 32l19-1"/><path class="accent" d="M22 16l-8 16"/><circle cx="9" cy="12" r="2.6"/><circle cx="34" cy="10" r="2.6"/><circle cx="33" cy="31" r="2.6"/><circle class="accent" cx="22" cy="16" r="3" fill="currentColor" stroke="none"/><circle class="accent" cx="14" cy="32" r="3" fill="currentColor" stroke="none"/></svg>
+          <span class="expertise-num">03</span>
+        </div>
+        <h3>Graphs and knowledge graphs</h3>
+        <p>Graph theory and algorithms, graph databases and their query languages, ontologies and knowledge graphs, and what they bring to LLMs and agents.</p>
+        <ul class="expertise-tags"><li>Graph databases</li><li>Cypher · GQL</li><li>Ontologies</li><li>GraphRAG</li></ul>
+        {%- set n = collections.categories["Graph Databases"] | length %}
+        {%- if n %}
+        <a class="link-chevron" href="{{ '/categories/' | url }}#{{ "Graph Databases" | slug }}">{{ n }} articles in Graph Databases</a>
+        {%- endif %}
+      </div>
+      <div class="expertise-tile">
+        <div class="expertise-tile-head">
+          <svg class="expertise-glyph" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 11l14 6M8 22h14M8 33l14-6M22 17l14 5M22 27l14-5M22 17v10"/><circle cx="8" cy="11" r="2.4"/><circle cx="8" cy="22" r="2.4"/><circle cx="8" cy="33" r="2.4"/><circle cx="22" cy="17" r="2.4"/><circle cx="22" cy="27" r="2.4"/><circle class="accent" cx="36" cy="22" r="3" fill="currentColor" stroke="none"/></svg>
+          <span class="expertise-num">04</span>
+        </div>
+        <h3>Machine learning and AI</h3>
+        <p>From models to production: classical machine learning, graph learning, and the architecture of applications built on LLMs and agents.</p>
+        <ul class="expertise-tags"><li>Graph learning</li><li>LLMs</li><li>AI agents</li></ul>
+        {%- set n = collections.categories["Artificial Intelligence"] | length %}
+        {%- if n %}
+        <a class="link-chevron" href="{{ '/categories/' | url }}#{{ "Artificial Intelligence" | slug }}">{{ n }} articles in Artificial Intelligence</a>
+        {%- endif %}
+      </div>
+      <div class="expertise-tile">
+        <div class="expertise-tile-head">
+          <svg class="expertise-glyph" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M22 22c-3.5-5-6-7-9.5-7a7 7 0 000 14c3.5 0 6-2 9.5-7z"/><path class="accent" d="M22 22c3.5 5 6 7 9.5 7a7 7 0 000-14c-3.5 0-6 2-9.5 7z"/></svg>
+          <span class="expertise-num">05</span>
+        </div>
+        <h3>DevOps and platforms</h3>
+        <p>Infrastructure as code, CI/CD, containers and Kubernetes: the automation that keeps a platform reproducible.</p>
+        <ul class="expertise-tags"><li>Terraform</li><li>Kubernetes</li><li>CI/CD</li></ul>
+        {%- set n = collections.categories["DevOps"] | length %}
+        {%- if n %}
+        <a class="link-chevron" href="{{ '/categories/' | url }}#{{ "DevOps" | slug }}">{{ n }} articles in DevOps</a>
+        {%- endif %}
+      </div>
+      <div class="expertise-tile">
+        <div class="expertise-tile-head">
+          <svg class="expertise-glyph" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="7" y="7" width="13" height="13" rx="2"/><rect x="24" y="7" width="13" height="13" rx="2"/><rect x="7" y="24" width="13" height="13" rx="2"/><rect class="accent" x="24" y="24" width="13" height="13" rx="2"/></svg>
+          <span class="expertise-num">06</span>
+        </div>
+        <h3>Enterprise architecture</h3>
+        <p>A TOGAF-certified practice: keeping business needs, data, applications and technology aligned as a system evolves.</p>
+        <ul class="expertise-tags"><li>TOGAF</li><li>Data architecture</li></ul>
+        {%- set n = collections.categories["Data Architecture"] | length %}
+        {%- if n %}
+        <a class="link-chevron" href="{{ '/categories/' | url }}#{{ "Data Architecture" | slug }}">{{ n }} articles in Data Architecture</a>
+        {%- endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="author-section">
+  <div class="container author-creds">
+    <div>
+      <span class="section-label">Education</span>
+      <ol class="author-timeline">
+        <li><strong>Ph.D. in Computer Science</strong><span>Université Paris-Saclay</span></li>
+        <li><strong>Specialized Master's in Data &amp; Artificial Intelligence</strong><span>Télécom Paris</span></li>
+        <li><strong>Master's in Mathematics and Computer Science</strong><span>ENSIMAG</span></li>
+      </ol>
+    </div>
+    <div>
+      <span class="section-label">Certifications</span>
+      <ul class="author-certs">
+        <li><strong>TOGAF Enterprise Architect</strong><span>The Open Group</span></li>
+        <li><strong>Professional Cloud Architect</strong><span>Google Cloud</span></li>
+        <li><strong>Professional Data Engineer</strong><span>Google Cloud</span></li>
+        <li><strong>Professional Machine Learning Engineer</strong><span>Google Cloud</span></li>
+        <li><strong>Professional Cloud DevOps Engineer</strong><span>Google Cloud</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="author-section author-section--last">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+      <div>
+        <span class="section-label">Writing</span>
+        <h2 class="author-writing-title">Recent articles</h2>
+      </div>
+      <a href="{{ '/blog/' | url }}" class="link-chevron">All articles</a>
+    </div>
+    <div class="related-grid">
+      {%- for item in collections.posts | limit(3) %}
+      <a class="related-card" href="{{ item.url | url }}">
+        {%- if item.data.cover or item.data.image %}
+        <img src="{{ '/img/' + (item.data.cover or item.data.image) | url }}?v={{ buildId }}" alt="" loading="lazy" width="800" height="600">
+        {%- endif %}
+        <span class="related-meta">{{ item.date | readableDate }}</span>
+        <span class="related-title">{{ item.data.title }}</span>
+      </a>
+      {%- endfor %}
+    </div>
+  </div>
+</section>
