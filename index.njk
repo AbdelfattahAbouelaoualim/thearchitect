@@ -14,6 +14,8 @@ description: Modern cloud, data, and AI architecture
       <a href="{{ '/blog/' | url }}" class="btn btn-primary btn-lg">Read the articles</a>
       <a href="{{ '/author/' | url }}" class="btn btn-outline-primary btn-lg">About the author</a>
     </div>
+    <canvas class="hero-graph" tabindex="0" role="application" aria-label="Interactive 3D graph. Drag, or use the arrow keys, to rotate it. Press Home to reset the view."></canvas>
+    <span class="hero-graph-hint" aria-hidden="true">Drag to rotate · ← → · Home resets</span>
   </div>
 </section>
 
@@ -109,3 +111,5 @@ description: Modern cloud, data, and AI architecture
     <a href="{{ '/author/' | url }}" class="btn btn-outline-primary">About the author</a>
   </div>
 </section>
+
+<script defer src="{{ '/js/hero-graph.js' | url }}?v={{ buildId }}"></script>
